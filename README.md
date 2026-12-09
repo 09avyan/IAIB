@@ -43,6 +43,7 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 - Chart colours follow a colour-blind-checked categorical palette (validated with a palette validation script).
 - Node.js built-in test runner (`node --test`) for logic tests; Playwright (Chromium) for end-to-end and mobile-viewport tests; GitHub Actions for CI.
 - Hosting: _fill in (Vercel / GitHub Pages)_.
+- **Claude Code skills** (imported from a personal skills library, kept in `.claude/skills/`): frontend-design, impeccable (audit), break-ui (worst-case data test), mobile-native (phone fixes), security-and-hardening, code-review-and-quality, test-driven-development, ponytail.
 - **AI:** Claude Code (Anthropic) was used to plan, write and test the code. A second Claude model reviewed the plan. All behaviour was checked by running the tests and the app.
 - _Add any video recording/editing tools you used._
 
@@ -51,6 +52,7 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 python3 -m http.server 8123      # then open http://localhost:8123
 node --test tests/core.test.js   # unit tests
 node tests/e2e.js                # end-to-end (needs Playwright + Chromium, server running)
+node tests/worst-case.js         # worst-case data (long names, huge amounts, 1,000 rows) at 320px
 ```
 The app also opens straight from `index.html`.
 

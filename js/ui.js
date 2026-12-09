@@ -121,7 +121,9 @@
   function pctOf(part, whole) { return whole > 0 ? part * 100 / whole : 0; }
   function renderSummary() {
     var t = C.totals(S.entries);
-    $('v-balance').textContent = C.formatINR(t.balancePaise);
+    var bal = C.formatINR(t.balancePaise);
+    $('v-balance').textContent = bal;
+    $('v-balance').setAttribute('data-len', bal.length > 11 ? 'xl' : bal.length > 8 ? 'l' : 's');
     $('v-in').textContent = C.formatINR(t.inPaise);
     $('v-out').textContent = C.formatINR(t.spentPaise);
     $('v-saved').textContent = C.formatINR(t.savedPaise);
