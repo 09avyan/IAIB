@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b7f4f">
+  <meta name="description" content="MoneyWise - track pocket money and expenses, see where your money goes and save for a goal.">
+  <title>MoneyWise - Pocket money &amp; savings tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231b7f4f'/%3E%3Ctext x='50' y='70' font-size='62' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#entry-form">Skip to add entry</a>
+
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">₹</span>
+      <div>
+        <h1>MoneyWise</h1>
+        <p class="tag">Know where your pocket money goes. Save for what matters.</p>
+      </div>
+    </div>
+    <details class="menu" id="menu">
+      <summary aria-label="More options">⋯</summary>
+      <div class="menu-pop">
+        <button type="button" id="btn-sample">Load sample data</button>
+        <button type="button" id="btn-export">Export backup (JSON)</button>
+        <button type="button" id="btn-import">Import backup</button>
+        <button type="button" id="btn-reset" class="danger-text">Reset all data</button>
+      </div>
+    </details>
+    <input type="file" id="file-import" accept="application/json,.json" hidden>
+  </header>
+
+  <div id="banner-storage" class="banner warn" role="status" hidden>
+    Your browser is blocking storage - entries will be lost when you close this tab. Allow site data, or use <strong>Export backup</strong>.
+  </div>
+  <div id="banner-sample" class="banner info" role="status" hidden>
+    <span>You are looking at <strong>fictional sample data</strong>. Your own entries are kept when you clear it.</span>
+    <button type="button" id="btn-clear-sample" class="btn small">Clear sample &amp; start fresh</button>
+  </div>
+
+  <main class="layout" id="main">
+
+    <!-- Dashboard totals (F5) -->
+    <section class="summary" aria-label="Totals">
+      <div class="card stat balance" id="stat-balance">
+        <h2 class="stat-label">Current balance</h2>
+        <p class="stat-value" id="v-balance">₹0</p>
+        <p class="stat-sub">Received − spent − saved to goals · all time</p>
+      </div>
+      <div class="card stat in"><h2 class="stat-label">Total received</h2><p class="stat-value" id="v-in">₹0</p></div>
+      <div class="card stat out"><h2 class="stat-label">Total spent</h2><p class="stat-value" id="v-out">₹0</p></div>
+      <div class="card stat sv"><h2 class="stat-label">Saved to goals</h2><p class="stat-value" id="v-saved">₹0</p></div>
+    </section>
+
+    <!-- Smart alerts (F6) -->
+    <section class="card" aria-labelledby="alerts-title">
+      <h2 id="alerts-title">Smart alerts</h2>
+      <ul class="alerts" id="alerts" aria-live="polite"></ul>
+    </section>
+
+    <!-- Goals + progress (F5) -->
+    <section class="card" aria-labelledby="goals-title" id="goals-card">
+      <h2 id="goals-title">Savings goals</h2>
+      <div id="goals-list"></div>
+      <details class="goal-details" id="goal-details">
+        <summary class="btn" id="goal-summary">＋ Add a goal</summary>
+        <form id="goal-form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="g-name">Goal name</label>
+            <input type="text" id="g-name" maxlength="50" placeholder="e.g. Headphones" aria-describedby="err-g-name">
+            <p class="err" id="err-g-name" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="g-target">Target amount (₹)</label>
+            <input type="text" id="g-target" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="err-g-target">
+            <p class="err" id="err-g-target" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="g-deadline">Reach it by</label>
+            <input type="date" id="g-deadline" aria-describedby="err-g-deadline">
+            <p class="err" id="err-g-deadline" role="alert"></p>
+          </div>
+          <div class="row-btns">
+            <button type="submit" class="btn primary" id="goal-submit">Save goal</button>
+            <button type="button" class="btn" id="goal-cancel">Cancel</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <!-- Add / edit entry (F1, F3) -->
+    <section class="card form-card" id="entry-card" aria-labelledby="entry-title">
+      <h2 id="entry-title">Add an entry</h2>
+      <form id="entry-form" novalidate autocomplete="off">
+        <fieldset class="seg" aria-label="Money in or out">
+          <legend class="sr">Money in or out</legend>
+          <input type="radio" name="type" id="type-out" value="out" checked>
+          <label for="type-out">Money out</label>
+          <input type="radio" name="type" id="type-in" value="in">
+          <label for="type-in">Money in</label>
+        </fieldset>
+        <p class="err" id="err-type" role="alert"></p>
+
+        <div class="field">
+          <label for="f-date">Date</label>
+          <input type="date" id="f-date" name="date" aria-describedby="err-date">
+          <p class="err" id="err-date" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-category">Category</label>
+          <select id="f-category" name="category" aria-describedby="err-category"></select>
+          <p class="err" id="err-category" role="alert"></p>
+        </div>
+
+        <div class="field" id="goal-field" hidden>
+          <label for="f-goal">Saving for which goal?</label>
+          <select id="f-goal" name="goalId" aria-describedby="err-goalId"></select>
+          <p class="err" id="err-goalId" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-amount">Amount (₹)</label>
+          <input type="text" id="f-amount" name="amount" inputmode="decimal" placeholder="e.g. 120" aria-describedby="err-amount">
+          <p class="err" id="err-amount" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-note">Note <span class="opt">(optional)</span></label>
+          <input type="text" id="f-note" name="note" maxlength="120" placeholder="e.g. Samosa and chai" aria-describedby="err-note">
+          <p class="err" id="err-note" role="alert"></p>
+        </div>
+
+        <div class="row-btns">
+          <button type="submit" class="btn primary" id="entry-submit">Add entry</button>
+          <button type="button" class="btn" id="entry-cancel" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Charts (F5) -->
+    <section class="card" aria-labelledby="chart-title">
+      <h2 id="chart-title">Spending by category</h2>
+      <p class="muted small">All recorded spending (goal savings not included).</p>
+      <div id="donut-wrap" class="donut-wrap"></div>
+    </section>
+    <section class="card" aria-labelledby="week-title">
+      <h2 id="week-title">Last 7 days</h2>
+      <p class="muted small" id="week-sub"></p>
+      <div id="week-wrap"></div>
+    </section>
+
+    <!-- Bonus -->
+    <section class="card" aria-labelledby="budget-title">
+      <h2 id="budget-title">Monthly budget &amp; streak</h2>
+      <div id="budget-view"></div>
+      <form id="budget-form" novalidate autocomplete="off" class="inline-form">
+        <label for="b-amount" class="sr">Monthly spending budget (₹)</label>
+        <input type="text" id="b-amount" inputmode="decimal" placeholder="Monthly budget in ₹" aria-describedby="err-budget">
+        <button type="submit" class="btn">Set</button>
+        <button type="button" class="btn" id="budget-clear" hidden>Remove</button>
+      </form>
+      <p class="err" id="err-budget" role="alert"></p>
+      <p class="streak" id="streak"></p>
+      <ul class="badges" id="badges"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="coach-title">
+      <h2 id="coach-title">Money coach</h2>
+      <p class="muted small">Simple rule-based tips worked out on your device from your own entries - not AI, nothing is sent anywhere.</p>
+      <ul class="tips" id="coach"></ul>
+    </section>
+
+    <!-- History + filters (F2, F3, F4) -->
+    <section class="card" aria-labelledby="history-title" id="history-card">
+      <h2 id="history-title">History</h2>
+      <details class="filters" id="filters" open>
+        <summary>Filter &amp; search</summary>
+        <div class="presets" role="group" aria-label="Quick date ranges">
+          <button type="button" class="chip" data-preset="all" aria-pressed="true">All time</button>
+          <button type="button" class="chip" data-preset="week" aria-pressed="false">This week</button>
+          <button type="button" class="chip" data-preset="month" aria-pressed="false">This month</button>
+        </div>
+        <div class="filter-grid">
+          <div class="field"><label for="q-search">Search</label><input type="search" id="q-search" placeholder="Note, category, amount"></div>
+          <div class="field"><label for="q-type">Type</label>
+            <select id="q-type"><option value="all">In and out</option><option value="in">Money in</option><option value="out">Money out</option></select></div>
+          <div class="field"><label for="q-category">Category</label><select id="q-category"></select></div>
+          <div class="field"><label for="q-from">From</label><input type="date" id="q-from"></div>
+          <div class="field"><label for="q-to">To</label><input type="date" id="q-to"></div>
+        </div>
+        <p class="err" id="err-filter" role="alert"></p>
+        <button type="button" class="btn small" id="filter-clear">Clear filters</button>
+      </details>
+      <p class="list-summary" id="list-summary" aria-live="polite"></p>
+      <ul class="history" id="history"></ul>
+    </section>
+  </main>
+
+  <button type="button" class="fab" id="fab" aria-label="Add an entry">＋</button>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-action" class="btn small" hidden></button>
+  </div>
+
+  <footer class="foot">MoneyWise · data stays in your browser · sample data is fictional</footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

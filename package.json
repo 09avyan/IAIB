@@ -1,0 +1,12 @@
+{
+  "name": "moneywise",
+  "version": "1.0.0",
+  "description": "Pocket money and savings tracker (static, browser-only)",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8123",
+    "test": "node --test tests/core.test.js",
+    "test:e2e": "node tests/e2e.js"
+  },
+  "license": "MIT"
+}

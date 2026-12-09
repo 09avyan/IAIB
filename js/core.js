@@ -1,0 +1,447 @@
+/* MoneyWise core: pure logic (no DOM). Works in the browser (window.MW) and in Node (module.exports). */
+(function () {
+  'use strict';
+
+  // ---------- Categories ----------
+  const IN_CATS = [
+    { id: 'pocket', label: 'Pocket money', color: '#2e7d32' },
+    { id: 'gift', label: 'Gift', color: '#43aa8b' },
+    { id: 'earned', label: 'Earned (part-time)', color: '#7cb518' },
+    { id: 'other_in', label: 'Other income', color: '#8d99ae' }
+  ];
+  const OUT_CATS = [
+    { id: 'food', label: 'Food & snacks', color: '#e76f51', plural: true },
+    { id: 'travel', label: 'Travel', color: '#2a9d8f' },
+    { id: 'books', label: 'Books & stationery', color: '#577590', plural: true },
+    { id: 'fun', label: 'Entertainment', color: '#9b5de5' },
+    { id: 'shopping', label: 'Shopping', color: '#f4a261' },
+    { id: 'recharge', label: 'Mobile recharge', color: '#e9c46a' },
+    { id: 'other_out', label: 'Other', color: '#8d99ae' },
+    { id: 'savings', label: 'Savings (for a goal)', color: '#1d6fa5' }
+  ];
+  const CAT = {};
+  IN_CATS.forEach(function (c) { c.type = 'in'; CAT[c.id] = c; });
+  OUT_CATS.forEach(function (c) { c.type = 'out'; CAT[c.id] = c; });
+
+  const MAX_ENTRY_PAISE = 100000 * 100;     // ₹1,00,000
+  const MAX_GOAL_PAISE = 1000000 * 100;     // ₹10,00,000
+  const MIN_DATE = '2000-01-01';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  // ---------- Dates (always LOCAL time; never new Date('YYYY-MM-DD'), which parses as UTC) ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayISO(now) { return fmtISO(now || new Date()); }
+  function parseISO(s) {
+    if (typeof s !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null; // 31 Feb etc.
+    return dt;
+  }
+  function daysBetween(a, b) {
+    const A = parseISO(a), B = parseISO(b);
+    return Math.round((B - A) / 86400000); // local midnights -> DST-safe
+  }
+  function addDays(iso, n) {
+    const d = parseISO(iso);
+    d.setDate(d.getDate() + n);
+    return fmtISO(d);
+  }
+  function lastNDays(n, today) { return { from: addDays(today, -(n - 1)), to: today }; } // today + previous n-1 days
+  function inRange(date, from, to) { return date >= from && date <= to; } // ISO strings compare correctly
+  function formatDate(iso, today) {
+    const d = parseISO(iso);
+    if (!d) return iso;
+    const showYear = !today || iso.slice(0, 4) !== today.slice(0, 4);
+    return d.getDate() + ' ' + MON[d.getMonth()] + (showYear ? ' ' + d.getFullYear() : '');
+  }
+  function monthLabel(iso) { const d = parseISO(iso); return MONTHS[d.getMonth()]; }
+
+  // ---------- Money (integer paise) ----------
+  const NF0 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const NF2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function formatINR(paise) {
+    const neg = paise < 0;
+    const a = Math.abs(paise);
+    const s = a % 100 === 0 ? NF0.format(a / 100) : NF2.format(a / 100);
+    return (neg ? '-' : '') + '₹' + s;
+  }
+  function parseAmount(raw, maxPaise) {
+    let s = String(raw == null ? '' : raw).trim();
+    if (s === '') return { ok: false, error: 'Enter an amount.' };
+    if (/^-/.test(s)) return { ok: false, error: "Amount can't be negative." };
+    if (/^\d{1,3}(,\d{2,3})+(\.\d{1,2})?$/.test(s)) s = s.replace(/,/g, '');
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return { ok: false, error: 'Use a number like 120 or 49.50.' };
+    const parts = s.split('.');
+    const paise = parseInt(parts[0], 10) * 100 + (parts[1] ? parseInt((parts[1] + '0').slice(0, 2), 10) : 0);
+    if (paise <= 0) return { ok: false, error: 'Amount must be more than ₹0.' };
+    if (paise > maxPaise) return { ok: false, error: "That's more than " + formatINR(maxPaise) + ' - check the amount.' };
+    return { ok: true, paise: paise };
+  }
+
+  // ---------- Validation ----------
+  function checkDate(s, today) {
+    if (!s) return 'Pick a date.';
+    const d = parseISO(s);
+    if (!d) return "That date doesn't exist.";
+    if (s > today) return "Date can't be in the future.";
+    if (s < MIN_DATE) return 'Date looks too old.';
+    return null;
+  }
+  function validateEntry(input, today, goals) {
+    const errors = {};
+    const v = {};
+    const e = checkDate(input.date, today);
+    if (e) errors.date = e; else v.date = input.date;
+
+    if (input.type !== 'in' && input.type !== 'out') errors.type = 'Choose Money in or Money out.';
+    else v.type = input.type;
+
+    const cat = CAT[input.category];
+    if (!input.category) errors.category = 'Pick a category.';
+    else if (!cat || cat.type !== input.type) errors.category = 'Pick a category that matches Money in / out.';
+    else v.category = input.category;
+
+    if (v.category === 'savings') {
+      const list = goals || [];
+      if (!list.length) errors.goalId = 'Create a goal first, then save towards it.';
+      else if (!list.some(function (g) { return g.id === input.goalId; })) errors.goalId = 'Choose which goal this is for.';
+      else v.goalId = input.goalId;
+    }
+
+    const a = parseAmount(input.amount, MAX_ENTRY_PAISE);
+    if (!a.ok) errors.amount = a.error; else v.amountPaise = a.paise;
+
+    const note = String(input.note == null ? '' : input.note).trim();
+    if (note.length > 100) errors.note = 'Note is too long (max 100 characters).';
+    else v.note = note;
+
+    return { ok: Object.keys(errors).length === 0, value: v, errors: errors };
+  }
+  function validateGoal(input, today) {
+    const errors = {};
+    const v = {};
+    const name = String(input.name == null ? '' : input.name).trim();
+    if (name.length > 40) errors.name = 'Goal name is too long (max 40 characters).';
+    else v.name = name || 'My goal';
+
+    const a = parseAmount(input.target, MAX_GOAL_PAISE);
+    if (!a.ok) errors.target = a.error; else v.targetPaise = a.paise;
+
+    if (!input.deadline) errors.deadline = 'Pick a target date.';
+    else if (!parseISO(input.deadline)) errors.deadline = "That date doesn't exist.";
+    else if (input.deadline <= today) errors.deadline = 'Goal date must be in the future.';
+    else if (daysBetween(today, input.deadline) > 1826) errors.deadline = 'Pick a date within the next 5 years.';
+    else v.deadline = input.deadline;
+
+    return { ok: Object.keys(errors).length === 0, value: v, errors: errors };
+  }
+  function validateBudget(raw) {
+    const a = parseAmount(raw, MAX_ENTRY_PAISE);
+    return a.ok ? { ok: true, paise: a.paise } : { ok: false, error: a.error };
+  }
+  function validateFilter(f) {
+    const errors = {};
+    if (f.from && !parseISO(f.from)) errors.from = "'From' date doesn't exist.";
+    if (f.to && !parseISO(f.to)) errors.to = "'To' date doesn't exist.";
+    if (!errors.from && !errors.to && f.from && f.to && f.from > f.to) errors.range = "'From' date is after 'To' date.";
+    return { ok: Object.keys(errors).length === 0, errors: errors };
+  }
+
+  // ---------- Entries ----------
+  function sortEntries(entries) {
+    return entries.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      if ((a.createdAt || 0) !== (b.createdAt || 0)) return (b.createdAt || 0) - (a.createdAt || 0);
+      return a.id < b.id ? 1 : -1;
+    });
+  }
+  function filterEntries(entries, f) {
+    const q = String(f.q || '').trim().toLowerCase();
+    return entries.filter(function (e) {
+      if (f.type && f.type !== 'all' && e.type !== f.type) return false;
+      if (f.category && f.category !== 'all' && e.category !== f.category) return false;
+      if (f.from && e.date < f.from) return false;
+      if (f.to && e.date > f.to) return false;
+      if (q) {
+        const hay = [e.note || '', CAT[e.category] ? CAT[e.category].label : '', String(e.amountPaise / 100), e.date].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+  function isSpend(e) { return e.type === 'out' && e.category !== 'savings'; }
+  function isSaving(e) { return e.type === 'out' && e.category === 'savings'; }
+  function totals(entries) {
+    let inP = 0, spent = 0, saved = 0;
+    entries.forEach(function (e) {
+      if (e.type === 'in') inP += e.amountPaise;
+      else if (isSaving(e)) saved += e.amountPaise;
+      else spent += e.amountPaise;
+    });
+    return { inPaise: inP, spentPaise: spent, savedPaise: saved, balancePaise: inP - spent - saved };
+  }
+  function spendByCategory(entries) {
+    const map = {};
+    let total = 0;
+    entries.forEach(function (e) {
+      if (!isSpend(e)) return;
+      map[e.category] = (map[e.category] || 0) + e.amountPaise;
+      total += e.amountPaise;
+    });
+    const list = Object.keys(map).map(function (id) {
+      return { category: id, label: CAT[id] ? CAT[id].label : id, color: CAT[id] ? CAT[id].color : '#999', plural: !!(CAT[id] && CAT[id].plural), paise: map[id], exact: map[id] * 100 / total };
+    }).sort(function (a, b) { return b.paise - a.paise; });
+    // largest-remainder rounding so the shown percentages add up to exactly 100
+    let sum = 0;
+    list.forEach(function (x) { x.pct = Math.floor(x.exact); sum += x.pct; });
+    list.slice().sort(function (a, b) { return (b.exact - Math.floor(b.exact)) - (a.exact - Math.floor(a.exact)); })
+      .slice(0, total ? 100 - sum : 0).forEach(function (x) { x.pct += 1; });
+    return { list: list, totalPaise: total };
+  }
+  function dailySpend(entries, from, to) {
+    const out = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) out.push({ date: d, paise: 0 });
+    const idx = {};
+    out.forEach(function (o, i) { idx[o.date] = i; });
+    entries.forEach(function (e) { if (isSpend(e) && idx[e.date] !== undefined) out[idx[e.date]].paise += e.amountPaise; });
+    return out;
+  }
+  function spendBetween(entries, from, to) {
+    let s = 0;
+    entries.forEach(function (e) { if (isSpend(e) && inRange(e.date, from, to)) s += e.amountPaise; });
+    return s;
+  }
+  function monthRange(today, offset) {
+    const d = parseISO(today);
+    const first = new Date(d.getFullYear(), d.getMonth() + (offset || 0), 1);
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+    return { from: fmtISO(first), to: fmtISO(last) };
+  }
+  function monthSpend(entries, today) { const r = monthRange(today, 0); return spendBetween(entries, r.from, r.to); }
+
+  // ---------- Goals ----------
+  function goalStatus(goal, entries, today) {
+    let saved = 0;
+    entries.forEach(function (e) { if (isSaving(e) && e.goalId === goal.id) saved += e.amountPaise; });
+    const needed = Math.max(goal.targetPaise - saved, 0);
+    const daysLeft = daysBetween(today, goal.deadline);
+    const exact = Math.min(saved * 100 / goal.targetPaise, 100);
+    let state;
+    if (needed === 0) state = 'reached';
+    else if (daysLeft > 0) state = 'active';
+    else if (daysLeft === 0) state = 'due';
+    else state = 'overdue';
+    return {
+      goal: goal, state: state, savedPaise: saved, neededPaise: needed, daysLeft: daysLeft,
+      pctExact: exact, pct: state === 'reached' ? 100 : Math.floor(exact),
+      perDayRupees: state === 'active' ? Math.ceil(needed / (daysLeft * 100)) : null
+    };
+  }
+  function goalStatuses(state, today) {
+    return state.goals.map(function (g) { return goalStatus(g, state.entries, today); }).sort(function (a, b) {
+      const ra = a.state === 'reached' ? 1 : 0, rb = b.state === 'reached' ? 1 : 0;
+      if (ra !== rb) return ra - rb;
+      return a.goal.deadline < b.goal.deadline ? -1 : a.goal.deadline > b.goal.deadline ? 1 : 0;
+    });
+  }
+
+  // ---------- Streak, badges ----------
+  function noSpendStreak(entries, today) {
+    if (!entries.length) return 0;
+    let earliest = today;
+    const spendDays = {};
+    entries.forEach(function (e) { if (e.date < earliest) earliest = e.date; if (isSpend(e)) spendDays[e.date] = true; });
+    let n = 0;
+    for (let d = today; d >= earliest; d = addDays(d, -1)) {
+      if (spendDays[d]) break;
+      n++;
+    }
+    return n;
+  }
+  function badges(state, today) {
+    const sts = goalStatuses(state, today);
+    const best = sts.reduce(function (m, s) { return Math.max(m, s.pctExact); }, 0);
+    const lastM = monthRange(today, -1);
+    const hadLastMonth = state.entries.some(function (e) { return inRange(e.date, lastM.from, lastM.to); });
+    const underBudget = !!(state.budget && hadLastMonth && spendBetween(state.entries, lastM.from, lastM.to) <= state.budget.monthlyPaise);
+    return [
+      { id: 'first', label: 'First entry logged', earned: state.entries.length > 0 },
+      { id: 'g25', label: '25% of a goal', earned: best >= 25 },
+      { id: 'g50', label: '50% of a goal', earned: best >= 50 },
+      { id: 'g75', label: '75% of a goal', earned: best >= 75 },
+      { id: 'g100', label: 'Goal reached', earned: best >= 100 },
+      { id: 'streak7', label: '7 no-spend days', earned: noSpendStreak(state.entries, today) >= 7 },
+      { id: 'budget', label: 'Under budget last month', earned: underBudget }
+    ];
+  }
+
+  // ---------- Alerts ----------
+  function plural(n, one, many) { return n === 1 ? one : many; }
+  function buildAlerts(state, today) {
+    const alerts = [];
+    const entries = state.entries;
+    const sts = goalStatuses(state, today);
+
+    // 1. Goal alerts (date-based)
+    if (!sts.length) {
+      alerts.push({ id: 'goal-none', level: 'info', text: 'Set a savings goal to get a daily saving target.' });
+    }
+    sts.slice(0, 3).forEach(function (s) {
+      const detail = s.goal.name + ' - ' + formatINR(s.savedPaise) + ' of ' + formatINR(s.goal.targetPaise) + ' saved';
+      if (s.state === 'reached') {
+        alerts.push({ id: 'goal-' + s.goal.id, level: 'good', text: "Goal reached! You've saved " + formatINR(s.savedPaise) + ' of your ' + formatINR(s.goal.targetPaise) + ' target.', detail: s.goal.name });
+      } else if (s.state === 'active') {
+        alerts.push({ id: 'goal-' + s.goal.id, level: 'info', text: 'Save ' + formatINR(s.perDayRupees * 100) + ' a day to reach your goal in ' + s.daysLeft + ' ' + plural(s.daysLeft, 'day', 'days') + '.', detail: detail });
+      } else if (s.state === 'due') {
+        alerts.push({ id: 'goal-' + s.goal.id, level: 'warn', text: 'Your goal is due today - you still need ' + formatINR(s.neededPaise) + '.', detail: detail });
+      } else {
+        const n = -s.daysLeft;
+        alerts.push({ id: 'goal-' + s.goal.id, level: 'warn', text: 'Your goal date passed ' + n + ' ' + plural(n, 'day', 'days') + ' ago - ' + formatINR(s.neededPaise) + ' still to go. Set a new date?', detail: detail });
+      }
+    });
+
+    // 2. Category share
+    const sp = spendByCategory(entries);
+    if (sp.list.length) {
+      const top = sp.list[0];
+      const verb = top.plural ? 'are' : 'is';
+      const name = top.label;
+      alerts.push({ id: 'share', level: top.pct >= 40 ? 'warn' : 'info', text: name + ' ' + verb + ' ' + top.pct + '% of your spending.', detail: formatINR(top.paise) + ' of ' + formatINR(sp.totalPaise) + ' spent' });
+    }
+
+    // 3. Inactivity (date-based)
+    if (!entries.length) {
+      alerts.push({ id: 'inactive', level: 'info', text: 'Add your first entry to start tracking.' });
+    } else {
+      const last = entries.reduce(function (m, e) { return e.date > m ? e.date : m; }, '0000-00-00');
+      const gap = daysBetween(last, today);
+      if (gap >= 3) alerts.push({ id: 'inactive', level: 'warn', text: 'No entries for ' + gap + ' days - log recent spending to keep your totals right.' });
+    }
+
+    // 4. This week (last 7 days incl. today) vs the 7 days before
+    const wk = lastNDays(7, today);
+    const prev = { from: addDays(wk.from, -7), to: addDays(wk.from, -1) };
+    const thisW = spendBetween(entries, wk.from, wk.to);
+    const prevW = spendBetween(entries, prev.from, prev.to);
+    if (thisW || prevW) {
+      let t = 'This week (last 7 days) you spent ' + formatINR(thisW);
+      if (prevW) {
+        const diff = thisW - prevW;
+        t += diff === 0 ? ' - same as the 7 days before.' : ' - ' + formatINR(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the 7 days before.';
+      } else t += '.';
+      alerts.push({ id: 'week', level: thisW > prevW && prevW ? 'warn' : 'info', text: t });
+    }
+
+    // 5. Negative balance
+    const tot = totals(entries);
+    if (tot.balancePaise < 0) alerts.push({ id: 'negative', level: 'warn', text: "You've spent " + formatINR(-tot.balancePaise) + ' more than you have received.' });
+
+    // 6. Budget
+    if (state.budget) {
+      const used = monthSpend(entries, today);
+      const pct = Math.floor(used * 100 / state.budget.monthlyPaise);
+      const m = monthLabel(today);
+      if (used > state.budget.monthlyPaise) alerts.push({ id: 'budget', level: 'warn', text: "You're " + formatINR(used - state.budget.monthlyPaise) + ' over your ' + m + ' budget.' });
+      else if (pct >= 80) alerts.push({ id: 'budget', level: 'warn', text: "You've used " + pct + '% of your ' + formatINR(state.budget.monthlyPaise) + ' budget for ' + m + '.' });
+    }
+    return alerts;
+  }
+
+  // ---------- Rule-based coach (no AI, no network) ----------
+  function coachTips(state, today) {
+    const tips = [];
+    const entries = state.entries;
+    const sts = goalStatuses(state, today).filter(function (s) { return s.state !== 'reached'; });
+    const target = sts[0];
+
+    if (target) {
+      const win = lastNDays(30, today);
+      let last30 = 0;
+      entries.forEach(function (e) { if (isSaving(e) && e.goalId === target.goal.id && inRange(e.date, win.from, win.to)) last30 += e.amountPaise; });
+      if (target.daysLeft > 0) {
+        const projected = target.savedPaise + Math.round(last30 / 30 * target.daysLeft);
+        if (last30 === 0) tips.push('You have not saved towards "' + target.goal.name + '" in the last 30 days. Even ' + formatINR(target.perDayRupees * 100) + ' a day would get you there by ' + formatDate(target.goal.deadline, today) + '.');
+        else if (projected >= target.goal.targetPaise) tips.push('At your current saving pace you will reach "' + target.goal.name + '" by ' + formatDate(target.goal.deadline, today) + '. Keep going!');
+        else tips.push('At your current saving pace you will have ' + formatINR(projected) + ' by ' + formatDate(target.goal.deadline, today) + ' - ' + formatINR(target.goal.targetPaise - projected) + ' short of "' + target.goal.name + '".');
+      }
+    }
+
+    const win28 = lastNDays(28, today);
+    const recent = spendByCategory(entries.filter(function (e) { return inRange(e.date, win28.from, win28.to); }));
+    if (recent.list.length) {
+      const top = recent.list[0];
+      const weekly = Math.round(top.paise / 4 * 0.2 / 100) * 100;
+      if (weekly > 0) tips.push('Trimming ' + top.label + ' by 20% would free about ' + formatINR(weekly) + ' a week' + (target ? ' - put it towards "' + target.goal.name + '".' : '.'));
+    }
+
+    const spends = entries.filter(isSpend);
+    if (spends.length >= 5) {
+      const byDay = [0, 0, 0, 0, 0, 0, 0];
+      let all = 0;
+      spends.forEach(function (e) { byDay[parseISO(e.date).getDay()] += e.amountPaise; all += e.amountPaise; });
+      let best = 0;
+      byDay.forEach(function (v, i) { if (v > byDay[best]) best = i; });
+      tips.push(DAYS[best] + 's are your biggest spending day (' + Math.round(byDay[best] * 100 / all) + '% of your spending).');
+    }
+
+    const w30 = lastNDays(30, today);
+    const big = spends.filter(function (e) { return inRange(e.date, w30.from, w30.to); }).sort(function (a, b) { return b.amountPaise - a.amountPaise; })[0];
+    if (big) tips.push('Biggest expense in the last 30 days: ' + formatINR(big.amountPaise) + ' on ' + CAT[big.category].label + ' (' + formatDate(big.date, today) + ')' + (big.note ? ' - ' + big.note : '') + '.');
+
+    if (!tips.length) tips.push('Add a few entries and a goal - tips appear here from your own numbers.');
+    return tips.slice(0, 4);
+  }
+
+  // ---------- Stored-state sanitising (used for load and import) ----------
+  function normalizeState(o) {
+    if (!o || typeof o !== 'object') return null;
+    const seenG = {};
+    const goals = (Array.isArray(o.goals) ? o.goals : []).filter(function (g) {
+      if (!g || typeof g.id !== 'string' || seenG[g.id]) return false;
+      if (!Number.isInteger(g.targetPaise) || g.targetPaise <= 0 || g.targetPaise > MAX_GOAL_PAISE || !parseISO(g.deadline)) return false;
+      seenG[g.id] = true;
+      return true;
+    }).map(function (g) {
+      return { id: g.id, name: String(g.name || 'My goal').slice(0, 40), targetPaise: g.targetPaise, deadline: g.deadline, createdAt: +g.createdAt || Date.now(), sample: !!g.sample };
+    });
+    const seenE = {};
+    const entries = (Array.isArray(o.entries) ? o.entries : []).filter(function (e) {
+      if (!e || typeof e.id !== 'string' || seenE[e.id]) return false;
+      const cat = CAT[e.category];
+      if (!parseISO(e.date) || (e.type !== 'in' && e.type !== 'out') || !cat || cat.type !== e.type) return false;
+      if (!Number.isInteger(e.amountPaise) || e.amountPaise <= 0 || e.amountPaise > MAX_ENTRY_PAISE) return false;
+      if (e.category === 'savings' && !seenG[e.goalId]) return false;
+      seenE[e.id] = true;
+      return true;
+    }).map(function (e) {
+      const out = { id: e.id, date: e.date, type: e.type, category: e.category, amountPaise: e.amountPaise, note: String(e.note || '').slice(0, 100), createdAt: +e.createdAt || 0, updatedAt: +e.updatedAt || 0 };
+      if (e.category === 'savings') out.goalId = e.goalId;
+      if (e.sample) out.sample = true;
+      return out;
+    });
+    const b = o.budget && Number.isInteger(o.budget.monthlyPaise) && o.budget.monthlyPaise > 0 && o.budget.monthlyPaise <= MAX_ENTRY_PAISE ? { monthlyPaise: o.budget.monthlyPaise } : null;
+    return { entries: entries, goals: goals, budget: b };
+  }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  const MW = {
+    IN_CATS: IN_CATS, OUT_CATS: OUT_CATS, CAT: CAT, MAX_ENTRY_PAISE: MAX_ENTRY_PAISE, MAX_GOAL_PAISE: MAX_GOAL_PAISE,
+    todayISO: todayISO, parseISO: parseISO, fmtISO: fmtISO, daysBetween: daysBetween, addDays: addDays, lastNDays: lastNDays,
+    inRange: inRange, formatDate: formatDate, monthLabel: monthLabel, monthRange: monthRange,
+    formatINR: formatINR, parseAmount: parseAmount,
+    validateEntry: validateEntry, validateGoal: validateGoal, validateBudget: validateBudget, validateFilter: validateFilter,
+    sortEntries: sortEntries, filterEntries: filterEntries, isSpend: isSpend, isSaving: isSaving, totals: totals,
+    spendByCategory: spendByCategory, dailySpend: dailySpend, spendBetween: spendBetween, monthSpend: monthSpend,
+    goalStatus: goalStatus, goalStatuses: goalStatuses, noSpendStreak: noSpendStreak, badges: badges,
+    buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, newId: newId
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = MW;
+  else { window.MW = window.MW || {}; window.MW.core = MW; }
+})();
