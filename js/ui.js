@@ -291,7 +291,7 @@
       var dt = C.parseISO(d.date);
       var tip = WD[dt.getDay()] + ' ' + C.formatDate(d.date, today()) + ': ' + (d.paise ? C.formatINR(d.paise) + ' spent' : 'no spending');
       var hit = svg('rect', { x: x - gap / 2, y: 8, width: bw + gap, height: base - 8 + 36, fill: 'transparent', 'data-tip': tip, tabindex: 0, role: 'img', 'aria-label': tip });
-      if (h) { var r = svg('rect', { x: x, y: base - h, width: bw, height: h, rx: 5 }); r.style.fill = isToday ? 'var(--accent)' : 'var(--info-bar)'; s.appendChild(r); }
+      if (h) { var r = svg('rect', { x: x, y: base - h, width: bw, height: h, rx: 5 }); r.style.fill = isToday ? 'var(--accent)' : 'var(--bar)'; if (isToday) { r.style.stroke = 'var(--ink)'; r.style.strokeWidth = '1.5'; } s.appendChild(r); }
       var axis = svg('line', { x1: x, x2: x + bw, y1: base + 0.5, y2: base + 0.5, 'stroke-width': 1.5 }); axis.style.stroke = 'var(--line-strong)'; s.appendChild(axis);
       if (d.paise) { var v = svg('text', { x: x + bw / 2, y: base - h - 5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600 }); v.textContent = String(Math.round(d.paise / 100)); s.appendChild(v); }
       var lb = svg('text', { x: x + bw / 2, y: base + 17, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': isToday ? 700 : 500 }); lb.textContent = isToday ? 'Today' : WD[dt.getDay()]; s.appendChild(lb);
