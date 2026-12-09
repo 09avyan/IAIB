@@ -39,6 +39,8 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 
 ## Tools, libraries and AI used
 - HTML, CSS and vanilla JavaScript (no framework, no runtime libraries, no CDN); charts are hand-written inline SVG.
+- Fonts, self-hosted in `fonts/` (SIL Open Font License, licences included): **Bricolage Grotesque** (headings and numbers) and **Figtree** (interface text), obtained from the `@fontsource-variable` npm packages.
+- Chart colours follow a colour-blind-checked categorical palette (validated with a palette validation script).
 - Node.js built-in test runner (`node --test`) for logic tests; Playwright (Chromium) for end-to-end and mobile-viewport tests; GitHub Actions for CI.
 - Hosting: _fill in (Vercel / GitHub Pages)_.
 - **AI:** Claude Code (Anthropic) was used to plan, write and test the code. A second Claude model reviewed the plan. All behaviour was checked by running the tests and the app.
@@ -54,7 +56,7 @@ The app also opens straight from `index.html`.
 
 ## Project structure
 ```
-index.html  css/style.css
+index.html  css/style.css  fonts/  fonts/
 js/core.js     pure logic: dates, money, validation, goals, alerts, coach
 js/storage.js  localStorage + fallback, export/import
 js/sample.js   fictional sample data (relative to today)

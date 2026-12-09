@@ -4,20 +4,20 @@
 
   // ---------- Categories ----------
   const IN_CATS = [
-    { id: 'pocket', label: 'Pocket money', color: '#2e7d32' },
-    { id: 'gift', label: 'Gift', color: '#43aa8b' },
-    { id: 'earned', label: 'Earned (part-time)', color: '#7cb518' },
-    { id: 'other_in', label: 'Other income', color: '#8d99ae' }
+    { id: 'pocket', label: 'Pocket money', color: 'var(--c-pocket)' },
+    { id: 'gift', label: 'Gift', color: 'var(--c-gift)' },
+    { id: 'earned', label: 'Earned (part-time)', color: 'var(--c-earned)' },
+    { id: 'other_in', label: 'Other income', color: 'var(--c-other_in)' }
   ];
   const OUT_CATS = [
-    { id: 'food', label: 'Food & snacks', color: '#e76f51', plural: true },
-    { id: 'travel', label: 'Travel', color: '#2a9d8f' },
-    { id: 'books', label: 'Books & stationery', color: '#577590', plural: true },
-    { id: 'fun', label: 'Entertainment', color: '#9b5de5' },
-    { id: 'shopping', label: 'Shopping', color: '#f4a261' },
-    { id: 'recharge', label: 'Mobile recharge', color: '#e9c46a' },
-    { id: 'other_out', label: 'Other', color: '#8d99ae' },
-    { id: 'savings', label: 'Savings (for a goal)', color: '#1d6fa5' }
+    { id: 'food', label: 'Food & snacks', color: 'var(--c-food)', plural: true },
+    { id: 'travel', label: 'Travel', color: 'var(--c-travel)' },
+    { id: 'books', label: 'Books & stationery', color: 'var(--c-books)', plural: true },
+    { id: 'fun', label: 'Entertainment', color: 'var(--c-fun)' },
+    { id: 'shopping', label: 'Shopping', color: 'var(--c-shopping)' },
+    { id: 'recharge', label: 'Mobile recharge', color: 'var(--c-recharge)' },
+    { id: 'other_out', label: 'Other', color: 'var(--c-other_out)' },
+    { id: 'savings', label: 'Savings (for a goal)', color: 'var(--c-savings)' }
   ];
   const CAT = {};
   IN_CATS.forEach(function (c) { c.type = 'in'; CAT[c.id] = c; });

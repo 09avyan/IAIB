@@ -68,8 +68,9 @@ async function run(browser, [w, h], tz) {
   assert.ok((await p.$$eval('#alerts .t', (n) => n.map((x) => x.textContent))).some((a) => a.includes('Food & snacks are 60% of your spending.')));
   assert.equal(await p.$$eval('#history .note b', (n) => n.length), 0, 'notes must not be rendered as HTML');
   // newest first
-  const dates = await p.$$eval('#history .when', (n) => n.map((x) => x.textContent));
-  assert.equal(dates.length, 3);
+  const days = await p.$$eval('#history .day span:first-child', (n) => n.map((x) => x.textContent));
+  assert.deepEqual(days, ['Today', 'Yesterday'], tag + ' entries grouped by day, newest first');
+  assert.equal(await p.$$eval('#history .entry', (n) => n.length), 3);
 
   // F2 persistence
   await p.reload();
@@ -95,6 +96,7 @@ async function run(browser, [w, h], tz) {
   assert.equal(await p.$$eval('#history .entry', (n) => n.length), 2);
 
   // F4 filters
+  await p.evaluate(() => { document.getElementById('filters').open = true; });
   await p.selectOption('#q-category', 'food');
   assert.equal(await p.$$eval('#history .entry', (n) => n.length), 1);
   assert.match(await txt('#list-summary'), /Showing 1 of 2/);
