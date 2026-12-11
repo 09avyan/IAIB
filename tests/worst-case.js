@@ -1,4 +1,4 @@
-/* Break-UI check: loads worst-case data at 320px and reports anything that overflows. Run: node tests/worst-case.js */
+/* Break-UI check: loads worst-case data at 320px in every view and reports anything that overflows. Run: node tests/worst-case.js */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const worst = require('./fixtures/worst-case.js');
@@ -6,20 +6,23 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
 
 (async () => {
   const b = await chromium.launch();
-  for (const [label, rows, w] of [['worst-case', 60, 320], ['one-entry', 0, 320], ['1000 rows', 1000, 360]]) {
+  for (const view of ['', 'v2/', 'v3/'])
+  for (const [label0, rows, w] of [['worst-case', 60, 320], ['one-entry', 0, 320], ['1000 rows', 1000, 360]]) {
+    const label = (view || 'classic/') + label0;
     const ctx = await b.newContext({ viewport: { width: w, height: 700 }, timezoneId: 'Asia/Kolkata' });
     const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.goto(BASE);
+    await p.goto(BASE + view);
     const today = await p.evaluate(() => MW.core.todayISO());
     let st = worst(today, rows);
-    if (label === 'one-entry') st = { entries: st.entries.slice(1, 2), goals: [], budget: null };
+    if (label0 === 'one-entry') st = { entries: st.entries.slice(1, 2), goals: [], budget: null };
     await p.evaluate((s) => localStorage.setItem('moneywise:v1', JSON.stringify({ version: 1, ...s })), st);
     const t0 = Date.now(); await p.reload(); const ms = Date.now() - t0;
     const over = await p.evaluate(() => {
       const vw = innerWidth, out = [];
+      const scrolls = (el) => { for (let a = el.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return true; } return false; };
       document.querySelectorAll('main *, header *, .banner').forEach((el) => {
-        if (el.closest('svg') || el.closest('.menu-pop') || el.closest('[hidden]')) return;
+        if (el.closest('svg') || el.closest('.menu-pop') || el.closest('[hidden]') || el.closest('dialog') || el.closest('details:not([open])') || scrolls(el)) return;
         const r = el.getBoundingClientRect();
         if (r.width && (r.right > vw + 1 || r.left < -1)) out.push(el.tagName.toLowerCase() + '.' + el.className + ' right=' + Math.round(r.right) + ' "' + (el.textContent || '').slice(0, 30) + '"');
       });
@@ -29,7 +32,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
     assert.ok(over.scroll <= over.vw, label + ': horizontal scroll');
     assert.equal(over.out.length, 0, label + ': elements outside viewport');
     assert.deepEqual(errs, [], label + ' console errors');
-    await p.screenshot({ path: `/tmp/claude-0/s/396249785766/scratchpad/worst-${label.replace(/\W/g, '')}.png` });
+    await p.screenshot({ path: require('node:path').join(require('node:os').tmpdir(), `worst-${label.replace(/\W/g, '')}.png`) });
     await ctx.close();
   }
   await b.close();

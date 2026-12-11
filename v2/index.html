@@ -2,209 +2,134 @@
 <html lang="en-IN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0a0a1c" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f3fc" media="(prefers-color-scheme: light)">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17120f" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="MoneyWise v2 - see your pocket money as rings, rivers and bubbles. Private, free, no sign-up.">
-  <title>MoneyWise v2 - See your money</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230a0a1c'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%238b6dff' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%233ce0a8' stroke-width='6'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="pulse.css">
+  <meta name="description" content="MoneyWise Gullak: track pocket money by chatting. Type '40 samosa' and it is logged. Ask 'where did my money go?' Private, free, no sign-up.">
+  <title>Gullak · MoneyWise chat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='17' y='5' width='14' height='6' rx='3' fill='%23a8401f'/%3E%3Cpath d='M7 27c0-10 7.5-17 17-17s17 7 17 17c0 8.5-7 14-17 14S7 35.5 7 27z' fill='%23d4572f'/%3E%3Crect x='18.5' y='14' width='11' height='2.6' rx='1.3' fill='%235a1d0c'/%3E%3Ccircle cx='19' cy='25' r='2.4' fill='%232b0f06'/%3E%3Ccircle cx='29' cy='25' r='2.4' fill='%232b0f06'/%3E%3Cpath d='M19.5 31q4.5 4 9 0' stroke='%232b0f06' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="gullak.css">
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="n-now" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
-    <symbol id="n-flow" viewBox="0 0 24 24"><path d="M2.5 14c3-7 5.500-7 8.500-2s6 4 10.500-4M2.500 19c3-3 5.500-3 8.500-1s6 2 10.500-2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
-    <symbol id="n-where" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="9" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2.200"/><rect x="15" y="3.500" width="5.500" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="2.200"/><rect x="15" y="12" width="5.500" height="8.500" rx="2" fill="none" stroke="currentColor" stroke-width="2.200"/><rect x="3.500" y="17" width="9" height="3.500" rx="1.500" fill="none" stroke="currentColor" stroke-width="2.200"/></symbol>
-    <symbol id="n-goals" viewBox="0 0 24 24"><path d="M5 21V4M5 5h13l-3 4.500 3 4.500H5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="n-feed" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" fill="none"/></symbol>
-    <symbol id="n-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" fill="none"/></symbol>
-    <symbol id="n-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
-    <symbol id="n-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" fill="none"/></symbol>
-    <symbol id="n-back" viewBox="0 0 24 24"><path d="M19 12H6m0 0 5-5m-5 5 5 5M20 6v12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  </svg>
+  <a class="skip" href="#msg">Skip to the message box</a>
 
-  <a class="skip" href="#now">Skip to content</a>
-
-  <header class="top">
-    <a class="brand" href="#now" aria-label="MoneyWise, back to the top"><i class="logo" aria-hidden="true"></i><span>moneywise</span><b>v2</b></a>
-    <details class="menu" id="menu">
-      <summary aria-label="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-more"/></svg></summary>
-      <div class="menu-pop">
-        <button type="button" id="m-sample">Load sample data</button>
-        <button type="button" id="m-export">Export backup (JSON)</button>
-        <button type="button" id="m-import">Import backup</button>
-        <a class="menu-link" href="../">Open classic view</a>
-        <button type="button" id="m-reset" class="danger">Reset all data</button>
+  <div class="shell">
+    <aside class="wallet" id="wallet" aria-label="Your wallet at a glance">
+      <div class="w-head">
+        <span class="ava" id="ava-big" aria-hidden="true"></span>
+        <div><p class="w-brand">MoneyWise <b>Gullak</b></p><p class="w-sub">Your pocket money, as a conversation</p></div>
       </div>
-    </details>
-    <input type="file" id="file-import" accept="application/json,.json" hidden>
-  </header>
+      <div id="wallet-body"></div>
+      <p class="w-foot">Everything stays in this browser. No account, no server, no AI service: Gullak works out every answer on your device.</p>
+    </aside>
 
-  <nav class="dock" aria-label="Sections">
-    <a href="#now" data-s="now"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-now"/></svg><span>Now</span></a>
-    <a href="#flow" data-s="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-flow"/></svg><span>Flow</span></a>
-    <a href="#where" data-s="where"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-where"/></svg><span>Where</span></a>
-    <a href="#goals" data-s="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-goals"/></svg><span>Goals</span></a>
-    <a href="#feed" data-s="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-feed"/></svg><span>Feed</span></a>
-  </nav>
-  <button type="button" class="fab" id="btn-add" aria-label="Add an entry"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-plus"/></svg><span>Add</span></button>
-
-  <div class="wrap">
-    <div id="banner-storage" class="banner warn" role="status" hidden>Your browser is blocking storage, so entries will be lost when you close this tab. Allow site data, or use Export backup in the menu.</div>
-    <div id="banner-sample" class="banner" role="status" hidden><span>This is <strong>sample data</strong>, not a real person. Your own entries stay when you clear it.</span><button type="button" class="pill" id="btn-clear-sample">Clear sample</button></div>
-
-    <main id="main">
-      <section class="scene" id="now" aria-labelledby="h-now">
-        <header class="shead"><h2 id="h-now">Hello</h2><p id="s-now"></p></header>
-        <div class="two">
-          <div class="ring-stage">
-            <div id="rings"></div>
-            <ul class="ring-key" id="ring-key"></ul>
-          </div>
-          <div class="stack">
-            <dl class="trio" id="trio"></dl>
-            <div class="cards" id="alerts" role="list" aria-label="Smart alerts" aria-live="polite"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="scene" id="flow" aria-labelledby="h-flow">
-        <header class="shead"><h2 id="h-flow">Flow</h2><p id="s-flow"></p></header>
-        <div class="two">
-          <div class="panel">
-            <div id="stream"></div>
-            <div class="read" id="stream-read" aria-live="polite"></div>
-            <ul class="key" id="stream-key"></ul>
-          </div>
-          <div class="panel">
-            <h3>Week by week: money in minus money out</h3>
-            <div id="net"></div>
-            <ul class="key"><li><i style="background:var(--pos)"></i>More came in</li><li><i style="background:var(--neg)"></i>More went out</li></ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="scene" id="where" aria-labelledby="h-where">
-        <header class="shead"><h2 id="h-where">Where</h2><p id="s-where"></p></header>
-        <div class="two">
-          <div class="panel">
-            <h3>Last 30 days by category <span class="hint">tap a block</span></h3>
-            <div class="treemap" id="treemap"></div>
-            <div class="detail" id="where-detail" aria-live="polite"></div>
-          </div>
-          <div class="panel">
-            <h3>Every day, as a bubble <span class="hint">size = spent, colour = biggest category</span></h3>
-            <div id="bubbles"></div>
-            <p class="read" id="bubble-read" aria-live="polite">Tap a bubble to see that day.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="scene" id="goals" aria-labelledby="h-goals">
-        <header class="shead"><h2 id="h-goals">Goals</h2><p id="s-goals"></p></header>
-        <div class="row"><button type="button" class="btn lit" id="btn-goal-new">New goal</button></div>
-        <div class="tracks" id="tracks"></div>
-        <div class="two">
-          <div class="panel">
-            <h3>Monthly budget</h3>
-            <div id="budget"></div>
-            <form id="budget-form" class="inline" novalidate autocomplete="off">
-              <label for="b-amount" class="sr">Monthly spending budget (₹)</label>
-              <input type="text" id="b-amount" inputmode="decimal" placeholder="Budget in ₹" aria-describedby="err-budget">
-              <button type="submit" class="btn">Set</button>
-              <button type="button" class="btn" id="budget-clear" hidden>Remove</button>
-            </form>
-            <p class="err" id="err-budget" role="alert"></p>
-          </div>
-          <div class="panel">
-            <h3>Medals <span class="hint" id="medal-sub"></span></h3>
-            <ul class="medals" id="medals"></ul>
-            <p class="streak" id="streak"></p>
-          </div>
-        </div>
-      </section>
-
-      <section class="scene" id="feed" aria-labelledby="h-feed">
-        <header class="shead"><h2 id="h-feed">Feed</h2><p id="s-feed"></p></header>
-        <div class="panel filters">
-          <div class="f-top">
-            <div class="searchbox"><label for="q-search" class="sr">Search</label><input type="search" id="q-search" placeholder="Search notes, categories, amounts"></div>
-            <div class="seg" role="group" aria-label="Type" id="q-type-seg">
-              <button type="button" data-t="all" aria-pressed="true">All</button>
-              <button type="button" data-t="in" aria-pressed="false">In</button>
-              <button type="button" data-t="out" aria-pressed="false">Out</button>
+    <main class="chat" id="main">
+      <header class="bar">
+        <button type="button" class="who" id="btn-wallet" aria-controls="thread" aria-label="Show my wallet summary">
+          <span class="ava" id="ava" aria-hidden="true"></span>
+          <span class="who-t"><span class="who-n">Gullak</span><span class="who-s" id="status">Counting your coins…</span></span>
+        </button>
+        <div class="bar-acts">
+          <button type="button" class="ib" id="btn-ledger" aria-label="History: all entries, search and filters">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="ib-t">History</span>
+          </button>
+          <details class="menu" id="menu">
+            <summary class="ib" aria-label="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></summary>
+            <div class="menu-pop">
+              <button type="button" id="m-goal">New savings goal</button>
+              <button type="button" id="m-form">Add entry with a form</button>
+              <button type="button" id="m-sample">Load sample data</button>
+              <button type="button" id="m-export">Export backup (JSON)</button>
+              <button type="button" id="m-import">Import backup</button>
+              <a href="../">Classic view</a>
+              <a href="../v3/">The Pocket Times (v3)</a>
+              <button type="button" id="m-reset" class="danger">Reset all data</button>
             </div>
-          </div>
-          <details class="more-f" id="more-f">
-            <summary>More filters</summary>
-            <div class="f-grid">
-              <div class="field"><label for="q-category">Category</label><select id="q-category"></select></div>
-              <div class="field"><label for="q-from">From</label><input type="date" id="q-from"></div>
-              <div class="field"><label for="q-to">To</label><input type="date" id="q-to"></div>
-            </div>
-            <div class="row"><button type="button" class="chip" data-preset="all" aria-pressed="true">All time</button><button type="button" class="chip" data-preset="week" aria-pressed="false">This week</button><button type="button" class="chip" data-preset="month" aria-pressed="false">This month</button><button type="button" class="chip" id="filter-clear">Clear all</button></div>
-            <p class="err" id="err-filter" role="alert"></p>
           </details>
+          <input type="file" id="file-import" accept="application/json,.json" hidden>
         </div>
-        <div class="sumline" id="f-sum" aria-live="polite"></div>
-        <ul class="feed" id="history"></ul>
-      </section>
+      </header>
+
+      <div class="notes">
+        <p class="note" id="note-storage" hidden>Your browser is blocking storage, so entries vanish when this tab closes. Allow site data, or use Export backup in the menu.</p>
+        <p class="note" id="note-sample" hidden><span>Sample data: a fictional student.</span> <button type="button" id="btn-clear-sample">Clear it</button></p>
+      </div>
+
+      <ol class="thread" id="thread" aria-label="Conversation with Gullak"></ol>
+      <p class="sr" id="say" role="status" aria-live="polite"></p>
+
+      <div class="dock">
+        <div class="chips" id="chips" role="group" aria-label="Quick questions"></div>
+        <p class="preview" id="preview" hidden></p>
+        <form class="composer" id="composer" novalidate autocomplete="off">
+          <button type="button" class="c-plus" id="btn-form" aria-label="Add an entry with a form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
+          <label for="msg" class="sr">Message Gullak: type what you spent or got, or ask a question</label>
+          <input type="text" id="msg" enterkeyhint="send" maxlength="200" placeholder="Try “40 samosa” or “where did my money go?”" aria-describedby="preview">
+          <button type="submit" class="c-send" id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+        </form>
+      </div>
     </main>
-
-    <footer class="foot"><p>MoneyWise is free and private. No account, no server: your entries stay in this browser. Sample data is fictional.</p><p><a href="../">Classic view</a> · <a href="https://github.com/09avyan/IAIB" rel="noopener">Source on GitHub</a></p></footer>
   </div>
 
-  <!-- Add / edit entry -->
-  <div class="scrim" id="scrim-entry" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title">
-      <header class="sheet-h"><h2 id="entry-title">New entry</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-close"/></svg></button></header>
-      <form id="entry-form" novalidate autocomplete="off">
-        <div class="seg big" role="group" aria-label="Money in or out" id="type-seg">
-          <button type="button" data-t="out" aria-pressed="true">Money out</button>
-          <button type="button" data-t="in" aria-pressed="false">Money in</button>
-        </div>
-        <div class="amount">
-          <label for="f-amount" class="sr">Amount in rupees</label>
-          <span class="rs" aria-hidden="true">₹</span>
-          <input type="text" id="f-amount" inputmode="none" placeholder="0" aria-describedby="err-amount" maxlength="10">
-        </div>
-        <p class="err" id="err-amount" role="alert"></p>
-        <div class="keypad" id="keypad" role="group" aria-label="Number pad"></div>
-        <fieldset class="cats"><legend>Category</legend><div class="cat-row" id="cat-row"></div><p class="err" id="err-category" role="alert"></p></fieldset>
-        <div class="field" id="goal-field" hidden><label for="f-goal">Saving for which goal?</label><select id="f-goal" aria-describedby="err-goalId"></select><p class="err" id="err-goalId" role="alert"></p></div>
-        <div class="field"><span class="lbl" id="date-lbl">Date</span>
-          <div class="date-row" role="group" aria-labelledby="date-lbl"><button type="button" class="chip" id="d-today">Today</button><button type="button" class="chip" id="d-yday">Yesterday</button><input type="date" id="f-date" aria-label="Pick a date" aria-describedby="err-date"></div>
-          <p class="err" id="err-date" role="alert"></p></div>
-        <div class="field"><label for="f-note">Note <span class="opt">(optional)</span></label><input type="text" id="f-note" maxlength="120" placeholder="e.g. Samosa and chai" aria-describedby="err-note"><p class="err" id="err-note" role="alert"></p></div>
-        <button type="submit" class="btn lit wide" id="entry-submit">Save entry</button>
-      </form>
+  <!-- History / ledger -->
+  <dialog class="sheet tall" id="ledger" aria-labelledby="ledger-title">
+    <div class="sh-head"><h2 id="ledger-title">History</h2><button type="button" class="x" data-close aria-label="Close history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+    <div class="lf">
+      <label for="l-q" class="sr">Search entries</label>
+      <input type="search" id="l-q" placeholder="Search notes, categories, amounts">
+      <div class="seg" id="l-type" role="group" aria-label="Show">
+        <button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="in" aria-pressed="false">Money in</button><button type="button" data-t="out" aria-pressed="false">Money out</button>
+      </div>
+      <div class="lf-row">
+        <div class="fld"><label for="l-cat">Category</label><select id="l-cat"></select></div>
+        <div class="fld"><label for="l-from">From</label><input type="date" id="l-from"></div>
+        <div class="fld"><label for="l-to">To</label><input type="date" id="l-to"></div>
+      </div>
+      <div class="lf-row presets"><button type="button" class="chip" data-p="all">All time</button><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="month">This month</button><button type="button" class="chip ghost" id="l-clear">Clear filters</button></div>
+      <p class="err" id="l-err" role="alert"></p>
     </div>
-  </div>
+    <p class="l-sum" id="l-sum" aria-live="polite"></p>
+    <ul class="ledger" id="l-list"></ul>
+  </dialog>
+
+  <!-- Add / edit entry (form route) -->
+  <dialog class="sheet" id="sheet-entry" aria-labelledby="e-title">
+    <div class="sh-head"><h2 id="e-title">New entry</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+    <form id="entry-form" novalidate autocomplete="off">
+      <div class="seg big" id="e-type" role="group" aria-label="Money in or money out">
+        <button type="button" data-t="out" aria-pressed="true">Money out</button><button type="button" data-t="in" aria-pressed="false">Money in</button>
+      </div>
+      <div class="fld amt"><label for="e-amount">Amount (₹)</label><input type="text" id="e-amount" inputmode="decimal" placeholder="0" aria-describedby="e-err-amount"><p class="err" id="e-err-amount" role="alert"></p></div>
+      <fieldset class="fld"><legend>Category</legend><div class="cats" id="e-cats"></div><p class="err" id="e-err-category" role="alert"></p></fieldset>
+      <div class="fld" id="e-goal-f" hidden><label for="e-goal">Which goal is this for?</label><select id="e-goal" aria-describedby="e-err-goalId"></select><p class="err" id="e-err-goalId" role="alert"></p></div>
+      <div class="fld"><label for="e-date">Date</label><div class="date-row"><input type="date" id="e-date" aria-describedby="e-err-date"><button type="button" class="chip" id="e-today">Today</button><button type="button" class="chip" id="e-yday">Yesterday</button></div><p class="err" id="e-err-date" role="alert"></p></div>
+      <div class="fld"><label for="e-note">Note <span class="opt">optional</span></label><input type="text" id="e-note" maxlength="120" placeholder="e.g. Samosa and chai" aria-describedby="e-err-note"><p class="err" id="e-err-note" role="alert"></p></div>
+      <button type="submit" class="btn main wide" id="e-submit">Save entry</button>
+    </form>
+  </dialog>
 
   <!-- Goal -->
-  <div class="scrim" id="scrim-goal" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goal-title">
-      <header class="sheet-h"><h2 id="goal-title">New goal</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-close"/></svg></button></header>
-      <form id="goal-form" novalidate autocomplete="off">
-        <div class="field"><label for="g-name">What are you saving for?</label><input type="text" id="g-name" maxlength="50" placeholder="e.g. Headphones" aria-describedby="err-g-name"><p class="err" id="err-g-name" role="alert"></p></div>
-        <div class="field"><label for="g-target">Target amount (₹)</label><input type="text" id="g-target" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="err-g-target"><p class="err" id="err-g-target" role="alert"></p></div>
-        <div class="field"><label for="g-deadline">Reach it by</label><input type="date" id="g-deadline" aria-describedby="err-g-deadline"><p class="err" id="err-g-deadline" role="alert"></p></div>
-        <button type="submit" class="btn lit wide" id="goal-submit">Save goal</button>
-      </form>
-    </div>
-  </div>
+  <dialog class="sheet" id="sheet-goal" aria-labelledby="g-title">
+    <div class="sh-head"><h2 id="g-title">New goal</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+    <form id="goal-form" novalidate autocomplete="off">
+      <div class="fld"><label for="g-name">What are you saving for?</label><input type="text" id="g-name" maxlength="50" placeholder="e.g. Headphones" aria-describedby="g-err-name"><p class="err" id="g-err-name" role="alert"></p></div>
+      <div class="fld"><label for="g-target">Target (₹)</label><input type="text" id="g-target" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="g-err-target"><p class="err" id="g-err-target" role="alert"></p></div>
+      <div class="fld"><label for="g-deadline">Reach it by</label><input type="date" id="g-deadline" aria-describedby="g-err-deadline"><p class="err" id="g-err-deadline" role="alert"></p></div>
+      <button type="submit" class="btn main wide" id="g-submit">Save goal</button>
+    </form>
+  </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-action" class="pill" hidden></button></div>
-  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-action" hidden></button></div>
 
   <script src="../js/core.js"></script>
   <script src="../js/sample.js"></script>
   <script src="../js/storage.js"></script>
-  <script src="pulse.js"></script>
+  <script src="parse.js"></script>
+  <script src="gullak.js"></script>
 </body>
 </html>
