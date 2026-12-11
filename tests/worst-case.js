@@ -22,14 +22,15 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       const vw = innerWidth, out = [];
       const scrolls = (el) => { for (let a = el.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return true; } return false; };
       document.querySelectorAll('main *, header *, .banner').forEach((el) => {
-        if (el.closest('svg') || el.closest('.menu-pop') || el.closest('[hidden]') || el.closest('dialog') || el.closest('details:not([open])') || scrolls(el)) return;
+        if (el.closest('svg') || el.closest('.menu-pop') || el.closest('[hidden]') || el.closest('dialog') || el.closest('details:not([open]) > :not(summary)') || scrolls(el)) return;
         const r = el.getBoundingClientRect();
         if (r.width && (r.right > vw + 1 || r.left < -1)) out.push(el.tagName.toLowerCase() + '.' + el.className + ' right=' + Math.round(r.right) + ' "' + (el.textContent || '').slice(0, 30) + '"');
       });
       return { scroll: document.documentElement.scrollWidth, vw, out: out.slice(0, 8) };
     });
-    // v3 is tabbed: check every screen, not only the one showing
-    for (const hash of view === 'v3/' ? ['overview', 'activity', 'savings', 'insights'] : ['']) {
+    // v2 and v3 are tabbed: check every screen, not only the one showing
+    const TABS = { 'v2/': ['today', 'history', 'goals', 'trends', 'settings'], 'v3/': ['front', 'classifieds', 'goals', 'markets', 'settings'] };
+    for (const hash of TABS[view] || ['']) {
       if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForFunction((h) => !document.getElementById('s-' + h).hidden, hash); }
       const over = await check(), where = label + (hash ? '#' + hash : '');
       console.log(where, w + 'px', 'load', ms + 'ms', 'scrollWidth', over.scroll, 'offenders', over.out.length, over.out);
