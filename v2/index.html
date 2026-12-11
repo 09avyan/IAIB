@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1211" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="MoneyWise v2 - a visual dashboard for pocket money: trends, heatmap, category breakdown and goal progress at a glance. Free, private, no sign-up.">
+  <title>MoneyWise v2 - Visual dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='%23d6f542' stroke='%2314171a' stroke-width='3'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%2314171a' font-family='Arial'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="v2.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 20 20"><path d="M10 2.8 18 16.5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v4M10 14.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-good" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m6.4 10.3 2.4 2.4 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 20 20"><path d="M10 2.5c.4 2.6 3.7 4.2 3.7 8a3.7 3.7 0 0 1-7.4 0c0-1.5.7-2.4 1.5-3.3.2 1 .6 1.6 1.2 1.9C9 7.2 9.4 4.7 10 2.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="11" width="7" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="14" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17 9 11.5l4 4 7.5-8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7.5h5.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="4.8" cy="7" r="1.3" fill="currentColor"/><circle cx="4.8" cy="12" r="1.3" fill="currentColor"/><circle cx="4.8" cy="17" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="#/overview" aria-label="MoneyWise overview">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="9" fill="#d6f542" stroke="#14171a" stroke-width="2.4"/><path d="M12.5 12.5h15M12.5 17.5h15M15 12.5c5.6 0 7.6 2.6 7.6 5s-2.2 5-7.6 5l8.6 6" stroke="#14171a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <span class="wordmark">MoneyWise <i>v2</i></span>
+      </a>
+      <nav class="tabs" aria-label="Main">
+        <a href="#/overview" data-route="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span></a>
+        <a href="#/trends" data-route="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend"/></svg><span>Trends</span></a>
+        <button type="button" class="add" id="btn-add" aria-label="Add an entry"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button>
+        <a href="#/goals" data-route="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg><span>Goals</span></a>
+        <a href="#/activity" data-route="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg><span>Activity</span></a>
+      </nav>
+      <p class="side-note small muted">Private by design: your data stays in this browser.</p>
+    </aside>
+
+    <div class="content">
+      <header class="top">
+        <h1 id="page-title">Overview</h1>
+        <div class="top-r">
+          <div class="period" role="group" aria-label="Time period" id="period">
+            <button type="button" data-p="7" aria-pressed="false">7D</button>
+            <button type="button" data-p="30" aria-pressed="true">30D</button>
+            <button type="button" data-p="90" aria-pressed="false">90D</button>
+          </div>
+          <details class="menu" id="menu">
+            <summary aria-label="More options"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></summary>
+            <div class="menu-pop">
+              <button type="button" id="m-sample">Load sample data</button>
+              <button type="button" id="m-export">Export backup (JSON)</button>
+              <button type="button" id="m-import">Import backup</button>
+              <a class="menu-link" href="../">Open classic view</a>
+              <button type="button" id="m-reset" class="danger-text">Reset all data</button>
+            </div>
+          </details>
+        </div>
+        <input type="file" id="file-import" accept="application/json,.json" hidden>
+      </header>
+
+      <div id="banner-storage" class="banner warn" role="status" hidden>Your browser is blocking storage, so entries will be lost when you close this tab. Allow site data, or use Export backup in the menu.</div>
+      <div id="banner-sample" class="banner info" role="status" hidden><span>You're viewing <strong>sample data</strong> (fictional). Your own entries are kept when you clear it.</span><button type="button" class="btn small" id="btn-clear-sample">Clear sample &amp; start fresh</button></div>
+
+      <main id="main" tabindex="-1">
+
+        <!-- OVERVIEW -->
+        <section data-view="overview" aria-labelledby="page-title">
+          <div class="strip" id="alerts" role="list" aria-label="Smart alerts" aria-live="polite"></div>
+          <div class="grid">
+            <article class="tile t-balance">
+              <h2>Money you have</h2>
+              <p class="big" id="o-balance">₹0</p>
+              <div class="flow" id="o-flow" role="img" aria-label="Where received money went"></div>
+              <dl class="flow-key" id="o-flowkey"></dl>
+            </article>
+            <article class="tile t-kpis"><div class="kpis" id="o-kpis"></div></article>
+            <article class="tile t-trend">
+              <div class="th"><h2>Balance over time</h2><span class="muted small" id="o-trend-sub"></span></div>
+              <div id="o-trend"></div>
+            </article>
+            <article class="tile t-donut">
+              <div class="th"><h2>Where it goes</h2><a href="#/trends" class="more">Details</a></div>
+              <div id="o-donut"></div>
+            </article>
+            <article class="tile t-heat">
+              <div class="th"><h2>Spending calendar</h2><span class="muted small">last 12 weeks · tap a day</span></div>
+              <div id="o-heat"></div>
+            </article>
+            <article class="tile t-goals">
+              <div class="th"><h2>Goals</h2><a href="#/goals" class="more">Manage</a></div>
+              <div id="o-goals"></div>
+            </article>
+            <article class="tile t-budget">
+              <div class="th"><h2>Budget and streak</h2></div>
+              <div id="o-budget"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TRENDS -->
+        <section data-view="trends" aria-labelledby="page-title" hidden>
+          <div class="grid g-trends">
+            <article class="tile w2">
+              <div class="th"><h2>Weekly spending by category</h2><span class="muted small">last 12 weeks</span></div>
+              <div id="t-weekly"></div>
+              <ul class="legend-inline" id="t-weekly-legend"></ul>
+            </article>
+            <article class="tile">
+              <div class="th"><h2>Money in vs out</h2><span class="muted small">last 6 months</span></div>
+              <div id="t-months"></div>
+              <ul class="legend-inline" id="t-months-legend"></ul>
+            </article>
+            <article class="tile">
+              <div class="th"><h2>Busiest weekdays</h2><span class="muted small" id="t-wd-sub"></span></div>
+              <div id="t-weekday"></div>
+            </article>
+            <article class="tile w2">
+              <div class="th"><h2>Categories vs previous period</h2><span class="muted small" id="t-cat-sub"></span></div>
+              <div id="t-cats"></div>
+            </article>
+            <article class="tile">
+              <div class="th"><h2>Biggest expenses</h2><span class="muted small" id="t-top-sub"></span></div>
+              <div id="t-top"></div>
+            </article>
+            <article class="tile">
+              <div class="th"><h2>Money coach</h2></div>
+              <p class="muted small">Simple rules on your own entries, on your device. Not AI; nothing is sent anywhere.</p>
+              <ul class="tips" id="t-coach"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- GOALS -->
+        <section data-view="goals" aria-labelledby="page-title" hidden>
+          <div class="grid g-goals">
+            <div class="w2 row-head"><p class="muted">Each goal has its own progress. Savings you add to a goal are not counted as spending.</p><button type="button" class="btn primary" id="btn-goal-new">New goal</button></div>
+            <div class="w2 goal-cards" id="g-list"></div>
+            <article class="tile">
+              <div class="th"><h2>Monthly budget</h2></div>
+              <div id="g-budget"></div>
+              <form id="budget-form" novalidate autocomplete="off" class="inline-form">
+                <label for="b-amount" class="sr">Monthly spending budget (₹)</label>
+                <input type="text" id="b-amount" inputmode="decimal" placeholder="Budget in ₹" aria-describedby="err-budget">
+                <button type="submit" class="btn">Set</button>
+                <button type="button" class="btn" id="budget-clear" hidden>Remove</button>
+              </form>
+              <p class="err" id="err-budget" role="alert"></p>
+            </article>
+            <article class="tile">
+              <div class="th"><h2>Badges</h2><span class="muted small" id="g-badge-sub"></span></div>
+              <ul class="badges" id="g-badges"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- ACTIVITY -->
+        <section data-view="activity" aria-labelledby="page-title" hidden>
+          <div class="tile filters">
+            <div class="f-row">
+              <div class="field grow"><label for="q-search">Search</label><input type="search" id="q-search" placeholder="Note, category or amount"></div>
+              <div class="field"><label for="q-type">Type</label><select id="q-type"><option value="all">In and out</option><option value="in">Money in</option><option value="out">Money out</option></select></div>
+              <div class="field"><label for="q-category">Category</label><select id="q-category"></select></div>
+            </div>
+            <div class="f-row">
+              <div class="presets" role="group" aria-label="Quick date ranges">
+                <button type="button" class="chip" data-preset="all" aria-pressed="true">All time</button>
+                <button type="button" class="chip" data-preset="week" aria-pressed="false">This week</button>
+                <button type="button" class="chip" data-preset="month" aria-pressed="false">This month</button>
+              </div>
+              <div class="field"><label for="q-from">From</label><input type="date" id="q-from"></div>
+              <div class="field"><label for="q-to">To</label><input type="date" id="q-to"></div>
+              <button type="button" class="btn small" id="filter-clear">Clear</button>
+            </div>
+            <p class="err" id="err-filter" role="alert"></p>
+          </div>
+          <div class="tile sum" id="a-sum" aria-live="polite"></div>
+          <ul class="history" id="history"></ul>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <p><strong>MoneyWise</strong> is free and private: no account, no server. Sample data is fictional. <a href="../">Classic view</a> · <a href="https://github.com/09avyan/IAIB" rel="noopener">Source</a></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add / edit entry sheet -->
+  <div class="scrim" id="scrim-entry" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+      <div class="sheet-h"><h2 id="entry-title">Add an entry</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <form id="entry-form" novalidate autocomplete="off">
+        <fieldset class="seg" aria-label="Money in or out">
+          <legend class="sr">Money in or out</legend>
+          <input type="radio" name="type" id="type-out" value="out" checked><label for="type-out">Money out</label>
+          <input type="radio" name="type" id="type-in" value="in"><label for="type-in">Money in</label>
+        </fieldset>
+        <div class="field">
+          <label for="f-amount">Amount (₹)</label>
+          <input type="text" id="f-amount" class="amount-input" inputmode="decimal" placeholder="0" aria-describedby="err-amount">
+          <div class="quick" id="quick" aria-label="Quick amounts"></div>
+          <p class="err" id="err-amount" role="alert"></p>
+        </div>
+        <fieldset class="field cats">
+          <legend>Category</legend>
+          <div class="cat-grid" id="cat-grid"></div>
+          <p class="err" id="err-category" role="alert"></p>
+        </fieldset>
+        <div class="field" id="goal-field" hidden>
+          <label for="f-goal">Saving for which goal?</label>
+          <select id="f-goal" aria-describedby="err-goalId"></select>
+          <p class="err" id="err-goalId" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="f-date">Date</label>
+          <div class="date-row"><input type="date" id="f-date" aria-describedby="err-date"><button type="button" class="chip" id="d-today">Today</button><button type="button" class="chip" id="d-yday">Yesterday</button></div>
+          <p class="err" id="err-date" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="f-note">Note <span class="opt">(optional)</span></label>
+          <input type="text" id="f-note" maxlength="120" placeholder="e.g. Samosa and chai" aria-describedby="err-note">
+          <p class="err" id="err-note" role="alert"></p>
+        </div>
+        <div class="row-btns"><button type="submit" class="btn primary" id="entry-submit">Add entry</button><button type="button" class="btn" data-close>Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Goal sheet -->
+  <div class="scrim" id="scrim-goal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goal-title">
+      <div class="sheet-h"><h2 id="goal-title">New goal</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <form id="goal-form" novalidate autocomplete="off">
+        <div class="field"><label for="g-name">Goal name</label><input type="text" id="g-name" maxlength="50" placeholder="e.g. Headphones" aria-describedby="err-g-name"><p class="err" id="err-g-name" role="alert"></p></div>
+        <div class="field"><label for="g-target">Target amount (₹)</label><input type="text" id="g-target" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="err-g-target"><p class="err" id="err-g-target" role="alert"></p></div>
+        <div class="field"><label for="g-deadline">Reach it by</label><input type="date" id="g-deadline" aria-describedby="err-g-deadline"><p class="err" id="err-g-deadline" role="alert"></p></div>
+        <div class="row-btns"><button type="submit" class="btn primary" id="goal-submit">Save goal</button><button type="button" class="btn" data-close>Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-action" class="btn small" hidden></button></div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <script src="../js/core.js"></script>
+  <script src="../js/sample.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="v2.js"></script>
+</body>
+</html>

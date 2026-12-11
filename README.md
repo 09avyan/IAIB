@@ -9,6 +9,11 @@ A simple, browser-only money tracker for students (IAIB 2026). Log pocket money 
 |---|---|---|---|
 | ![](docs/screenshots/mobile-dashboard.png) | ![](docs/screenshots/mobile-charts.png) | ![](docs/screenshots/mobile-validation.png) | ![](docs/screenshots/desktop-dashboard.png) |
 
+## Two views of the same data
+
+- `/` is the classic single-page view.
+- `/v2/` is a graphics-first dashboard with tabs (Overview, Trends, Goals, Activity): balance flow bar, KPI sparklines, balance-over-time area chart, spending donut, 12-week spending calendar, weekly stacked bars by category, month-by-month in/out/saved, weekday pattern, goal rings and a budget gauge. Tap a chart (category, calendar day) to jump to the matching entries. Both views read and write the same browser storage.
+
 ## Who it helps
 Students who get pocket money and find it disappears. MoneyWise shows the balance, the categories that eat the money, and exactly how much to save per day to reach a goal such as headphones by 31 January.
 
