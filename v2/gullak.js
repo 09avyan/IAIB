@@ -269,7 +269,7 @@
     // today: entries, the morning brief, alerts and this visit's messages, in time order
     var sepT = E('li', 'day today'); sepT.id = 'today-sep'; sepT.appendChild(E('span', '', 'Today · ' + WK[C.parseISO(t).getDay()] + ' ' + C.formatDate(t, t))); th.appendChild(sepT);
     var items = all.filter(function (e) { return e.date === t; }).map(function (e) { return { ts: e.createdAt || 0, key: 'e:' + e.id, node: function () { return entryBubble(e); } }; });
-    items.push({ ts: bootTs, key: 'brief', node: function () { var w = E('div', 'brief-body'); walletInto(w); var hi = E('p', 'hello'); hi.textContent = greeting(); return bubbleThem([hi, w], 'brief'); } });
+    if (!DESK.matches) items.push({ ts: bootTs, key: 'brief', node: function () { var w = E('div', 'brief-body'); walletInto(w); var hi = E('p', 'hello'); hi.textContent = greeting(); return bubbleThem([hi, w], 'brief'); } });
     C.buildAlerts(state, t).forEach(function (a, i) {
       items.push({ ts: bootTs + 0.01 + i * 0.001, key: 'a:' + a.id, node: function () { var p = E('p', 'alert ' + a.level); var ic = E('span', 'a-ico'); ic.innerHTML = ICO[a.level] || ICO.info; p.appendChild(ic); var tx = E('span'); tx.appendChild(document.createTextNode(a.text)); if (a.detail) tx.appendChild(E('small', '', a.detail)); p.appendChild(tx); return bubbleThem(p, 'al'); } });
     });
@@ -688,11 +688,13 @@
     var c = $('chips'); clear(c);
     CHIPS.forEach(function (x) { c.appendChild(btn(x[0], 'chip', x[1] || function () { send(x[0]); })); });
   }
+  // the wallet is drawn once: in the sidebar on wide screens, as the brief in the chat otherwise
+  var DESK = window.matchMedia('(min-width: 1000px)');
   function render(scroll) {
     renderHeader();
-    walletInto($('wallet-body'));
+    if (DESK.matches) walletInto($('wallet-body')); else clear($('wallet-body'));
     renderThread(scroll);
-    renderLedger();
+    if ($('ledger').open) renderLedger();
   }
 
   // ---------- boot ----------
@@ -760,6 +762,7 @@
       post('them', 'text', { text: 'Sample cleared. It’s just you now. Tell me your first entry, like “got 500 pocket money”.' }); render('bottom');
     });
     ST.onExternalChange(function (st) { state = st; render(); });
+    if (DESK.addEventListener) DESK.addEventListener('change', function () { render(); });
     render('today');
   }
   boot();

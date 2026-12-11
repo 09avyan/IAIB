@@ -15,7 +15,7 @@ All three read and write the same browser storage through the same logic (`js/co
 
 - **`/` Classic.** A single-page dashboard: entry form, balance, alerts, goals, charts and filterable history.
 - **`/v2/` Gullak (chat).** A clay piggy bank you talk to. Type plain sentences like `40 samosa`, `got 500 pocket money yesterday`, `saved 200 for headphones` or `goal cycle 5000 by 31 jan`, and it logs them, asking back when something is missing (category, goal) or wrong (`31 feb`). Ask "where did my money go?", "how's this week?", "tips" or "badges" and it answers with charts in the conversation. Every entry is a message you can tap to edit or delete; History opens a filterable ledger; a full form is always one tap away. The sentence parser (`v2/parse.js`) is ordinary rules running on the device: no AI service, no network. Fonts: Bricolage Grotesque and Figtree.
-- **`/v3/` The Pocket Times (newspaper).** Your money as a daily paper. The lead headline is written from your data ("Food & Snacks Swallow 45% of Spending"), alerts are Public Notices, goals are Wanted ads with thermometers, the Markets desk has the week's spending chart and a 12-week index, "Dear Pocket" gives savings advice, and Classifieds is the full, filterable history. Entries are filed on a "File a report" coupon; corrections and retractions update the whole paper at once. Fonts: Newsreader and UnifrakturMaguntia (nameplate only).
+- **`/v3/` Ledger (app).** A four-tab money app, ink on paper. *Overview* shows what's in hand, alerts, the nearest goal, this month's budget, the last 7 days and recent entries. *Activity* is the full history grouped by day, with search, In/Out, category and date filters. *Savings* lists goals with a daily target and pace forecast, plus milestones. *Insights* has spending by category (each bar opens its entries), a 12-week trend, the budget and savings tips. An Add button is always in reach (bottom bar on phones, sidebar on desktop); entries and goals open in a sheet where they can be edited or deleted, with Undo. Font: Newsreader.
 
 ## Who it helps
 Students who get pocket money and find it disappears. MoneyWise shows the balance, the categories that eat the money, and exactly how much to save per day to reach a goal such as headphones by 31 January.
@@ -47,7 +47,7 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 
 ## Tools, libraries and AI used
 - HTML, CSS and vanilla JavaScript (no framework, no runtime libraries, no CDN); charts are hand-written inline SVG.
-- Fonts, self-hosted (SIL Open Font License, licence files included next to each font), from the `@fontsource` / `@fontsource-variable` npm packages: **Schibsted Grotesk** and **Geist Mono** (classic, `fonts/`), **Bricolage Grotesque** and **Figtree** (v2, `v2/fonts/`), **Newsreader** and **UnifrakturMaguntia** (v3, `v3/fonts/`).
+- Fonts, self-hosted (SIL Open Font License, licence files included next to each font), from the `@fontsource` / `@fontsource-variable` npm packages: **Schibsted Grotesk** and **Geist Mono** (classic, `fonts/`), **Bricolage Grotesque** and **Figtree** (v2, `v2/fonts/`), **Newsreader** (v3, `v3/fonts/`). The v2 and v3 fonts are subset to the characters the app prints and pinned to the weights it uses (fontTools), which cut v2's font download from about 215 KB to about 50 KB.
 - Chart colours follow a colour-blind-checked categorical palette (validated with a palette validation script).
 - Node.js built-in test runner (`node --test`) for logic tests; Playwright (Chromium) for end-to-end and mobile-viewport tests; GitHub Actions for CI.
 - Hosting: Vercel (static, auto-deployed from `main`; `vercel.json` adds trailing-slash redirects and basic security headers). Every page also carries a strict Content-Security-Policy: no external requests at all.
@@ -61,7 +61,7 @@ python3 -m http.server 8123      # then open http://localhost:8123
 node --test tests/core.test.js tests/parse.test.js   # unit tests (logic + v2 sentence parser)
 node tests/e2e.js                # classic view end-to-end (needs Playwright + Chromium, server running)
 node tests/e2e-v2.js             # v2 chat end-to-end
-node tests/e2e-v3.js             # v3 newspaper end-to-end
+node tests/e2e-v3.js             # v3 Ledger end-to-end
 node tests/worst-case.js         # worst-case data (long names, huge amounts, 1,000 rows) at 320px, all three views
 ```
 The app also opens straight from `index.html`.
@@ -70,7 +70,7 @@ The app also opens straight from `index.html`.
 ```
 index.html  css/style.css  fonts/        classic view
 v2/            Gullak chat view (gullak.js, parse.js, gullak.css, fonts/)
-v3/            Pocket Times newspaper view (times.js, times.css, fonts/)
+v3/            Ledger app view (ledger.js, ledger.css, fonts/)
 js/core.js     pure logic: dates, money, validation, goals, alerts, coach
 js/storage.js  localStorage + fallback, export/import
 js/sample.js   fictional sample data (relative to today)
@@ -80,6 +80,6 @@ tests/         unit + Playwright tests (e2e.js, e2e-v2.js, e2e-v3.js, worst-case
 ```
 
 ## Known limits
-Data is per browser/device (use export/import to move it). The no-spend streak depends on the user logging their spending. The Money coach, Gullak's replies and the Pocket Times headlines are simple rules, not machine learning; Gullak understands common phrasings in English, not every sentence.
+Data is per browser/device (use export/import to move it). The no-spend streak depends on the user logging their spending. The Money coach, Gullak's replies and Ledger's insights are simple rules, not machine learning; Gullak understands common phrasings in English, not every sentence.
 
 License: MIT

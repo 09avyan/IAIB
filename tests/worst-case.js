@@ -18,7 +18,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
     if (label0 === 'one-entry') st = { entries: st.entries.slice(1, 2), goals: [], budget: null };
     await p.evaluate((s) => localStorage.setItem('moneywise:v1', JSON.stringify({ version: 1, ...s })), st);
     const t0 = Date.now(); await p.reload(); const ms = Date.now() - t0;
-    const over = await p.evaluate(() => {
+    const check = () => p.evaluate(() => {
       const vw = innerWidth, out = [];
       const scrolls = (el) => { for (let a = el.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return true; } return false; };
       document.querySelectorAll('main *, header *, .banner').forEach((el) => {
@@ -28,9 +28,14 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       });
       return { scroll: document.documentElement.scrollWidth, vw, out: out.slice(0, 8) };
     });
-    console.log(label, w + 'px', 'load', ms + 'ms', 'scrollWidth', over.scroll, 'offenders', over.out.length, over.out);
-    assert.ok(over.scroll <= over.vw, label + ': horizontal scroll');
-    assert.equal(over.out.length, 0, label + ': elements outside viewport');
+    // v3 is tabbed: check every screen, not only the one showing
+    for (const hash of view === 'v3/' ? ['overview', 'activity', 'savings', 'insights'] : ['']) {
+      if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForFunction((h) => !document.getElementById('s-' + h).hidden, hash); }
+      const over = await check(), where = label + (hash ? '#' + hash : '');
+      console.log(where, w + 'px', 'load', ms + 'ms', 'scrollWidth', over.scroll, 'offenders', over.out.length, over.out);
+      assert.ok(over.scroll <= over.vw, where + ': horizontal scroll');
+      assert.equal(over.out.length, 0, where + ': elements outside viewport');
+    }
     assert.deepEqual(errs, [], label + ' console errors');
     await p.screenshot({ path: require('node:path').join(require('node:os').tmpdir(), `worst-${label.replace(/\W/g, '')}.png`) });
     await ctx.close();

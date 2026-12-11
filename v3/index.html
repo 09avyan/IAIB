@@ -3,177 +3,181 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f2ede2">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="The Pocket Times: your pocket money, reported as today's newspaper. Headlines, charts and classifieds written from your own entries. Private, free, no sign-up.">
-  <title>The Pocket Times · MoneyWise</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f2ede2'/%3E%3Ctext x='32' y='47' font-family='serif' font-weight='900' font-size='44' text-anchor='middle' fill='%231a1714'%3ET%3C/text%3E%3Crect x='10' y='54' width='44' height='3' fill='%23b3261e'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/unifrakturmaguntia-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="times.css">
+  <meta name="description" content="Ledger by MoneyWise: track pocket money and spending, and save towards goals with a daily target. Private, free, no sign-up.">
+  <title>Ledger · MoneyWise</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='%231b1815'/%3E%3Cpath d='M8 10h12M8 14h12M8 18h7' stroke='%23f4f0e8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader-rupee.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="ledger.css">
+  <script src="../js/core.js" defer></script>
+  <script src="../js/sample.js" defer></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="ledger.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#front">Skip to the front page</a>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <header class="mast">
-    <p class="mast-line"><span id="m-vol">Vol. I</span><span id="m-date">Today</span><span>Price: free · Printed in your browser</span></p>
-    <div class="mast-row">
-      <div class="ear" id="ear-left" aria-live="polite"></div>
-      <h1 class="title"><a href="#front">The Pocket Times</a></h1>
-      <div class="ear" id="ear-right"></div>
-    </div>
-    <p class="motto">“All the money that’s fit to print” · MoneyWise edition</p>
-  </header>
-
-  <nav class="sections" aria-label="Sections">
-    <div class="sec-links">
-      <a href="#front">Front page</a><a href="#notices">Notices</a><a href="#goals">Goals</a><a href="#markets">Markets</a><a href="#advice">Advice</a><a href="#classifieds">Classifieds</a>
-    </div>
-    <a class="file-btn" href="#report" id="btn-file">File a report</a>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="Ledger, go to overview">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6"/><path d="M8 10h12M8 14h12M8 18h7"/></svg>
+      <span>Ledger</span>
+    </a>
+    <p class="top-bal" id="top-bal" aria-live="polite"></p>
     <details class="tools" id="tools">
-      <summary aria-label="Edition tools">Edition <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary>
+      <summary aria-label="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
       <div class="tools-pop">
-        <button type="button" id="t-sample">Load sample edition</button>
+        <button type="button" id="t-sample">Load sample data</button>
         <button type="button" id="t-export">Export backup (JSON)</button>
         <button type="button" id="t-import">Import backup</button>
         <a href="../">Classic view</a>
-        <a href="../v2/">Gullak chat (v2)</a>
-        <button type="button" id="t-reset" class="danger">Reset all data</button>
+        <a href="../v2/">Gullak, the chat view (v2)</a>
+        <button type="button" id="t-reset" class="danger">Delete all data</button>
       </div>
     </details>
     <input type="file" id="file-import" accept="application/json,.json" hidden>
-  </nav>
+  </header>
 
-  <div class="ticker" id="ticker" role="region" aria-label="Your money markets today"></div>
+  <div class="shell">
+    <nav class="nav" id="nav" aria-label="Sections">
+      <button type="button" class="add" id="btn-add"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Add<span class="add-x"> entry</span></span></button>
+      <a href="#overview" data-tab="overview"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.2a.8.8 0 0 1-.8.8H15v-5.5H9V20H4.8a.8.8 0 0 1-.8-.8z"/></svg></span><span>Overview</span></a>
+      <a href="#activity" data-tab="activity"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg></span><span>Activity</span></a>
+      <a href="#savings" data-tab="savings"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5h8M9 3.5v3L6.5 10v9.2a.8.8 0 0 0 .8.8h9.4a.8.8 0 0 0 .8-.8V10L15 6.5v-3M6.5 13h11"/></svg></span><span>Savings</span></a>
+      <a href="#insights" data-tab="insights"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V5M15 20v-9M20 20v-4"/></svg></span><span>Insights</span></a>
+      <p class="side-foot">Everything stays in this browser. No account, no server.</p>
+    </nav>
 
-  <div class="paper">
-    <p class="editor-note" id="note-storage" hidden><b>Editor’s note:</b> your browser is blocking storage, so this edition disappears when the tab closes. Allow site data, or export a backup from Edition tools.</p>
-    <p class="editor-note" id="note-sample" hidden><span><b>Editor’s note:</b> this edition is printed from sample data about a fictional student.</span> <button type="button" id="btn-clear-sample">Clear the sample</button></p>
+    <main class="main" id="main">
+      <p class="note" id="note-storage" hidden>Your browser is blocking storage, so entries disappear when this tab closes. Allow site data, or export a backup from the menu.</p>
+      <p class="note" id="note-sample" hidden><span>You’re looking at sample data for a fictional student.</span> <button type="button" class="btn ghost sm" id="btn-clear-sample">Clear sample</button></p>
 
-    <main id="main" class="grid">
-      <article class="lead" id="front" aria-labelledby="lead-h">
-        <h2 class="hl xl" id="lead-h">Today’s edition</h2>
-        <p class="deck" id="lead-deck"></p>
-        <p class="byline" id="lead-by">By the Money Desk</p>
-        <figure class="fig" id="where-fig">
-          <figcaption><span class="fig-t">Where the money went</span>
-            <span class="tabs" role="group" aria-label="Period for the chart"><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="month" aria-pressed="false">This month</button><button type="button" data-p="week" aria-pressed="false">This week</button></span>
-          </figcaption>
-          <div id="cat-chart"></div>
-          <p class="credit">Chart: spending by category, savings excluded. Tap a row to read those classifieds.</p>
-        </figure>
-        <div class="body" id="lead-body"></div>
-        <blockquote class="pull" id="pull" hidden></blockquote>
-      </article>
-
-      <aside class="rail">
-        <section class="box notices" id="notices" aria-labelledby="notices-h">
-          <h2 class="flag" id="notices-h">Public notices</h2>
-          <ol class="notice-list" id="notice-list" aria-live="polite"></ol>
-        </section>
-
-        <section class="coupon" id="report" aria-labelledby="report-h">
-          <h2 class="coupon-h" id="report-h">File a report</h2>
-          <p class="coupon-sub" id="report-sub">Every rupee in or out. The paper is reprinted the moment you file.</p>
-          <form id="entry-form" novalidate autocomplete="off">
-            <fieldset class="row-radio">
-              <legend class="sr">Money in or out</legend>
-              <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
-              <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Received</label>
-            </fieldset>
-            <div class="f2">
-              <div class="fld"><label for="f-amount">Amount (₹)</label><input type="text" id="f-amount" inputmode="decimal" placeholder="0.00" aria-describedby="err-amount"><p class="err" id="err-amount" role="alert"></p></div>
-              <div class="fld"><label for="f-date">Date</label><input type="date" id="f-date" aria-describedby="err-date"><p class="err" id="err-date" role="alert"></p></div>
-            </div>
-            <div class="quick"><button type="button" class="link" id="f-today">Today</button> · <button type="button" class="link" id="f-yday">Yesterday</button></div>
-            <div class="fld"><label for="f-category">Category</label><select id="f-category" aria-describedby="err-category"></select><p class="err" id="err-category" role="alert"></p></div>
-            <div class="fld" id="f-goal-wrap" hidden><label for="f-goal">For which goal?</label><select id="f-goal" aria-describedby="err-goalId"></select><p class="err" id="err-goalId" role="alert"></p></div>
-            <div class="fld"><label for="f-note">Details <span class="opt">(optional)</span></label><input type="text" id="f-note" maxlength="120" placeholder="e.g. Samosa and chai" aria-describedby="err-note"><p class="err" id="err-note" role="alert"></p></div>
-            <div class="actions"><button type="submit" class="press" id="f-submit">File report</button><button type="button" class="link" id="f-cancel" hidden>Cancel correction</button></div>
-          </form>
-        </section>
-      </aside>
-
-      <section class="desk goals" id="goals" aria-labelledby="goals-h">
-        <h2 class="hl l" id="goals-h">Goals</h2>
-        <p class="deck sm" id="goals-deck"></p>
-        <p class="byline">From the Goals desk</p>
-        <div class="wanted" id="wanted"></div>
-        <details class="coupon slim" id="goal-coupon">
-          <summary>Place a “Wanted” ad: <b>new savings goal</b></summary>
-          <form id="goal-form" novalidate autocomplete="off">
-            <div class="fld"><label for="g-name">Wanted</label><input type="text" id="g-name" maxlength="50" placeholder="e.g. Headphones" aria-describedby="err-g-name"><p class="err" id="err-g-name" role="alert"></p></div>
-            <div class="f2">
-              <div class="fld"><label for="g-target">Price (₹)</label><input type="text" id="g-target" inputmode="decimal" placeholder="2000" aria-describedby="err-g-target"><p class="err" id="err-g-target" role="alert"></p></div>
-              <div class="fld"><label for="g-deadline">Wanted by</label><input type="date" id="g-deadline" aria-describedby="err-g-deadline"><p class="err" id="err-g-deadline" role="alert"></p></div>
-            </div>
-            <div class="actions"><button type="submit" class="press" id="g-submit">Place ad</button><button type="button" class="link" id="g-cancel" hidden>Cancel</button></div>
-          </form>
-        </details>
-      </section>
-
-      <section class="desk markets" id="markets" aria-labelledby="markets-h">
-        <h2 class="hl l" id="markets-h">Markets</h2>
-        <p class="deck sm" id="markets-deck"></p>
-        <p class="byline">From the Markets desk</p>
-        <figure class="fig"><figcaption><span class="fig-t">This week’s trading, day by day</span></figcaption><div id="week-chart"></div></figure>
-        <figure class="fig"><figcaption><span class="fig-t">Spending index, last 12 weeks</span></figcaption><div id="index-chart"></div><p class="credit">Each point is one week (Mon–Sun) of spending.</p></figure>
-        <div class="budget" id="budget-box">
-          <h3 class="sub">The budget desk</h3>
-          <div id="budget-view"></div>
-          <form class="inline" id="budget-form" novalidate autocomplete="off">
-            <label for="b-amount">Monthly budget (₹)</label>
-            <input type="text" id="b-amount" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="err-budget">
-            <button type="submit" class="press sm">Set</button>
-            <button type="button" class="link" id="b-clear" hidden>Remove budget</button>
-          </form>
-          <p class="err" id="err-budget" role="alert"></p>
+      <!-- ===== Overview ===== -->
+      <section class="screen" id="s-overview" aria-labelledby="bal-h">
+        <div class="hero">
+          <h1 class="bal" id="bal-h" tabindex="-1"><span class="bal-n" id="bal-n">₹0</span> <span class="bal-u" id="bal-u">in hand</span></h1>
+          <div class="flow" id="flow" role="img"></div>
+          <p class="bal-s" id="bal-s"></p>
         </div>
+        <section class="sec ov-alerts" aria-labelledby="al-h">
+          <div class="sec-h"><h2 id="al-h">Heads up</h2></div>
+          <ul class="alerts" id="alert-list" aria-live="polite"></ul>
+        </section>
+        <section class="sec ov-goal" aria-labelledby="og-h">
+          <div class="sec-h"><h2 id="og-h">Saving for</h2><a class="more" href="#savings">All goals</a></div>
+          <div id="ov-goal"></div>
+        </section>
+        <section class="sec ov-budget" aria-labelledby="ob-h">
+          <div class="sec-h"><h2 id="ob-h">Monthly budget</h2></div>
+          <div id="ov-budget"></div>
+        </section>
+        <section class="sec ov-week" aria-labelledby="ow-h">
+          <div class="sec-h"><h2 id="ow-h">Last 7 days</h2><span class="sec-v" id="wk-tot"></span></div>
+          <div id="week-chart"></div>
+          <p class="sub" id="wk-line"></p>
+        </section>
+        <section class="sec ov-recent" aria-labelledby="or-h">
+          <div class="sec-h"><h2 id="or-h">Recent</h2><a class="more" href="#activity">See all</a></div>
+          <ul class="rows" id="recent"></ul>
+        </section>
       </section>
 
-      <section class="desk advice" id="advice" aria-labelledby="advice-flag">
-        <h2 class="flag" id="advice-flag">Dear Pocket</h2>
-        <p class="letter"><i>Dear Pocket, my money keeps vanishing before the month ends. Where am I going wrong?</i><br><span class="sig">Puzzled, Class 11</span></p>
-        <div class="answer" id="advice-body"></div>
-        <p class="credit">Our columnist is a set of rules that reads your entries on this device. No AI service, no data sent anywhere.</p>
-      </section>
-
-      <section class="desk honours" id="honours" aria-labelledby="honours-flag">
-        <h2 class="flag" id="honours-flag">Honours list</h2>
-        <p class="streak" id="streak"></p>
-        <ul class="medals" id="medals"></ul>
-      </section>
-
-      <section class="classifieds" id="classifieds" aria-labelledby="class-flag">
-        <h2 class="flag" id="class-flag">Classifieds: the full record</h2>
-        <div class="filters" role="search">
-          <div class="fld grow"><label for="q-search">Search the archives</label><input type="search" id="q-search" placeholder="samosa, travel, 120…"></div>
-          <div class="fld"><label for="q-type">Show</label><select id="q-type"><option value="all">Everything</option><option value="in">Received</option><option value="out">Spent</option></select></div>
-          <div class="fld"><label for="q-category">Category</label><select id="q-category"></select></div>
+      <!-- ===== Activity ===== -->
+      <section class="screen" id="s-activity" aria-labelledby="act-h" hidden>
+        <div class="screen-h"><h1 id="act-h" tabindex="-1">Activity</h1><p class="lede" id="act-sum"></p></div>
+        <div class="filters" role="search" aria-label="Filter entries">
+          <div class="fld wide"><label for="q-search" class="sr">Search</label><input type="search" id="q-search" placeholder="Search notes, categories or amounts"></div>
+          <div class="seg" id="q-type" role="group" aria-label="Show"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="in" aria-pressed="false">In</button><button type="button" data-t="out" aria-pressed="false">Out</button></div>
+          <div class="fld"><label for="q-category" class="sr">Category</label><select id="q-category"></select></div>
           <div class="fld"><label for="q-from">From</label><input type="date" id="q-from"></div>
           <div class="fld"><label for="q-to">To</label><input type="date" id="q-to"></div>
+          <div class="presets wide"><button type="button" class="chip" data-p="all">All time</button><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="month">This month</button><button type="button" class="chip ghost" id="q-clear">Clear filters</button></div>
+          <p class="err wide" id="err-filter" role="alert"></p>
         </div>
-        <p class="presets"><button type="button" class="link" data-p="all">All time</button> · <button type="button" class="link" data-p="week">This week</button> · <button type="button" class="link" data-p="month">This month</button> · <button type="button" class="link" id="q-clear">Clear filters</button></p>
-        <p class="err" id="err-filter" role="alert"></p>
-        <p class="c-sum" id="c-sum" aria-live="polite"></p>
-        <ul class="ads" id="ads"></ul>
-        <p class="more-wrap"><button type="button" class="press sm ghost" id="ads-more" hidden>Print more</button></p>
+        <p class="hint" id="list-hint">Tap an entry to edit or delete it.</p>
+        <ul class="rows grouped" id="list"></ul>
+        <p class="more-wrap"><button type="button" class="btn ghost" id="list-more" hidden>Show more</button></p>
+      </section>
+
+      <!-- ===== Savings ===== -->
+      <section class="screen" id="s-savings" aria-labelledby="sv-h" hidden>
+        <div class="screen-h with-act"><div><h1 id="sv-h" tabindex="-1">Savings</h1><p class="lede" id="sv-sum"></p></div><button type="button" class="btn" id="btn-goal">New goal</button></div>
+        <div id="goals"></div>
+        <section class="sec" aria-labelledby="ms-h">
+          <div class="sec-h"><h2 id="ms-h">Milestones</h2></div>
+          <p class="streak" id="streak"></p>
+          <ul class="medals" id="medals"></ul>
+        </section>
+      </section>
+
+      <!-- ===== Insights ===== -->
+      <section class="screen" id="s-insights" aria-labelledby="in-h" hidden>
+        <div class="screen-h"><h1 id="in-h" tabindex="-1">Insights</h1><p class="lede" id="in-lede"></p></div>
+        <section class="sec" id="where" aria-labelledby="wh-h">
+          <div class="sec-h"><h2 id="wh-h">Where it went</h2>
+            <div class="seg sm" id="cat-period" role="group" aria-label="Period"><button type="button" data-p="all" aria-pressed="true">All</button><button type="button" data-p="month" aria-pressed="false">Month</button><button type="button" data-p="week" aria-pressed="false">Week</button></div>
+          </div>
+          <div id="cat-chart"></div>
+          <p class="sub">Tap a category to see its entries.</p>
+        </section>
+        <section class="sec" aria-labelledby="tr-h">
+          <div class="sec-h"><h2 id="tr-h">Spending by week</h2></div>
+          <div id="index-chart"></div>
+          <p class="sub" id="tr-line"></p>
+        </section>
+        <section class="sec" id="budget" aria-labelledby="bu-h">
+          <div class="sec-h"><h2 id="bu-h">Monthly budget</h2></div>
+          <div id="budget-view"></div>
+          <form class="inline" id="budget-form" novalidate autocomplete="off">
+            <label for="b-amount">Budget for a month (₹)</label>
+            <input type="text" id="b-amount" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="err-budget">
+            <button type="submit" class="btn" id="b-set">Set budget</button>
+            <button type="button" class="btn ghost danger" id="b-clear" hidden>Remove</button>
+            <p class="err" id="err-budget" role="alert"></p>
+          </form>
+        </section>
+        <section class="sec" aria-labelledby="tp-h">
+          <div class="sec-h"><h2 id="tp-h">Ways to save more</h2></div>
+          <ul class="tips" id="tips"></ul>
+          <p class="sub">Worked out on your device from your own entries. No AI service, nothing sent anywhere.</p>
+        </section>
       </section>
     </main>
-
-    <footer class="colophon">
-      <p><b>The Pocket Times</b> is printed fresh in your browser each time you open it. Nothing is sent anywhere: no account, no server. Sample editions are about a fictional student.</p>
-      <p><a href="../">Classic view</a> · <a href="../v2/">Gullak chat</a> · <a href="https://github.com/09avyan/IAIB" rel="noopener">Source on GitHub</a></p>
-    </footer>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-action" hidden></button></div>
+  <!-- Add / edit entry -->
+  <dialog class="sheet" id="sheet-entry" aria-labelledby="e-title">
+    <form id="entry-form" novalidate autocomplete="off">
+      <div class="sh-head"><h2 id="e-title">New entry</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <fieldset class="seg big">
+        <legend class="sr">Money out or in</legend>
+        <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
+        <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Received</label>
+      </fieldset>
+      <div class="fld amt"><label for="f-amount">Amount (₹)</label><input type="text" id="f-amount" inputmode="decimal" placeholder="0" aria-describedby="err-amount"><p class="err" id="err-amount" role="alert"></p></div>
+      <fieldset class="fld"><legend>Category</legend><div class="cats" id="f-cats"></div><p class="err" id="err-category" role="alert"></p></fieldset>
+      <div class="fld" id="f-goal-wrap" hidden><label for="f-goal">Which goal?</label><select id="f-goal" aria-describedby="err-goalId"></select><p class="err" id="err-goalId" role="alert"></p></div>
+      <div class="fld"><label for="f-date">Date</label><div class="date-row"><input type="date" id="f-date" aria-describedby="err-date"><button type="button" class="chip" id="f-today">Today</button><button type="button" class="chip" id="f-yday">Yesterday</button></div><p class="err" id="err-date" role="alert"></p></div>
+      <div class="fld"><label for="f-note">Note <span class="opt">optional</span></label><input type="text" id="f-note" maxlength="120" placeholder="e.g. Samosa and chai" aria-describedby="err-note"><p class="err" id="err-note" role="alert"></p></div>
+      <div class="sheet-acts"><button type="submit" class="btn wide" id="f-submit">Save entry</button><button type="button" class="btn ghost danger" id="f-delete" hidden>Delete</button></div>
+    </form>
+  </dialog>
 
-  <script src="../js/core.js"></script>
-  <script src="../js/sample.js"></script>
-  <script src="../js/storage.js"></script>
-  <script src="times.js"></script>
+  <!-- Goal -->
+  <dialog class="sheet" id="sheet-goal" aria-labelledby="g-title">
+    <form id="goal-form" novalidate autocomplete="off">
+      <div class="sh-head"><h2 id="g-title">New goal</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="fld"><label for="g-name">What are you saving for?</label><input type="text" id="g-name" maxlength="50" placeholder="e.g. Headphones" aria-describedby="err-g-name"><p class="err" id="err-g-name" role="alert"></p></div>
+      <div class="fld"><label for="g-target">Target amount (₹)</label><input type="text" id="g-target" inputmode="decimal" placeholder="e.g. 2000" aria-describedby="err-g-target"><p class="err" id="err-g-target" role="alert"></p></div>
+      <div class="fld"><label for="g-deadline">Reach it by</label><input type="date" id="g-deadline" aria-describedby="err-g-deadline"><p class="err" id="err-g-deadline" role="alert"></p></div>
+      <div class="sheet-acts"><button type="submit" class="btn wide" id="g-submit">Save goal</button><button type="button" class="btn ghost danger" id="g-delete" hidden>Delete</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-action" hidden></button></div>
 </body>
 </html>
