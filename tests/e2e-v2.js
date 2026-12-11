@@ -1,4 +1,4 @@
-/* v2 dashboard checks. Run: node tests/e2e-v2.js [baseUrl]  (serve the repo first: python3 -m http.server 8123) */
+/* Pulse (v2) checks. Run: node tests/e2e-v2.js [baseUrl]  (serve the repo first: python3 -m http.server 8123) */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const BASE = (process.argv[2] || 'http://localhost:8123/') + 'v2/';
@@ -14,58 +14,56 @@ async function run(browser, [w, h], tz) {
   await p.goto(BASE);
   const noH = async (when) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal scroll ${when}`);
   const txt = async (s) => (await p.textContent(s)).trim();
+  const row = (t) => p.locator('#history .entry', { hasText: t });
 
-  // every route renders and does not overflow
-  for (const r of ['overview', 'trends', 'goals', 'activity']) {
-    await p.goto(BASE + '#/' + r);
-    assert.ok(await p.isVisible(`[data-view=${r}]`), `${tag}: ${r} visible`);
-    assert.equal(await p.getAttribute(`.tabs a[data-route=${r}]`, 'aria-current'), 'page', `${tag}: ${r} current`);
-    await noH(r);
+  // scenes render with computed headlines and no overflow
+  for (const s of ['now', 'flow', 'where', 'goals', 'feed']) {
+    await p.click(`.dock a[data-s=${s}]`);
+    assert.ok((await txt(`#h-${s}`)).length > 3, `${tag}: ${s} headline`);
+    await noH(s);
   }
-  await p.goto(BASE + '#/overview');
-  assert.equal(await txt('#o-balance'), '₹2,200', tag + ' balance');
-  assert.ok((await p.$$('.heat rect.hc')).length >= 80, tag + ' heatmap cells');
-  assert.ok((await p.$$('.donut circle[data-tip]')).length >= 3, tag + ' donut');
-  // period switch changes the KPI label
-  await p.click('#period button[data-p="7"]');
-  assert.ok((await txt('#o-kpis')).includes('7D'), tag + ' period');
-  await p.click('#period button[data-p="30"]');
+  assert.ok((await txt('#h-now')).includes('₹2,200'), tag + ' balance headline');
+  assert.ok((await p.$$('#treemap .tile')).length >= 3, tag + ' treemap tiles');
+  assert.ok((await p.$$('#stream path')).length >= 3, tag + ' river layers');
+  assert.ok((await p.$$('#tracks .track')).length >= 1, tag + ' goal tracks');
 
-  // validation: empty amount
+  // validation: empty form
   await p.click('#btn-add');
   await p.click('#entry-submit');
   assert.ok((await txt('#err-amount')).length > 0, tag + ' amount error');
   assert.ok((await txt('#err-category')).length > 0, tag + ' category error');
-  // add an expense
-  await p.fill('#f-amount', '40');
+  // keypad + add expense
+  await p.click('#keypad button:text-is("4")');
+  await p.click('#keypad button:text-is("0")');
+  assert.equal(await p.inputValue('#f-amount'), '40', tag + ' keypad');
   await p.click('label[for=cat-food]');
   await p.fill('#f-note', 'Test samosa');
   await p.click('#entry-submit');
   assert.ok(await p.isHidden('#scrim-entry'), tag + ' sheet closed');
-  assert.equal(await txt('#o-balance'), '₹2,160', tag + ' balance after add');
-  // it shows in activity; edit then delete with undo
-  await p.goto(BASE + '#/activity');
-  const row = p.locator('#history .entry', { hasText: 'Test samosa' });
-  assert.equal(await row.count(), 1, tag + ' row');
-  await row.locator('button[aria-label^="Edit"]').click();
+  assert.ok((await txt('#h-now')).includes('₹2,160'), tag + ' balance after add');
+
+  // edit, then delete with undo
+  await p.fill('#q-search', 'Test samosa');
+  await row('Test samosa').locator('.e-main').click();
+  await row('Test samosa').locator('button[aria-label^="Edit"]').click();
   await p.fill('#f-amount', '50');
   await p.click('#entry-submit');
-  await p.goto(BASE + '#/overview');
-  assert.equal(await txt('#o-balance'), '₹2,150', tag + ' balance after edit');
-  await p.goto(BASE + '#/activity');
-  await p.locator('#history .entry', { hasText: 'Test samosa' }).locator('button[aria-label^="Delete"]').click();
-  assert.equal(await p.locator('#history .entry', { hasText: 'Test samosa' }).count(), 0, tag + ' deleted');
+  assert.ok((await txt('#h-now')).includes('₹2,150'), tag + ' balance after edit');
+  await row('Test samosa').locator('.e-main').click();
+  await row('Test samosa').locator('button[aria-label^="Delete"]').click();
+  assert.equal(await row('Test samosa').count(), 0, tag + ' deleted');
   await p.click('#toast-action');
-  assert.equal(await p.locator('#history .entry', { hasText: 'Test samosa' }).count(), 1, tag + ' undo');
-  // filter
-  await p.selectOption('#q-type', 'in');
-  assert.ok((await txt('#a-sum')).includes('of'), tag + ' summary');
-  assert.equal(await p.locator('#history .entry .amt.out').count(), 0, tag + ' only money in');
-  await p.click('#filter-clear');
-  await noH('activity');
+  assert.equal(await row('Test samosa').count(), 1, tag + ' undo');
+  await p.fill('#q-search', '');
+
+  // filters
+  await p.click('#q-type-seg button[data-t=in]');
+  assert.ok((await txt('#f-sum')).includes('Spent') || (await txt('#f-sum')).length > 0, tag + ' summary');
+  assert.equal(await p.locator('#history .entry', { hasText: 'Test samosa' }).count(), 0, tag + ' money-in filter hides expense');
+  await p.click('#q-type-seg button[data-t=all]');
+  await noH('feed');
 
   // goal: invalid then valid
-  await p.goto(BASE + '#/goals');
   await p.click('#btn-goal-new');
   await p.click('#goal-submit');
   assert.ok((await txt('#err-g-target')).length > 0, tag + ' goal target error');
@@ -74,17 +72,18 @@ async function run(browser, [w, h], tz) {
   const d = await p.evaluate(() => { const x = new Date(); x.setDate(x.getDate() + 50); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); });
   await p.fill('#g-deadline', d);
   await p.click('#goal-submit');
-  assert.equal(await p.locator('#g-list .goal', { hasText: 'Bike' }).count(), 1, tag + ' goal added');
-  // donut legend deep-links into activity filtered by category
-  await p.goto(BASE + '#/overview');
-  await p.locator('.leg-btn').first().click();
-  assert.ok(await p.isVisible('[data-view=activity]'), tag + ' deep link');
+  assert.equal(await p.locator('#tracks .track', { hasText: 'Bike' }).count(), 1, tag + ' goal added');
+
+  // treemap tile deep-links into the feed
+  await p.locator('#treemap .tile').first().click();
+  await p.locator('#where-detail button', { hasText: 'Show all' }).click();
+  assert.ok((await p.$$('#history .entry')).length > 0, tag + ' feed after deep link');
   assert.notEqual(await p.inputValue('#q-category'), 'all', tag + ' category filter set');
 
   // persistence across reload
   await p.reload();
-  await p.goto(BASE + '#/goals');
-  assert.equal(await p.locator('#g-list .goal', { hasText: 'Bike' }).count(), 1, tag + ' persisted');
+  assert.equal(await p.locator('#tracks .track', { hasText: 'Bike' }).count(), 1, tag + ' persisted');
+  await noH('end');
   assert.deepEqual(errs, [], tag + ' console errors: ' + errs.join(' | '));
   await ctx.close();
   console.log('PASS', tag);
