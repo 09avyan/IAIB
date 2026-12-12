@@ -1,12 +1,12 @@
 {
-  "name": "MoneyWise Stash",
-  "short_name": "Stash",
-  "description": "Pocket money as a game you can win: keep the stash up, fill your goals, hold the streak.",
-  "start_url": "./#home",
+  "name": "MoneyWise Line",
+  "short_name": "MW Line",
+  "description": "Your pocket money as one line through time: goals ahead, today in the middle, every day behind.",
+  "start_url": "./#line",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f0e6",
-  "theme_color": "#f3f0e6",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "en-IN",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },

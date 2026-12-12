@@ -1,4 +1,4 @@
-/* MoneyWise Stash (v2). Pocket money as a game you can win.
+/* MoneyWise (the main app, Stash design). Pocket money as a game you can win.
    Each number lives in one place:
    Home  = the stash (balance) and the only totals, the streak, and alerts.
    Feed  = every entry.  Goals = progress per goal, badges.  Stats = patterns (by category, by day) and tips. */
@@ -114,7 +114,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     K = window.MW.kit.start({
-      name: 'Stash',
+      name: '',
       tabs: { home: 'Home', feed: 'Feed', goals: 'Goals', stats: 'Stats', settings: 'Settings' },
       home: 'home', feedTab: 'feed', goalsTab: 'goals', statsTab: 'stats',
       boot: function (k) {

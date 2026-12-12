@@ -4,44 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f3f0e6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="MoneyWise Stash: pocket money as a game you can win. Track what comes in and goes out, fill your goals, keep your streak. Private, free, no sign-up.">
+  <meta name="description" content="MoneyWise Line: your pocket money as one line through time. Goals ahead, today in the middle, every day behind. Private, free, no sign-up.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Stash">
+  <meta name="apple-mobile-web-app-title" content="MW Line">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Home · MoneyWise Stash</title>
+  <title>Timeline · MoneyWise Line</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="stash.css">
+  <link rel="preload" href="fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="line.css">
   <script src="../js/theme.js"></script>
   <script defer src="../js/core.js"></script>
   <script defer src="../js/sample.js"></script>
   <script defer src="../js/storage.js"></script>
   <script defer src="../js/appkit.js"></script>
-  <script defer src="stash.js"></script>
+  <script defer src="line.js"></script>
 </head>
-<body data-tab="home">
+<body data-tab="line">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
-    <a class="brand" href="#home" aria-label="Stash, home">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="10" class="logo-bg"/><ellipse cx="16" cy="21" rx="8" ry="3" class="logo-c"/><ellipse cx="16" cy="16" rx="8" ry="3" class="logo-c"/><ellipse cx="16" cy="11" rx="8" ry="3" class="logo-c"/></svg>
-      <span>stash</span>
+    <a class="brand" href="#line" data-tab="line" aria-label="MoneyWise Line, timeline">
+      <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><path class="logo-f" d="M14 2v8"/><path class="logo-p" d="M14 18v8"/><circle class="logo-n" cx="14" cy="14" r="5"/></svg>
+      <span>line</span>
     </a>
-    <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Home</span></a>
-      <a href="#feed" data-tab="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg><span>Feed</span></a>
-      <button type="button" class="add" id="btn-add" aria-label="Add an entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      <a href="#goals" data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21V4"/><path d="M5.5 4.5h12l-2.5 4 2.5 4h-12"/></svg><span>Goals</span></a>
-      <a href="#stats" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V5M19 20v-9"/></svg><span>Stats</span></a>
-    </nav>
     <div class="top-acts">
+      <button type="button" class="ib" id="btn-find" aria-label="Find entries" aria-expanded="false" aria-controls="find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+      </button>
       <button type="button" class="ib" id="btn-theme" aria-label="Switch to dark theme">
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -55,36 +51,12 @@
   <main id="main" class="main">
     <p class="note" id="note-storage" role="alert" hidden>This browser is blocking storage, so entries vanish when the tab closes.</p>
 
-    <!-- Home: the stash, the streak, and what needs you -->
-    <section class="screen" id="s-home" aria-labelledby="h-home">
-      <h1 class="sr" id="h-home" tabindex="-1">Home</h1>
-      <div class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="btn sm" id="btn-clear-sample">Start fresh</button></div>
-      <div class="home-grid">
-        <div class="home-a">
-          <section class="stash" id="stash" aria-labelledby="stash-k">
-            <p class="stash-k" id="stash-k">In your stash</p>
-            <p class="stash-v" id="stash-v">₹0</p>
-            <div class="split" id="split" role="img"><i class="s-spent"></i><i class="s-saved"></i><i class="s-left"></i></div>
-            <ul class="split-l" id="split-l"></ul>
-            <button type="button" class="btn ink" id="btn-first" hidden>Add pocket money</button>
-          </section>
-          <section class="streak" id="streak-tile" aria-label="No-spend streak">
-            <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.2 3.6-8.3.3 1.9 1.4 3 2.4 3.4 0-2.6 1.2-5 3.4-6.4-.4 2.6.9 4.4 2.1 6.1 1 1.4 1.5 2.9 1.5 5.2 0 3.6-2.6 6.2-6.5 6.2z"/><path d="M12 21c-1.6 0-2.7-1.1-2.7-2.6 0-1.6 1.3-2.4 2-3.9.9 1.2 3.4 2 3.4 3.9 0 1.5-1.1 2.6-2.7 2.6z"/></svg>
-            <p><b id="streak-n">0</b><span id="streak-l">day no-spend streak</span></p>
-          </section>
-        </div>
-        <section class="home-b" aria-labelledby="h-heads">
-          <h2 class="sec" id="h-heads">Heads up</h2>
-          <ul class="alerts" id="alerts" aria-live="polite"></ul>
-        </section>
-      </div>
-    </section>
+    <!-- The line: goals ahead, now, then every day behind -->
+    <section class="screen" id="s-line" aria-labelledby="h-line">
+      <h1 class="sr" id="h-line" tabindex="-1">Timeline</h1>
 
-    <!-- Feed: every entry, newest first -->
-    <section class="screen" id="s-feed" aria-labelledby="h-feed" hidden>
-      <div class="sh"><h1 id="h-feed" tabindex="-1">Feed</h1><p class="sub" id="hist-sum" hidden></p></div>
-      <div class="filters" role="search" aria-label="Filter entries">
-        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span class="sr">Search entries</span><input type="search" id="q" placeholder="Search" enterkeyhint="search" autocomplete="off"></label>
+      <div class="find" id="find" role="search" aria-label="Find entries" hidden>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span class="sr">Search entries</span><input type="search" id="q" placeholder="Search notes, categories, amounts" enterkeyhint="search" autocomplete="off"></label>
         <div class="frow">
           <div class="seg" id="q-type" role="group" aria-label="Type"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="in" aria-pressed="false">In</button><button type="button" data-t="out" aria-pressed="false">Out</button></div>
           <label class="sel"><span class="sr">Category</span><select id="q-cat"></select></label>
@@ -95,45 +67,43 @@
           <label class="fld"><span>To</span><input type="date" id="q-to"></label>
         </div>
         <p class="err" id="err-filter" role="alert"></p>
+        <div class="found" id="found" hidden><p id="hist-sum" aria-live="polite" hidden></p><button type="button" class="tbtn" id="btn-clear-find">Clear</button></div>
       </div>
-      <div id="hist" class="hist"></div>
-      <button type="button" class="btn wide" id="hist-more" hidden>Show more</button>
-    </section>
 
-    <!-- Goals -->
-    <section class="screen" id="s-goals" aria-labelledby="h-goals" hidden>
-      <div class="sh with-act"><h1 id="h-goals" tabindex="-1">Goals</h1><button type="button" class="btn" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button></div>
-      <div class="goals" id="goal-list"></div>
-      <section aria-labelledby="h-badges">
-        <h2 class="sec" id="h-badges">Badges</h2>
-        <ul class="badges" id="badges"></ul>
-      </section>
-    </section>
+      <div class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tbtn" id="btn-clear-sample">Start fresh</button></div>
 
-    <!-- Stats -->
-    <section class="screen" id="s-stats" aria-labelledby="h-stats" hidden>
-      <div class="sh"><h1 id="h-stats" tabindex="-1">Stats</h1></div>
-      <div class="stats-grid">
-        <section class="card" aria-labelledby="h-cats">
-          <div class="card-h"><h2 id="h-cats">Spending</h2><div class="seg sm" id="cat-p" role="group" aria-label="Period"><button type="button" data-p="week" aria-pressed="false">7 days</button><button type="button" data-p="month" aria-pressed="false">Month</button><button type="button" data-p="all" aria-pressed="true">All</button></div></div>
-          <div class="cbars" id="cbars"></div>
+      <div class="rail" id="rail">
+        <section class="ahead" id="ahead" aria-labelledby="h-ahead">
+          <div class="mark-h"><h2 id="h-ahead">Ahead</h2><button type="button" class="tbtn" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Goal</button></div>
+          <button type="button" class="more-goals" id="more-goals" hidden></button>
+          <ol class="stops" id="stops"></ol>
         </section>
-        <div class="stats-b">
-          <section class="card" aria-labelledby="h-week">
-            <div class="card-h"><h2 id="h-week">Last 7 days</h2></div>
-            <div class="week" id="week"></div>
-          </section>
-          <section class="card tips-c" aria-labelledby="h-tips">
-            <h2 id="h-tips">Tips</h2>
-            <ul class="tips" id="tips"></ul>
-          </section>
-        </div>
+
+        <section class="now" id="now" aria-labelledby="h-now">
+          <div class="now-h"><h2 id="h-now">Now</h2><span id="now-date"></span></div>
+          <p class="bal" id="bal">₹0</p>
+          <p class="eq" id="eq"></p>
+          <ul class="now-notes" id="now-notes" aria-live="polite"></ul>
+          <button type="button" class="btn ink" id="btn-first" hidden>Add pocket money</button>
+        </section>
+
+        <section class="week" id="week-box" aria-labelledby="h-week">
+          <h2 class="mark" id="h-week">Last 7 days</h2>
+          <p class="week-t" id="week-t" data-alert="week"></p>
+          <div class="wbars" id="week"></div>
+        </section>
+
+        <section class="behind" aria-labelledby="h-behind">
+          <h2 class="sr" id="h-behind">Every entry, newest first</h2>
+          <div id="hist" class="hist"></div>
+          <button type="button" class="btn wide" id="hist-more" hidden>Show more</button>
+        </section>
       </div>
     </section>
 
     <!-- Settings -->
     <section class="screen" id="s-settings" aria-labelledby="h-settings" hidden>
-      <div class="sh"><h1 id="h-settings" tabindex="-1">Settings</h1></div>
+      <div class="sh"><a class="ib back" href="#line" aria-label="Back to the timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 id="h-settings" tabindex="-1">Settings</h1></div>
       <div class="set-grid">
         <div>
           <h2 class="sec" id="st-look">Look</h2>
@@ -165,22 +135,28 @@
         <div>
           <h2 class="sec" id="st-about">About</h2>
           <div class="list" aria-labelledby="st-about">
-            <p class="row about">Pocket money as a game: keep the stash up, fill the goals, hold the streak. Each number shows up once.</p>
+            <p class="row about">Your money as one line through time: goals ahead, today in the middle, every day behind you.</p>
             <a class="row link" href="../legal/?from=v2#terms"><span class="row-l">Terms of use</span></a>
             <a class="row link" href="../legal/?from=v2#privacy"><span class="row-l">Privacy policy</span></a>
             <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener"><span class="row-l">Source code</span></a>
           </div>
           <h2 class="sec" id="st-views">Other views</h2>
           <div class="list" aria-labelledby="st-views">
-            <a class="row link" href="../v4/"><span class="row-l">Onyx</span></a>
+            <a class="row link" href="../"><span class="row-l">MoneyWise</span></a>
             <a class="row link" href="../v3/"><span class="row-l">The Pocket Times</span></a>
-            <a class="row link" href="../"><span class="row-l">Classic</span></a>
+            <a class="row link" href="../v4/"><span class="row-l">Check</span></a>
+            <a class="row link" href="../classic/"><span class="row-l">Classic</span></a>
           </div>
-          <p class="hint">MoneyWise Stash 2.1 · IAIB 2026</p>
+          <p class="hint">MoneyWise Line 1.0 · IAIB 2026</p>
         </div>
       </div>
     </section>
   </main>
+
+  <div class="dock" id="dock">
+    <button type="button" class="now-jump" id="btn-now" aria-label="Back to now" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Now</span></button>
+    <button type="button" class="add" id="btn-add" aria-label="Add an entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+  </div>
 
   <!-- Entry sheet -->
   <dialog class="sheet" id="sheet-entry" aria-labelledby="e-title">

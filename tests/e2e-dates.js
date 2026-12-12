@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 const BASE = process.env.BASE || 'http://localhost:8123/';
-const VIEWS = (process.env.VIEWS || ',v2/,v3/,v4/').split(',');
+const VIEWS = (process.env.VIEWS || ',v2/,v3/,v4/,classic/').split(',');
 const GOAL = 'Save ₹55 a day to reach your goal in 20 days.';
 const SHARE = /Food & snacks (are|is) 45% of your spending\./i;
 const DAYS = ['2026-12-27T21:00:00', '2027-01-01T00:30:00', '2027-03-01T09:00:00', '2028-02-29T12:00:00', '2026-11-20T08:00:00'];

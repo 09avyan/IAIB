@@ -186,7 +186,8 @@ async function run(browser, view, base, [w, h], tz) {
   assert.equal(await p.getAttribute('#set-theme button[data-v=dark]', 'aria-pressed'), 'true');
   await p.click('#set-theme button[data-v=system]');
   assert.equal(await p.getAttribute('html', 'data-theme'), null);
-  assert.equal(await p.$$eval(`a[href="../legal/?from=${view.path.replace('/', '')}#terms"], a[href="../legal/?from=${view.path.replace('/', '')}#privacy"]`, (n) => n.length), 2);
+  const lp = view.path ? '../legal/?from=' + view.path.replace('/', '') : 'legal/?from=home';
+  assert.equal(await p.$$eval(`a[href="${lp}#terms"], a[href="${lp}#privacy"]`, (n) => n.length), 2);
   await noHScroll('settings');
 
   // F2: survives a reload, and the hash keeps the screen

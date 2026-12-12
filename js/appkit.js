@@ -1,4 +1,4 @@
-/* MoneyWise app kit: the behaviour the app-style views (v2 Stash, v4 Onyx) share.
+/* MoneyWise app kit: the behaviour the app-style views share (the main app, v2 Line, v4 Check).
    State + undo, the entry and goal sheets, history with filters, settings, toasts and the hash router.
    A view supplies its markup (same ids) and a render(K) for its own screens. */
 (function () {
@@ -58,7 +58,7 @@
 
   function goalOf(id) { return state.goals.filter(function (g) { return g.id === id; })[0]; }
   function hasSample() { return state.entries.some(function (e) { return e.sample; }) || state.goals.some(function (g) { return g.sample; }); }
-  function snapshot() { return JSON.parse(JSON.stringify({ entries: state.entries, goals: state.goals, budget: state.budget, sampleAnchor: state.sampleAnchor })); }
+  function snapshot() { return JSON.parse(JSON.stringify(state)); }
   function mutate(fn, owner) { var before = snapshot(); fn(state); if (!ST.save(state)) $('note-storage').hidden = false; undoSnap = before; undoOwner = owner || null; render(); }
   function undo(owner) { if (!undoSnap || undoOwner !== owner) return false; state = undoSnap; undoSnap = null; undoOwner = null; ST.save(state); render(); return true; }
 
@@ -120,9 +120,13 @@
     else if (!rows.length) { var e2 = E('div', 'empty'); e2.appendChild(E('p', '', 'No matches.')); e2.appendChild(btn('Clear filters', 'btn', clearFilters)); box.appendChild(e2); }
     var cur = null, ul = null;
     rows.slice(0, histLimit).forEach(function (e) {
-      if (e.date !== cur) { cur = e.date; var sec = E('section', 'day'); sec.appendChild(E('h2', '', dayLabel(cur))); ul = E('ul'); sec.appendChild(ul); box.appendChild(sec); }
+      if (e.date !== cur) {
+        if (cfg.histBreak) { var br = cfg.histBreak(cur, e.date, filtered); if (br) box.appendChild(br); }
+        cur = e.date; var sec = E('section', 'day'); sec.appendChild(E('h2', '', dayLabel(cur))); ul = E('ul'); sec.appendChild(ul); box.appendChild(sec);
+      }
       ul.appendChild(entRow(e));
     });
+    if (cfg.onHistory) cfg.onHistory(filtered, rows.length);
     var more = $('hist-more'); more.hidden = rows.length <= histLimit; more.textContent = 'Show ' + Math.min(50, rows.length - histLimit) + ' more';
   }
 
@@ -244,7 +248,7 @@
     Object.keys(cfg.tabs).forEach(function (k) { $('s-' + k).hidden = k !== tab; });
     document.querySelectorAll('[data-tab]').forEach(function (a) { if (a.getAttribute('data-tab') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.setAttribute('data-tab', tab);
-    document.title = cfg.tabs[tab] + ' · MoneyWise ' + cfg.name;
+    document.title = cfg.tabs[tab] + ' · MoneyWise' + (cfg.name ? ' ' + cfg.name : '');
     if (cfg.onShow) cfg.onShow(tab);
     if (current !== tab) window.scrollTo(0, 0);
     if (focus && current !== null) { var h = $('h-' + tab); if (h) h.focus({ preventScroll: true }); }
@@ -334,7 +338,7 @@
     GLYPH: GLYPH, LV: LV, WD: WD, MON: MON, MONTH: MONTH, DAY: DAY,
     state: function () { return state; }, goalOf: goalOf, hasSample: hasSample, paceLine: paceLine, alertGo: alertGo, alertGoal: alertGoal,
     mutate: mutate, undo: undo, toast: toast, nav: nav, showHistory: showHistory, openEntry: openEntry, openGoal: openGoal,
-    current: function () { return current; }
+    current: function () { return current; }, filters: function () { return filt; }, clearFilters: clearFilters, renderHistory: renderHistory
   };
   MW.kit = { start: function (c) { cfg = c; cfg.goalsTab = cfg.goalsTab || 'goals'; cfg.statsTab = cfg.statsTab || 'stats'; cfg.feedTab = cfg.feedTab || 'feed'; boot(); return K; } };
 })();

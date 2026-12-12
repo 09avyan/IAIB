@@ -1,6 +1,6 @@
-/* End-to-end checks. Run: node tests/e2e.js [baseUrl]   (needs Playwright + Chromium; serve the repo first: python3 -m http.server 8123) */
+/* End-to-end checks for Classic (/classic/). Run: node tests/e2e.js [baseUrl]   (needs Playwright + Chromium; serve the repo first: python3 -m http.server 8123) */
 const { chromium } = require('playwright');
-const BASE = process.argv[2] || 'http://localhost:8123/';
+const BASE = process.argv[2] || 'http://localhost:8123/classic/';
 const assert = require('node:assert/strict');
 const SHOTS = process.env.SHOTS; // optional folder for README screenshots
 
