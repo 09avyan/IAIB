@@ -58,7 +58,7 @@
 
   function goalOf(id) { return state.goals.filter(function (g) { return g.id === id; })[0]; }
   function hasSample() { return state.entries.some(function (e) { return e.sample; }) || state.goals.some(function (g) { return g.sample; }); }
-  function snapshot() { return JSON.parse(JSON.stringify({ entries: state.entries, goals: state.goals, budget: state.budget })); }
+  function snapshot() { return JSON.parse(JSON.stringify({ entries: state.entries, goals: state.goals, budget: state.budget, sampleAnchor: state.sampleAnchor })); }
   function mutate(fn, owner) { var before = snapshot(); fn(state); if (!ST.save(state)) $('note-storage').hidden = false; undoSnap = before; undoOwner = owner || null; render(); }
   function undo(owner) { if (!undoSnap || undoOwner !== owner) return false; state = undoSnap; undoSnap = null; undoOwner = null; ST.save(state); render(); return true; }
 
@@ -306,12 +306,12 @@
     $('t-sample').addEventListener('click', function () {
       if (hasSample()) { clearSample(); return; }
       var smp = MW.sample.build(today());
-      mutate(function (s) { s.entries = s.entries.concat(smp.entries); s.goals = s.goals.concat(smp.goals); if (!s.budget) s.budget = smp.budget; }, 'smp');
+      mutate(function (s) { s.entries = s.entries.concat(smp.entries); s.goals = s.goals.concat(smp.goals); s.sampleAnchor = smp.sampleAnchor; if (!s.budget) s.budget = smp.budget; }, 'smp');
       toast('Sample added', 'Undo', function () { undo('smp'); });
     });
     $('t-export').addEventListener('click', function () { var blob = new Blob([ST.exportJSON(state)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moneywise-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); toast('Backup downloaded'); });
     $('t-import').addEventListener('click', function () { $('file-import').click(); });
-    $('file-import').addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var r2 = ST.importJSON(String(rd.result)); if (!r2.ok) { toast(r2.error); return; } if (state.entries.length && !window.confirm('Replace the ' + state.entries.length + ' entries here with the ' + r2.state.entries.length + ' in this backup?')) return; mutate(function (s) { s.entries = r2.state.entries; s.goals = r2.state.goals; s.budget = r2.state.budget; }, 'imp'); toast('Imported ' + r2.state.entries.length + (r2.dropped ? ', skipped ' + r2.dropped : ''), 'Undo', function () { undo('imp'); }); }; rd.readAsText(f); this.value = ''; });
+    $('file-import').addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var r2 = ST.importJSON(String(rd.result)); if (!r2.ok) { toast(r2.error); return; } if (state.entries.length && !window.confirm('Replace the ' + state.entries.length + ' entries here with the ' + r2.state.entries.length + ' in this backup?')) return; MW.core.reanchorSample(r2.state, today()); mutate(function (s) { s.entries = r2.state.entries; s.goals = r2.state.goals; s.budget = r2.state.budget; s.sampleAnchor = r2.state.sampleAnchor; }, 'imp'); toast('Imported ' + r2.state.entries.length + (r2.dropped ? ', skipped ' + r2.dropped : ''), 'Undo', function () { undo('imp'); }); }; rd.readAsText(f); this.value = ''; });
     $('t-reset').addEventListener('click', function () {
       if (!window.confirm('Delete all entries, goals and the budget from this browser? This cannot be undone.')) return;
       state = { entries: [], goals: [], budget: null }; ST.save(state); undoSnap = null;

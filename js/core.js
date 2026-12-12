@@ -426,7 +426,35 @@
       return out;
     });
     const b = o.budget && Number.isInteger(o.budget.monthlyPaise) && o.budget.monthlyPaise > 0 && o.budget.monthlyPaise <= MAX_ENTRY_PAISE ? { monthlyPaise: o.budget.monthlyPaise } : null;
-    return { entries: entries, goals: goals, budget: b };
+    const st = { entries: entries, goals: goals, budget: b };
+    if (parseISO(o.sampleAnchor) && hasSampleData(st)) st.sampleAnchor = o.sampleAnchor;
+    return st;
+  }
+  function hasSampleData(st) {
+    return st.entries.some(function (e) { return e.sample; }) || st.goals.some(function (g) { return g.sample; });
+  }
+  // Fictional sample data is written relative to the day it was made (sampleAnchor). On a later
+  // (or earlier) day, shift every sample date by the same number of days so the demo always reads
+  // as "today": goal 20 days out, last entry yesterday. The user's own entries are never moved.
+  // Returns true when anything changed (the caller saves).
+  function reanchorSample(st, today) {
+    if (!hasSampleData(st)) { const had = 'sampleAnchor' in st; delete st.sampleAnchor; return had; }
+    let anchor = parseISO(st.sampleAnchor) ? st.sampleAnchor : null;
+    if (!anchor) { // saved before anchors existed: the newest sample entry was "yesterday"
+      const last = st.entries.filter(function (e) { return e.sample; }).map(function (e) { return e.date; }).sort().pop();
+      if (!last) { st.sampleAnchor = today; return true; }
+      anchor = addDays(last, 1);
+    }
+    const shift = daysBetween(anchor, today);
+    if (!shift) { if (st.sampleAnchor === today) return false; st.sampleAnchor = today; return true; }
+    st.entries.forEach(function (e) {
+      if (!e.sample) return;
+      e.date = addDays(e.date, shift);
+      if (e.date > today) e.date = today; // never let the demo create future entries
+    });
+    st.goals.forEach(function (g) { if (g.sample) g.deadline = addDays(g.deadline, shift); });
+    st.sampleAnchor = today;
+    return true;
   }
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
@@ -439,7 +467,7 @@
     sortEntries: sortEntries, filterEntries: filterEntries, isSpend: isSpend, isSaving: isSaving, totals: totals,
     spendByCategory: spendByCategory, dailySpend: dailySpend, spendBetween: spendBetween, monthSpend: monthSpend,
     goalStatus: goalStatus, goalStatuses: goalStatuses, noSpendStreak: noSpendStreak, badges: badges,
-    buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, newId: newId
+    buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, hasSampleData: hasSampleData, reanchorSample: reanchorSample, newId: newId
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MW;

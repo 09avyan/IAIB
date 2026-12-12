@@ -185,6 +185,37 @@ test('sample data is valid and reproduces the brief example alerts', () => {
   assert.equal(C.normalizeState(later).entries.length, later.entries.length);
 });
 
+test('sample data re-anchors to any later or earlier day, user entries untouched', () => {
+  const built = S.build('2026-12-12');
+  assert.equal(built.sampleAnchor, '2026-12-12');
+  const mine = { id: 'm1', date: '2026-12-10', type: 'out', category: 'food', amountPaise: 5000, note: 'mine', createdAt: 5, updatedAt: 5 };
+  const st = C.normalizeState(Object.assign({}, built, { entries: built.entries.concat(mine) }));
+  assert.equal(st.sampleAnchor, '2026-12-12');
+  for (const day of ['2026-12-27', '2027-01-01', '2027-03-01', '2028-02-29', '2026-11-20']) {
+    const s = JSON.parse(JSON.stringify(st));
+    assert.equal(C.reanchorSample(s, day), true, day);
+    assert.equal(s.sampleAnchor, day);
+    const alerts = C.buildAlerts(s, day);
+    assert.equal(alerts.find((a) => a.id === 'goal-g1').text, 'Save ₹55 a day to reach your goal in 20 days.', day);
+    assert.ok(s.entries.filter((e) => e.sample).every((e) => e.date < day), day + ' no future sample entries');
+    assert.equal(s.entries.find((e) => e.id === 'm1').date, '2026-12-10', 'user entry keeps its date');
+    assert.equal(C.reanchorSample(s, day), false, 'second run on the same day is a no-op');
+  }
+});
+
+test('reanchorSample: legacy state without anchor, and states with no sample', () => {
+  const legacy = S.build('2026-12-01');
+  delete legacy.sampleAnchor;
+  const st = C.normalizeState(legacy);
+  assert.equal(st.sampleAnchor, undefined);
+  assert.equal(C.reanchorSample(st, '2026-12-12'), true); // anchor inferred from newest sample entry (yesterday)
+  assert.equal(C.buildAlerts(st, '2026-12-12').find((a) => a.id === 'goal-g1').text, 'Save ₹55 a day to reach your goal in 20 days.');
+  const none = C.normalizeState({ entries: [{ id: 'a', date: '2026-12-01', type: 'in', category: 'pocket', amountPaise: 100 }], goals: [], budget: null, sampleAnchor: '2026-12-01' });
+  assert.equal(none.sampleAnchor, undefined, 'anchor dropped when nothing is sample');
+  assert.equal(C.reanchorSample(none, '2026-12-12'), false);
+  assert.equal(none.entries[0].date, '2026-12-01');
+});
+
 test('normalizeState drops corrupt records', () => {
   const n = C.normalizeState({ entries: [{ id: 'x', date: '2026-02-31', type: 'out', category: 'food', amountPaise: 100 }, { id: 'y', date: TODAY, type: 'out', category: 'food', amountPaise: -1 }, { id: 'z', date: TODAY, type: 'out', category: 'food', amountPaise: 100 }], goals: [], budget: { monthlyPaise: 'x' } });
   assert.deepEqual(n.entries.map((e) => e.id), ['z']);

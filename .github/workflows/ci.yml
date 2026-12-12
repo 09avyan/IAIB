@@ -15,4 +15,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - run: python3 -m http.server 8123 & sleep 1 && node tests/e2e.js && node tests/e2e-v2.js && node tests/e2e-v3.js && node tests/e2e-v4.js && node tests/worst-case.js
+      - run: python3 -m http.server 8123 & sleep 1 && node tests/e2e.js && node tests/e2e-v2.js && node tests/e2e-v3.js && node tests/e2e-v4.js && node tests/worst-case.js && node tests/e2e-dates.js

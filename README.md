@@ -49,7 +49,7 @@ Students who get pocket money and find it disappears. MoneyWise shows the balanc
 - Amounts are stored as integer paise to avoid floating-point errors; dates are handled in local time (no UTC off-by-one).
 
 ## Privacy
-No account, no backend, no analytics, no network calls. Data lives in your browser's `localStorage`. The first visit loads **fictional sample data** (dates relative to today); one tap clears it. Export a backup from Settings to keep a copy. Full text: [Terms of use](https://iaib-psi.vercel.app/legal/#terms) and [Privacy policy](https://iaib-psi.vercel.app/legal/#privacy) (plain-language, written for this student project; not reviewed by a lawyer).
+No account, no backend, no analytics, no network calls. Data lives in your browser's `localStorage`. The first visit loads **fictional sample data** dated relative to today, and every later visit moves the sample's dates forward (or back, if the clock changed) so it always reads as current: the headphones goal stays 20 days away and the newest entry is yesterday. Your own entries are never moved. One tap clears the sample. Export a backup from Settings to keep a copy. Full text: [Terms of use](https://iaib-psi.vercel.app/legal/#terms) and [Privacy policy](https://iaib-psi.vercel.app/legal/#privacy) (plain-language, written for this student project; not reviewed by a lawyer).
 
 ## Tools, libraries and AI used
 - HTML, CSS and vanilla JavaScript (no framework, no runtime libraries, no CDN); charts are hand-written inline SVG.
@@ -85,7 +85,7 @@ js/theme.js    light/dark/auto theme shared by every view
 js/core.js     pure logic: dates, money, validation, goals, alerts, coach
 js/appkit.js   shared behaviour of Stash and Onyx: sheets, history filters, undo, settings, router
 js/storage.js  localStorage + fallback, export/import
-js/sample.js   fictional sample data (relative to today)
+js/sample.js   fictional sample data (relative to today, re-dated on every visit)
 js/ui.js       rendering, forms, charts, filters
 js/app.js      state + mutate() -> save -> render
 tests/         unit + Playwright tests (e2e.js, e2e-app.js with e2e-v2.js / e2e-v4.js, e2e-v3.js, worst-case.js)

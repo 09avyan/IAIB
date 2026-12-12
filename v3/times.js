@@ -59,7 +59,7 @@
   // ---------- state ----------
   var state, undoSnap = null, undoOwner = null, catPeriod = 'all', editingId = null, editingGoalId = null, listLimit = 40, entryType = 'out', weekDays = null, lastHead = null;
   var filt = { q: '', type: 'all', category: 'all', from: '', to: '' }, datesOpen = false;
-  function snapshot() { return JSON.parse(JSON.stringify({ entries: state.entries, goals: state.goals, budget: state.budget })); }
+  function snapshot() { return JSON.parse(JSON.stringify({ entries: state.entries, goals: state.goals, budget: state.budget, sampleAnchor: state.sampleAnchor })); }
   function mutate(fn, owner) { var before = snapshot(); fn(state); if (!ST.save(state)) $('note-storage').hidden = false; undoSnap = before; undoOwner = owner || null; render(); }
   function undo(owner) { if (!undoSnap || undoOwner !== owner) return false; state = undoSnap; undoSnap = null; undoOwner = null; ST.save(state); render(); return true; }
 
@@ -462,7 +462,7 @@
     });
     $('q-clear').addEventListener('click', clearFilters);
     $('list-more').addEventListener('click', function () { listLimit += 40; renderList(); });
-    $('t-sample').addEventListener('click', function () { var smp = MW.sample.build(today()); mutate(function (s) { s.entries = s.entries.filter(function (e) { return !e.sample; }).concat(smp.entries); s.goals = s.goals.filter(function (g) { return !g.sample; }).concat(smp.goals); if (!s.budget) s.budget = smp.budget; }); toast('Sample edition loaded.'); });
+    $('t-sample').addEventListener('click', function () { var smp = MW.sample.build(today()); mutate(function (s) { s.entries = s.entries.filter(function (e) { return !e.sample; }).concat(smp.entries); s.goals = s.goals.filter(function (g) { return !g.sample; }).concat(smp.goals); s.sampleAnchor = smp.sampleAnchor; if (!s.budget) s.budget = smp.budget; }); toast('Sample edition loaded.'); });
     $('t-export').addEventListener('click', function () { var blob = new Blob([ST.exportJSON(state)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moneywise-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); toast('Backup downloaded.'); });
     $('t-import').addEventListener('click', function () { $('file-import').click(); });
     $('file-import').addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var r2 = ST.importJSON(String(rd.result)); if (!r2.ok) { toast(r2.error); return; } if (state.entries.length && !window.confirm('Replace the ' + state.entries.length + ' entries here with the ' + r2.state.entries.length + ' in this backup?')) return; mutate(function (s) { s.entries = r2.state.entries; s.goals = r2.state.goals; s.budget = r2.state.budget; }); toast('Imported ' + r2.state.entries.length + ' entries.' + (r2.dropped ? ' Skipped ' + r2.dropped + ' invalid.' : '')); }; rd.readAsText(f); this.value = ''; });

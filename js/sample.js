@@ -51,7 +51,8 @@
         { id: 'g1', name: 'Headphones', targetPaise: 200000, deadline: core.addDays(today, 20), createdAt: 1, sample: true },
         { id: 'g2', name: 'Sports shoes', targetPaise: 350000, deadline: core.addDays(today, 60), createdAt: 2, sample: true }
       ],
-      budget: { monthlyPaise: 180000 }
+      budget: { monthlyPaise: 180000 },
+      sampleAnchor: today // core.reanchorSample keeps these dates current on later visits
     };
   }
 

@@ -18,7 +18,11 @@
     if (raw === null) return { state: null, fresh: true, storageOk: true };
     try {
       var st = core.normalizeState(JSON.parse(raw));
-      if (st) return { state: st, fresh: false, storageOk: true };
+      if (st) {
+        // keep fictional sample data dated relative to today, whenever the app is opened
+        if (core.reanchorSample(st, core.todayISO())) save(st);
+        return { state: st, fresh: false, storageOk: true };
+      }
     } catch (e) { /* fall through */ }
     try { localStorage.setItem(KEY + ':corrupt-backup', raw); } catch (e) { /* ignore */ }
     return { state: { entries: [], goals: [], budget: null }, fresh: false, storageOk: true };
@@ -26,7 +30,9 @@
   function save(state) {
     if (!ok) return false;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ version: 1, entries: state.entries, goals: state.goals, budget: state.budget }));
+      var out = { version: 1, entries: state.entries, goals: state.goals, budget: state.budget };
+      if (state.sampleAnchor && core.hasSampleData(state)) out.sampleAnchor = state.sampleAnchor;
+      localStorage.setItem(KEY, JSON.stringify(out));
       return true;
     } catch (e) { ok = false; return false; }
   }

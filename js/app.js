@@ -61,6 +61,7 @@
         // replace any previous sample, keep the user's own entries
         s.entries = s.entries.filter(function (e) { return !e.sample; }).concat(smp.entries);
         s.goals = s.goals.filter(function (g) { return !g.sample; }).concat(smp.goals);
+        s.sampleAnchor = smp.sampleAnchor;
         if (!s.budget) s.budget = smp.budget;
       });
       UI.toast('Sample data loaded.');
