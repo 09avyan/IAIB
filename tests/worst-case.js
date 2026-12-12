@@ -28,8 +28,8 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       });
       return { scroll: document.documentElement.scrollWidth, vw, out: out.slice(0, 8) };
     });
-    // v2, v3 and v4 are tabbed: check every screen, not only the one showing
-    const TABS = { '': ['home', 'feed', 'goals', 'stats', 'settings'], 'v2/': ['line', 'settings'], 'v3/': ['today', 'history', 'goals', 'trends', 'settings'], 'v4/': ['check', 'history', 'goals', 'stats', 'settings'] };
+    // every app view is tabbed: check every screen, not only the one showing
+    const TABS = { '': ['home', 'history', 'goals', 'stats', 'settings'], 'v2/': ['month', 'list', 'goals', 'stats', 'settings'], 'v3/': ['today', 'history', 'goals', 'trends', 'settings'], 'v4/': ['wish', 'history', 'stats', 'settings'] };
     for (const hash of TABS[view] || ['']) {
       if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForFunction((h) => !document.getElementById('s-' + h).hidden, hash); }
       const over = await check(), where = label + (hash ? '#' + hash : '');

@@ -64,7 +64,7 @@ async function run(browser, view, base, [w, h], tz) {
   await noHScroll('feed with sample');
 
   // start clean
-  await tab('home');
+  await tab(view.home || 'home');
   await p.click('#btn-clear-sample');
   assert.equal(await balance(), '₹0');
   assert.ok(await p.isVisible('#btn-first'), `${tag} empty state`);
@@ -195,7 +195,7 @@ async function run(browser, view, base, [w, h], tz) {
   await p.reload();
   assert.ok(await p.evaluate((t) => !document.getElementById('s-' + t).hidden, view.feed), `${tag} screen restored from hash`);
   assert.equal(await rows(), 3);
-  await tab('home');
+  await tab(view.home || 'home');
   assert.equal(await balance(), '₹750');
 
   assert.deepEqual(errs, [], `${tag} console errors`);

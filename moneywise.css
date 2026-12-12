@@ -1,0 +1,63 @@
+/* MoneyWise (the main view): a number and a ruler.
+   The screen answers one question, "how much do I have left?", in the biggest type on it.
+   The month is drawn as a school ruler: one tick a day, taller when more went out. Everything else is quiet text.
+   One accent (ballpoint blue) carries money and action; red appears only for trouble. No cards, no boxes. */
+@font-face { font-family: 'Archivo'; src: url(fonts/archivo-latin.woff2) format('woff2'); font-weight: 400 900; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+2190-2193, U+2212; }
+@font-face { font-family: 'Archivo'; src: url(fonts/archivo-rupee.woff2) format('woff2'); font-weight: 400 900; font-stretch: 75% 100%; font-display: swap; unicode-range: U+20B9; }
+
+:root {
+  --bg: #f7f7fa; --bg2: #ebecf3; --fg: #0f1226; --fg2: #3a3f5c; --mute: #5b607e; --dim: #7a809d; --rule: rgba(15, 18, 38, .12); --line: #0f1226;
+  --accent: #2433dc; --on-accent: #fff; --bad: #c0261d; --tick: #2433dc; --tick-off: #c4c8dc;
+  --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --r: 6px;
+  --barh: calc(52px + env(safe-area-inset-top, 0px)); --tabh: calc(62px + env(safe-area-inset-bottom, 0px)); --tabn: 5;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0c0e1b; --bg2: #181b2e; --fg: #eceefb; --fg2: #c5c9e6; --mute: #9ba1c8; --dim: #6c7299; --rule: rgba(236, 238, 251, .14); --line: #eceefb; --accent: #8c99ff; --on-accent: #0c0e1b; --bad: #ff8f86; --tick: #8c99ff; --tick-off: #2a2e49; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0c0e1b; --bg2: #181b2e; --fg: #eceefb; --fg2: #c5c9e6; --mute: #9ba1c8; --dim: #6c7299; --rule: rgba(236, 238, 251, .14); --line: #eceefb; --accent: #8c99ff; --on-accent: #0c0e1b; --bad: #ff8f86; --tick: #8c99ff; --tick-off: #2a2e49; color-scheme: dark; }
+
+body { font-stretch: 94%; }
+.num, .bal, .g-amt b, .tot dd, .wcol .v, .cb-p, .e-a { font-stretch: 82%; }
+
+/* ---------- bar ---------- */
+.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; text-decoration: none; font-size: 22px; font-weight: 800; font-stretch: 76%; letter-spacing: -.01em; }
+.brand svg { width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+
+/* ---------- home ---------- */
+.home { display: flex; flex-direction: column; }
+.hero { display: block; padding: 14px 0 0; color: inherit; text-decoration: none; }
+.hero .lbl { display: flex; align-items: center; gap: 4px; }
+.hero .lbl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bal { font-size: clamp(68px, 23vw, 96px); font-weight: 800; line-height: .98; letter-spacing: -.035em; margin: 2px 0 0 -3px; animation: rise .5s cubic-bezier(.2, .7, .2, 1); white-space: nowrap; overflow: hidden; }
+.bal.neg { color: var(--bad); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.hero:active .bal { opacity: .7; }
+.month { margin-top: 26px; }
+.mh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mh h2 { font-size: 15px; font-weight: 700; }
+.mh p { font-size: 14px; color: var(--mute); }
+.mh p b { color: var(--fg); font-weight: 650; }
+.mh p.over b { color: var(--bad); }
+.pick { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 0 2px 0 0; border: 0; background: none; font-size: 14px; color: var(--mute); }
+.pick b { color: var(--fg); font-weight: 650; }
+.pick .chev { margin-left: 2px; }
+#ruler { margin-top: 8px; }
+.ruler { display: block; width: 100%; height: auto; overflow: visible; cursor: pointer; }
+.ruler .base { stroke: var(--fg); stroke-width: 1.5; }
+.ruler .tk { fill: var(--tick-off); transform-box: fill-box; transform-origin: 50% 100%; }
+.ruler.anim .tk { animation: grow .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 9ms); }
+.ruler .cur { fill: var(--fg); }
+.ruler .tk.on { fill: var(--tick); }
+.ruler .tk.now { fill: var(--fg); }
+.ruler .tk.fut { fill: var(--rule); }
+.ruler text { font: 500 11.5px var(--font); font-stretch: 90%; fill: var(--mute); }
+.ruler text.now { fill: var(--fg); font-weight: 800; }
+@media (max-width: 359px) { .tabs a, .tabs .add { font-size: 10.5px; } }
+@media (min-width: 960px) {
+  .brand { margin-right: 0; }
+  .bar .grow { flex: 1; }
+  .home { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 72px; align-items: start; padding-top: 28px; }
+  .bal { font-size: 132px; }
+  .col-b .alerts { margin-top: 18px; }
+}

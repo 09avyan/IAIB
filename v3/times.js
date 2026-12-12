@@ -73,7 +73,11 @@
     // brief items: what needs doing, minus what the headline and the figures already say.
     // The category share is the chart below, and the week's change lives in Trends.
     var skip = { week: 1, budget: 1, negative: 1, share: 1 }; if (L.id) skip[L.id] = 1;
-    var ul = $('brief'), items = C.buildAlerts(st, t).filter(function (x) { return !skip[x.id]; }); K.clear(ul);
+    var ul = $('brief'), seenGoal = false, items = C.buildAlerts(st, t).filter(function (x) {
+      if (skip[x.id]) return false;
+      if (x.id.indexOf('goal-') === 0 && x.id !== 'goal-none') { if (seenGoal) return false; seenGoal = true; }   // the nearest goal only; Goals lists the rest
+      return true;
+    }); K.clear(ul);
     if (!items.length) ul.appendChild(E('li', 'empty', 'Nothing else today.'));
     items.forEach(function (x) { ul.appendChild(briefItem(x)); });
 
@@ -96,13 +100,18 @@
     var box = $('cat-chart'), sp = C.spendByCategory(inPeriod(st, catPeriod)); K.clear(box);
     document.querySelectorAll('#cat-p button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-p') === catPeriod)); });
     if (!sp.list.length) { box.appendChild(E('p', 'empty', catPeriod === 'all' ? 'Nothing spent yet.' : catPeriod === 'week' ? 'Nothing spent in the last 7 days.' : 'Nothing spent this month.')); return; }
-    var max = sp.list[0].paise, ul = E('ul', 'cbars');
-    sp.list.forEach(function (x, i) {
-      var li = E('li'), b = E('button', 'cb' + (i ? '' : ' top')); b.type = 'button';
-      b.setAttribute('aria-label', x.label + ', ' + inr(x.paise) + ', ' + x.pct + '% of spending. Show these entries');
+    var max = sp.list[0].paise, ul = E('ul', 'cbars'), list = sp.list;
+    if (list.length > 5) {   // top four, then everything else on one row that does not open anything
+      var rest = list.slice(4), rp = rest.reduce(function (a, x) { return a + x.paise; }, 0), rpc = rest.reduce(function (a, x) { return a + x.pct; }, 0);
+      list = list.slice(0, 4).concat([{ category: '', label: 'Everything else', paise: rp, pct: rpc, rest: true }]);
+      max = Math.max(max, rp);
+    }
+    list.forEach(function (x, i) {
+      var li = E('li'), b = E(x.rest ? 'div' : 'button', 'cb' + (i ? '' : ' top') + (x.rest ? ' rest' : '')); if (!x.rest) b.type = 'button';
+      b.setAttribute('aria-label', x.label + ', ' + inr(x.paise) + ', ' + x.pct + '% of spending' + (x.rest ? '' : '. Show these entries'));
       b.appendChild(E('span', 'cb-l', x.label)); b.appendChild(E('span', 'cb-v', inr(x.paise))); b.appendChild(E('span', 'cb-p', x.pct + '%'));
       var tr = E('span', 'cb-t'), bar = E('span'); bar.style.width = Math.max(1, x.paise * 100 / max) + '%'; tr.appendChild(bar); b.appendChild(tr);
-      b.addEventListener('click', function () { var r = K.range(catPeriod); K.showHistory({ category: x.category, type: 'out', from: r ? r.from : '', to: r ? r.to : '' }); });
+      if (!x.rest) b.addEventListener('click', function () { var r = K.range(catPeriod); K.showHistory({ category: x.category, type: 'out', from: r ? r.from : '', to: r ? r.to : '' }); });
       li.appendChild(b); ul.appendChild(li);
     });
     box.appendChild(ul);

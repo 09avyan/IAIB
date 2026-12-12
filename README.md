@@ -7,7 +7,7 @@ A simple, browser-only money tracker for students (IAIB 2026). Log pocket money 
 
 | Home | Stats | Validation | Desktop |
 |---|---|---|---|
-| ![Home screen: balance, streak and alerts](docs/screenshots/mobile-home.png) | ![Stats screen: spending by category and the last 7 days](docs/screenshots/mobile-stats.png) | ![Add sheet showing "Enter an amount." and "Pick a category."](docs/screenshots/mobile-validation.png) | ![Desktop home screen](docs/screenshots/desktop-home.png) |
+| ![Home screen: money in hand, alerts and the month as a ruler](docs/screenshots/mobile-home.png) | ![Stats screen: spending by category and the last 7 days](docs/screenshots/mobile-stats.png) | ![Add sheet showing "Enter an amount." and "Pick a category."](docs/screenshots/mobile-validation.png) | ![Desktop home screen](docs/screenshots/desktop-home.png) |
 
 ## Five views of the same data
 
@@ -15,19 +15,19 @@ Every view reads and writes the same browser storage through the same logic (`js
 
 | View | Idea | Screens |
 |---|---|---|
-| **`/` MoneyWise** (main app) | *Pocket money as a game you can win.* Flat "sticker" design, thick outlines, bright colours, Unbounded numerals. | **Home**: the stash (balance) with a bar splitting what came in into spent, saved and left; the no-spend streak; the alerts. **Feed**: every entry. **Goals**: progress, pace, Save/Edit, badges. **Stats**: spending by category, the last 7 days, tips. |
-| **`/v2/` Line** | *Your money on one line through time.* Goals are stops ahead, **Now** is the balance, the past runs below, day by day. Overpass type, one orange line. | One scrolling timeline. A Now button jumps back to today; month markers carry that month's budget and top categories; **Find** turns the line into filtered results. |
-| **`/v3/` The Pocket Times** | *Your money as today's paper.* One headline says, in words, what matters most; the figures sit under it, each printed once. Newsreader type, newsprint and ink, a blackletter nameplate. | **Today**: headline, money in hand, this month's budget, *In brief* (other alerts), where the money went. **History**, **Goals** (with milestones), **Trends** (7 days, 12 weeks). |
-| **`/v4/` Check** | *Decide before you spend.* Type a price on the keypad, pick what it's for, and see a verdict before you pay: **Fits**, **Think twice**, **Over budget** or **Can't afford it**. Anybody type, whose width narrows as the amount grows. | **Check**: the verdict with before → after rows for money left, the month's budget, that category's share and your nearest goal; then *Log it* or *Skip it*. **History**, **Goals**, **Stats** (including how much you skipped). |
+| **`/` Ruler** (main app) | *The month is a ruler.* One tick per day, its height is what you spent; you can see a heavy week at a glance. One accent blue, Archivo type, no cards. | **Home**: money in hand, the alerts, the month's ruler (drag along it to read any day, tap to open that day's entries). **History**: every entry. **Goals**: progress, pace, Save/Edit, milestones. **Stats**: by category, the last 7 days, tips. |
+| **`/v2/` Month** | *A calendar you already know how to read.* Each day is a cell shaded by how much you spent (four steps, darkest = biggest quarter), a dot where money came in, a flag on goal dates. Familjen Grotesk, one yellow. | **Month**: money in hand, the alerts (two shown, the rest folded), the calendar (swipe or arrow keys between months) and the picked day's entries with *Add to this day*. **List**, **Goals** (dates as tear-off calendar blocks), **Stats**. |
+| **`/v3/` The Pocket Times** | *Your money as today's paper.* One headline says, in words, what matters most; the figures sit under it, each printed once. Newsreader type, newsprint and ink, a blackletter nameplate. | **Today**: headline, money in hand, this month's budget, *In brief* (the nearest goal), where the money went (top four plus everything else). **History**, **Goals** (with milestones), **Trends** (7 days, 12 weeks). |
+| **`/v4/` Wishlist** | *Saving is for something.* The thing you want fills the screen as a poster; its name fills with ink as the money comes in. Big Shoulders Display and Public Sans, one vermilion. | **Wish**: money in hand, your wishes, the selected one as a poster with *Save today* (prefilled with the day's amount) and *Edit*, then its alert and the others. **History**, **Stats** (with milestones). |
 | **`/classic/`** | The first version: one long dashboard page. | Entry form, balance, alerts, goals, charts and filterable history. |
 
 Each app view has phone-style navigation (a bottom tab bar on phones, tabs in the header on desktop), a light/dark/auto theme switch, and a **Settings** page: theme, monthly budget, export/import, sample data, delete all data, and the **Terms of use** and **Privacy policy** (`/legal/`). Each can be added to a phone's home screen (web app manifest and icons).
 
-| Line | The Pocket Times | Check |
+| Month | The Pocket Times | Wishlist |
 |---|---|---|
-| ![Line: goals ahead, Now, history below](docs/screenshots/view-line.png) | ![The Pocket Times: headline, figures, in brief](docs/screenshots/view-pocket-times.png) | ![Check: ₹150 on food, "Think twice"](docs/screenshots/view-check.png) |
+| ![Month: money in hand, alerts and a heat calendar of the month](docs/screenshots/view-month.png) | ![The Pocket Times: headline, figures, in brief](docs/screenshots/view-pocket-times.png) | ![Wishlist: the Headphones goal as a poster, half filled with ink](docs/screenshots/view-wishlist.png) |
 
-**No figure is shown twice on a screen.** Each number lives where its job is and other places point to it. In the main app a goal's daily amount is only in its alert, while goal cards show progress and pace. In The Pocket Times the headline never prints a number that the figures below already show ("Food & snacks are nearly half your spending"; the 45% is in the chart).
+**No figure is shown twice on a screen.** Each number lives where its job is and other places point to it. In the main app a goal's daily amount is only in its alert, while goal cards show progress and pace; the ruler's readout shows the month's budget, and the balance is printed once at the top. In Wishlist the poster shows the goal's saved amount and date, and its alert below adds only the daily amount. In The Pocket Times the headline never prints a number that the figures below already show ("Food & snacks are nearly half your spending"; the 45% is in the chart).
 
 ## Who it helps
 Students who get pocket money and find it disappears. MoneyWise shows the balance, the categories that eat the money, and exactly how much to save per day to reach a goal such as headphones by 31 January.
@@ -44,7 +44,7 @@ Students who get pocket money and find it disappears. MoneyWise shows the balanc
    - "Food & snacks are 45% of your spending."
    - inactivity ("No entries for N days…"), this week vs the week before, negative balance, budget usage.
 
-**Bonus:** monthly budget, no-spend streak, milestone badges (25/50/75/100% and more), rule-based tips, the purchase check with a skipped-purchases tally (Check), a 12-week trend (The Pocket Times), JSON export/import backup, light/dark/auto theme, installable on a phone's home screen, and sample data that always reads as current.
+**Bonus:** monthly budget, no-spend streak, milestone badges (25/50/75/100% and more), rule-based tips, a month ruler you can scrub day by day (Ruler), a heat calendar with a day panel, swipe and keyboard navigation (Month), a goal poster that fills with ink and a one-tap *Save today* (Wishlist), a 12-week trend (The Pocket Times), JSON export/import backup, light/dark/auto theme, installable on a phone's home screen, and sample data that always reads as current.
 
 ## How the numbers work
 - **Goal savings:** money for a goal is logged as a *Money out → Savings (for a goal)* entry linked to that goal. A goal's progress = savings linked to it ÷ target. This keeps goals separate.
@@ -52,20 +52,20 @@ Students who get pocket money and find it disappears. MoneyWise shows the balanc
 - **Days remaining** = goal date − today (calendar days, local time). **Per day** = ⌈(target − saved) ÷ days⌉.
 - **"This week"** = the last 7 days including today and the 6 days before it.
 - **Category share** = category spending ÷ total spending (goal savings excluded); percentages in a chart add up to 100.
-- **Check's verdict** takes the worst of its rows: money left below zero → *Can't afford it*; the month's spending over budget → *Over budget*; budget at 80% or more, the category at 40% or more of spending, or less left than your nearest goal still needs → *Think twice*; otherwise *Fits*.
+- **Month's shading**: every day with spending is ranked by amount and split into four equal groups (quartiles); the darkest step is the biggest quarter, so one huge day doesn't wash out the rest. Money in is a dot, never a shade, so spending and income are never confused.
 - Amounts are stored as integer paise to avoid floating-point errors; dates are handled in local time (no UTC off-by-one).
 
 ## Privacy
-No account, no backend, no analytics, no network calls. Data lives in your browser's `localStorage` (`moneywise:v1`; Check's skipped purchases under `moneywise:check-skips`; the theme under `moneywise:theme`). The first visit loads **fictional sample data** dated relative to today, and every later visit moves the sample's dates forward (or back, if the clock changed) so it always reads as current: the headphones goal stays 20 days away and the newest entry is yesterday. Your own entries are never moved. One tap clears the sample. Export a backup from Settings to keep a copy. Full text: [Terms of use](https://iaib-psi.vercel.app/legal/#terms) and [Privacy policy](https://iaib-psi.vercel.app/legal/#privacy) (plain-language, written for this student project; not reviewed by a lawyer).
+No account, no backend, no analytics, no network calls. Data lives in your browser's `localStorage` (`moneywise:v1`; the theme under `moneywise:theme`; a settings key left by an older version is removed when you delete all data). The first visit loads **fictional sample data** dated relative to today, and every later visit moves the sample's dates forward (or back, if the clock changed) so it always reads as current: the headphones goal stays 20 days away and the newest entry is yesterday. Your own entries are never moved. One tap clears the sample. Export a backup from Settings to keep a copy. Full text: [Terms of use](https://iaib-psi.vercel.app/legal/#terms) and [Privacy policy](https://iaib-psi.vercel.app/legal/#privacy) (plain-language, written for this student project; not reviewed by a lawyer).
 
 ## Tools, libraries and AI used
 - HTML, CSS and vanilla JavaScript (no framework, no runtime libraries, no CDN); charts are hand-written inline SVG.
-- Fonts, self-hosted (SIL Open Font License, licence files next to each font), from the `@fontsource` / `@fontsource-variable` npm packages and subset with fontTools to the characters the app prints, with the ₹ sign in a separate file loaded only when needed: **Unbounded** (main app, `fonts/`), **Overpass** (Line, `v2/fonts/`), **Newsreader** and **UnifrakturMaguntia** (The Pocket Times, `v3/fonts/`; the nameplate font holds only the letters of "The Pocket Times"), **Anybody** (Check, `v4/fonts/`), **Schibsted Grotesk** and **Geist Mono** (Classic, `classic/fonts/`).
-- Colours: every text colour was checked for at least 4.5:1 contrast in both themes. The main app's category colours always come with an icon and a label, so colour is never the only cue. Line uses one accent (orange) for the line, goals and today. The Pocket Times is ink on newsprint with red only for trouble. Check's verdict colours always come with the verdict in words.
+- Fonts, self-hosted (SIL Open Font License, licence files next to each font), from the `@fontsource` / `@fontsource-variable` npm packages and subset with fontTools to the characters the app prints, with the ₹ sign in a separate file loaded only when needed: **Archivo** (Ruler, `fonts/`), **Familjen Grotesk** (Month, `v2/fonts/`), **Newsreader** and **UnifrakturMaguntia** (The Pocket Times, `v3/fonts/`; the nameplate font holds only the letters of "The Pocket Times"), **Big Shoulders Display** and **Public Sans** (Wishlist, `v4/fonts/`), **Schibsted Grotesk** and **Geist Mono** (Classic, `classic/fonts/`).
+- Colours: every text colour was checked for at least 4.5:1 contrast in both themes. Each view has one accent and uses red only for trouble: Ruler is ballpoint blue, Month is highlighter yellow (always inside an ink outline, with the amount printed in the cell, so the shade is never the only cue), The Pocket Times is ink on newsprint, Wishlist is vermilion. Categories always come with an icon and a label.
 - App icons drawn as SVG (The Pocket Times' "P" is the nameplate font's own outline, converted with fontTools); PNG sizes rendered with Playwright.
 - Node.js built-in test runner (`node --test`) for logic tests; Playwright (Chromium) for end-to-end and mobile-viewport tests; GitHub Actions for CI.
 - Hosting: Vercel (static, auto-deployed from `main`; `vercel.json` adds trailing-slash redirects and basic security headers). Every page also carries a strict Content-Security-Policy: no external requests at all.
-- **Claude Code skills** (kept in `.claude/skills/`): frontend-design, impeccable (design rules and audit), break-ui (worst-case data test), mobile-native (phone fixes: tap highlight, safe areas, 16px inputs, hover only on mouse devices, per-theme status bar colour), security-and-hardening, code-review-and-quality, test-driven-development, ponytail; plus the bundled dataviz skill for chart and colour rules.
+- **Claude Code skills** (kept in `.claude/skills/`): frontend-design, impeccable (design rules and audit), break-ui (worst-case data test), mobile-native (phone fixes: tap highlight, safe areas, 16px inputs, hover only on mouse devices, per-theme status bar colour), security-and-hardening, code-review-and-quality, test-driven-development, ponytail, design-taste-frontend (taste-skill), pfd (perception-first design), antialgorithm (avoiding the first, average idea); plus the bundled dataviz skill for chart and colour rules. install-anti-slop is kept but was not run: its lint rules are for TypeScript projects.
 - **AI:** Claude Code (Anthropic) was used to plan, write and test the code. A second Claude model reviewed the plan. All behaviour was checked by running the tests and the app.
 - _Add any video recording/editing tools you used._
 
@@ -73,10 +73,10 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 ```bash
 python3 -m http.server 8123      # then open http://localhost:8123
 node --test tests/core.test.js  # unit tests (logic)
-node tests/e2e-home.js           # main app end-to-end (needs Playwright + Chromium, server running)
-node tests/e2e-v2.js             # Line
+node tests/e2e-home.js           # Ruler (main app) end-to-end (needs Playwright + Chromium, server running)
+node tests/e2e-v2.js             # Month
 node tests/e2e-v3.js             # The Pocket Times
-node tests/e2e-v4.js             # Check
+node tests/e2e-v4.js             # Wishlist
 node tests/e2e.js                # Classic
 node tests/worst-case.js         # worst-case data (long names, huge amounts, 1,000 rows) at 320px: every screen and sheet of every view
 node tests/e2e-dates.js          # sample data stays current across months, years and a leap day, in every view
@@ -85,21 +85,23 @@ Each end-to-end test runs at 360, 390, 768 and 1280 px wide, in India and US Pac
 
 ## Project structure
 ```
-index.html  stash.css  stash.js  fonts/    main app (Stash design)
-v2/            Line (line.js, line.css, fonts/, manifest, icons)
+index.html  moneywise.css  moneywise.js  fonts/    Ruler (main app)
+v2/            Month (month.js, month.css, fonts/, manifest, icons)
 v3/            The Pocket Times (times.js, times.css, fonts/, manifest, icons)
-v4/            Check (check.js, check.css, fonts/, manifest, icons)
+v4/            Wishlist (wish.js, wish.css, fonts/, manifest, icons)
 classic/       Classic (app.js, ui.js, style.css, fonts/)
 legal/         Terms of use and privacy policy
 js/core.js     pure logic: dates, money, validation, goals, alerts, tips
 js/storage.js  localStorage + fallback, export/import
 js/sample.js   fictional sample data (relative to today, re-dated on every visit)
 js/appkit.js   shared behaviour of the app views: sheets, history filters, undo, settings, router
+js/panels.js   shared alert list, goal cards, stats panels and text fitting
+css/base.css   shared app shell (tabs, sheets, forms, history, settings); css/panels.css: alerts, goals, stats
 js/theme.js    light/dark/auto theme shared by every view
 tests/         unit tests, one Playwright test per view (e2e-home uses e2e-app.js), worst-case and date tests
 ```
 
 ## Known limits
-Data is per browser/device (use export/import to move it). The no-spend streak depends on the user logging their spending. Tips, headlines and Check's verdicts are simple rules, not machine learning.
+Data is per browser/device (use export/import to move it). The no-spend streak depends on the user logging their spending. Tips, alerts and headlines are simple rules, not machine learning.
 
 License: MIT
