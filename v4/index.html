@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="MoneyWise Onyx: a quiet money app for students. One balance, one line, the insights that matter. Private, free, no sign-up.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Onyx">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Home · MoneyWise Onyx</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="onyx.css">
+  <script src="../js/theme.js"></script>
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/sample.js"></script>
+  <script defer src="../js/storage.js"></script>
+  <script defer src="../js/appkit.js"></script>
+  <script defer src="onyx.js"></script>
+</head>
+<body data-tab="home">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="#home" aria-label="Onyx, home"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect x=".75" y=".75" width="26.5" height="26.5" rx="8.5" class="logo-bg"/><circle cx="14" cy="14" r="6" class="logo-o"/></svg><span>Onyx</span></a>
+    <div class="top-acts">
+      <button type="button" class="ib" id="btn-theme" aria-label="Switch to light theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <a class="ib" id="btn-settings" href="#settings" data-tab="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <div class="dock">
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17l5-5.5 4 3.5 7.5-8.5"/></svg><span>Home</span></a>
+      <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></svg><span>Activity</span></a>
+      <a href="#spending" data-tab="spending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.9A8.5 8.5 0 0 1 20.1 9H15z"/></svg><span>Spending</span></a>
+    </nav>
+    <button type="button" class="add" id="btn-add" aria-label="Add an entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+  </div>
+
+  <main id="main" class="main">
+    <p class="note" id="note-storage" role="alert" hidden>This browser is blocking storage, so entries vanish when the tab closes.</p>
+
+    <!-- Home: balance and its line, insights, goals -->
+    <section class="screen" id="s-home" aria-labelledby="h-home">
+      <h1 class="sr" id="h-home" tabindex="-1">Home</h1>
+      <div class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="btn sm" id="btn-clear-sample">Start fresh</button></div>
+      <div class="home-grid">
+        <section class="bal" aria-label="Balance">
+          <p class="bal-k" id="bal-k">Balance</p>
+          <p class="bal-v" id="bal-v" aria-live="off">₹0</p>
+          <p class="bal-d" id="bal-d"></p>
+          <div class="trend" id="trend"></div>
+          <div class="rng" id="rng" role="group" aria-label="Range"><button type="button" data-r="7" aria-pressed="false">1W</button><button type="button" data-r="30" aria-pressed="true">1M</button><button type="button" data-r="90" aria-pressed="false">3M</button><button type="button" data-r="all" aria-pressed="false">All</button></div>
+          <button type="button" class="btn primary" id="btn-first" hidden>Add pocket money</button>
+        </section>
+        <div class="home-b">
+          <section class="ins" aria-labelledby="h-ins">
+            <h2 class="sec" id="h-ins">Insights</h2>
+            <ul class="cards" id="alerts" aria-live="polite"></ul>
+            <div class="dots" id="ins-dots" aria-hidden="true"></div>
+          </section>
+          <section aria-labelledby="h-goals">
+            <div class="sec-h"><h2 class="sec" id="h-goals">Goals</h2><button type="button" class="tb" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>New</button></div>
+            <ul class="goals" id="goal-list"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity: every entry, newest first -->
+    <section class="screen" id="s-activity" aria-labelledby="h-activity" hidden>
+      <div class="sh"><h1 id="h-activity" tabindex="-1">Activity</h1><p class="sub" id="hist-sum" hidden></p></div>
+      <div class="filters" role="search" aria-label="Filter entries">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span class="sr">Search entries</span><input type="search" id="q" placeholder="Search" enterkeyhint="search" autocomplete="off"></label>
+        <div class="frow">
+          <div class="seg" id="q-type" role="group" aria-label="Type"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="in" aria-pressed="false">In</button><button type="button" data-t="out" aria-pressed="false">Out</button></div>
+          <label class="sel"><span class="sr">Category</span><select id="q-cat"></select></label>
+        </div>
+        <div class="chips" id="q-when" role="group" aria-label="Dates"><button type="button" class="chip" data-w="all">All time</button><button type="button" class="chip" data-w="week">7 days</button><button type="button" class="chip" data-w="month">This month</button><button type="button" class="chip" data-w="custom" id="q-custom" aria-expanded="false" aria-controls="q-range">Dates</button></div>
+        <div class="range" id="q-range" hidden>
+          <label class="fld"><span>From</span><input type="date" id="q-from"></label>
+          <label class="fld"><span>To</span><input type="date" id="q-to"></label>
+        </div>
+        <p class="err" id="err-filter" role="alert"></p>
+      </div>
+      <div id="hist" class="hist"></div>
+      <button type="button" class="btn wide" id="hist-more" hidden>Show more</button>
+    </section>
+
+    <!-- Spending: totals for a period, where it went, the week, tips, milestones -->
+    <section class="screen" id="s-spending" aria-labelledby="h-spending" hidden>
+      <div class="sh"><h1 id="h-spending" tabindex="-1">Spending</h1><div class="rng" id="cat-p" role="group" aria-label="Period"><button type="button" data-p="week" aria-pressed="false">7D</button><button type="button" data-p="month" aria-pressed="false">Month</button><button type="button" data-p="all" aria-pressed="true">All</button></div></div>
+      <div class="sp-grid">
+        <div>
+          <dl class="flow" id="flow"></dl>
+          <section class="panel" aria-labelledby="h-cats">
+            <h2 class="sec" id="h-cats">By category</h2>
+            <div class="cbars" id="cbars"></div>
+          </section>
+        </div>
+        <div>
+          <section class="panel" aria-labelledby="h-week">
+            <h2 class="sec" id="h-week">Last 7 days</h2>
+            <div class="week" id="week"></div>
+          </section>
+          <section class="panel" aria-labelledby="h-tips">
+            <h2 class="sec" id="h-tips">Tips</h2>
+            <ul class="tips" id="tips"></ul>
+          </section>
+          <section class="panel" aria-labelledby="h-miles">
+            <h2 class="sec" id="h-miles">Milestones</h2>
+            <p class="streak" id="streak"></p>
+            <ul class="badges" id="badges"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="screen" id="s-settings" aria-labelledby="h-settings" hidden>
+      <div class="sh"><h1 id="h-settings" tabindex="-1">Settings</h1></div>
+      <div class="set-grid">
+        <div>
+          <div class="list">
+            <div class="row"><span class="row-l">Theme</span><div class="rng" id="set-theme" role="group" aria-label="Theme"><button type="button" data-v="system" aria-pressed="true">Auto</button><button type="button" data-v="light" aria-pressed="false">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div>
+            <div class="row col">
+              <div class="row-h"><span class="row-l">Monthly budget <small id="budget-now" hidden></small></span><button type="button" class="link-btn" id="b-clear" hidden>Remove</button></div>
+              <form class="inline" id="budget-form" novalidate>
+                <label class="sr" for="b-amount">Monthly budget in rupees</label>
+                <input type="text" id="b-amount" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="₹ a month" aria-describedby="err-budget">
+                <button type="submit" class="btn primary" id="b-save">Set</button>
+              </form>
+              <p class="err" id="err-budget" role="alert"></p>
+            </div>
+          </div>
+          <h2 class="sec" id="st-data">Data</h2>
+          <div class="list" aria-labelledby="st-data">
+            <button type="button" class="row link" id="t-export"><span class="row-l">Export backup</span></button>
+            <button type="button" class="row link" id="t-import"><span class="row-l">Import backup</span></button>
+            <button type="button" class="row link" id="t-sample"><span class="row-l" id="t-sample-l">Load sample data</span></button>
+            <button type="button" class="row link danger" id="t-reset"><span class="row-l">Delete all data</span></button>
+          </div>
+          <input type="file" id="file-import" accept="application/json,.json" hidden>
+          <p class="hint">Stored only in this browser. Nothing is uploaded.</p>
+        </div>
+        <div>
+          <h2 class="sec" id="st-about">About</h2>
+          <div class="list" aria-labelledby="st-about">
+            <p class="row about">Quiet money. One balance and its line; everything else stays out of the way until it matters. Each number shows up once.</p>
+            <a class="row link" href="../legal/?from=v4#terms"><span class="row-l">Terms of use</span></a>
+            <a class="row link" href="../legal/?from=v4#privacy"><span class="row-l">Privacy policy</span></a>
+            <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener"><span class="row-l">Source code</span></a>
+          </div>
+          <h2 class="sec" id="st-views">Other views</h2>
+          <div class="list" aria-labelledby="st-views">
+            <a class="row link" href="../v2/"><span class="row-l">Stash</span></a>
+            <a class="row link" href="../v3/"><span class="row-l">The Pocket Times</span></a>
+            <a class="row link" href="../"><span class="row-l">Classic</span></a>
+          </div>
+          <p class="hint">MoneyWise Onyx 4.0 · IAIB 2026</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Entry sheet -->
+  <dialog class="sheet" id="sheet-entry" aria-labelledby="e-title">
+    <form id="entry-form" novalidate>
+      <div class="sheet-h"><h2 id="e-title">New entry</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <fieldset class="seg big">
+        <legend class="sr">Type</legend>
+        <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
+        <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Received</label>
+      </fieldset>
+      <div class="fld amt">
+        <label for="f-amount" class="sr">Amount</label>
+        <div class="amt-in"><span aria-hidden="true">₹</span><input type="text" id="f-amount" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="err-amount" enterkeyhint="next"></div>
+        <p class="err" id="err-amount" role="alert"></p>
+      </div>
+      <fieldset class="fld">
+        <legend class="sr">Category</legend>
+        <div class="cats" id="f-cats"></div>
+        <p class="err" id="err-category" role="alert"></p>
+      </fieldset>
+      <div class="fld" id="f-goal-wrap" hidden>
+        <label for="f-goal">Goal</label>
+        <select id="f-goal" aria-describedby="err-goalId"></select>
+        <p class="err" id="err-goalId" role="alert"></p>
+      </div>
+      <div class="fld">
+        <label for="f-date">Date</label>
+        <div class="date-row"><input type="date" id="f-date" aria-describedby="err-date"><button type="button" class="chip" id="f-today">Today</button><button type="button" class="chip" id="f-yday">Yesterday</button></div>
+        <p class="err" id="err-date" role="alert"></p>
+      </div>
+      <div class="fld">
+        <label for="f-note">Note</label>
+        <input type="text" id="f-note" maxlength="120" autocomplete="off" placeholder="Optional" aria-describedby="err-note" enterkeyhint="done">
+        <p class="err" id="err-note" role="alert"></p>
+      </div>
+      <div class="sheet-acts">
+        <button type="button" class="btn danger" id="f-delete" hidden>Delete</button>
+        <button type="submit" class="btn primary grow" id="f-submit">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Goal sheet -->
+  <dialog class="sheet" id="sheet-goal" aria-labelledby="g-title">
+    <form id="goal-form" novalidate>
+      <div class="sheet-h"><h2 id="g-title">New goal</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="fld"><label for="g-name">Saving for</label><input type="text" id="g-name" maxlength="40" autocomplete="off" placeholder="Headphones" aria-describedby="err-g-name" enterkeyhint="next"><p class="err" id="err-g-name" role="alert"></p></div>
+      <div class="fld"><label for="g-target">Price (₹)</label><input type="text" id="g-target" inputmode="decimal" autocomplete="off" placeholder="2000" aria-describedby="err-g-target" enterkeyhint="next"><p class="err" id="err-g-target" role="alert"></p></div>
+      <div class="fld"><label for="g-deadline">By</label><input type="date" id="g-deadline" aria-describedby="err-g-deadline"><p class="err" id="err-g-deadline" role="alert"></p></div>
+      <div class="sheet-acts">
+        <button type="button" class="btn danger" id="g-delete" hidden>Delete</button>
+        <button type="submit" class="btn primary grow" id="g-submit">Create goal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button type="button" id="toast-action" hidden></button></div>
+</body>
+</html>

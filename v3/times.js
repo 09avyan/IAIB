@@ -99,7 +99,7 @@
   // ---------- front page ----------
   function renderFront(animate) {
     var t = today(), d = C.parseISO(t), tot = C.totals(state.entries), neg = tot.balancePaise < 0;
-    var dl = $('dateline'); clear(dl); dl.appendChild(E('span', '', DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear())); dl.appendChild(E('span', '', 'Price: free'));
+    var dl = $('dateline'); clear(dl); dl.appendChild(E('span', '', DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear()));
     // ear 1: money in hand, and the totals it is made of
     var eh = $('ear-hand'); clear(eh);
     eh.appendChild(E('span', 'ear-k', neg ? 'Overspent' : 'In hand'));
@@ -112,7 +112,7 @@
       var B = state.budget.monthlyPaise, used = C.monthSpend(state.entries, t), pct = Math.round(used * 100 / B), left = C.daysBetween(t, C.monthRange(t, 0).to) + 1;
       kind = pct >= 80 ? 'storm' : pct >= 55 ? 'partly' : 'sun';
       word = used > B ? 'Storm' : pct >= 80 ? 'Storm warning' : pct >= 55 ? 'Partly cloudy' : 'Sunny';
-      line = used > B ? 'Over by ' + inr(used - B) : inr(B - used) + ' left · ' + inr(Math.floor((B - used) / left / 100) * 100) + ' a day';
+      line = used > B ? 'Over by ' + inr(used - B) : inr(B - used) + ' left';
       if (kind === 'storm') ew.classList.add('storm');
     }
     ew.setAttribute('aria-label', 'Budget weather: ' + word + '. ' + line + '. Open budget settings');
@@ -122,7 +122,7 @@
     // the lead
     var L = lead(), h = $('lead-h');
     if (h.textContent !== L.h) { h.textContent = L.h; if (animate && lastHead !== null && !REDUCED.matches) { h.classList.remove('reink'); void h.offsetWidth; h.classList.add('reink'); } }
-    lastHead = L.h; $('lead-d').textContent = L.d;
+    lastHead = L.h;
     // notices: everything that needs doing, minus what the headline, the ears and Markets already say
     var skip = { week: 1, budget: 1, negative: 1 }; if (L.id) skip[L.id] = 1;
     var ul = $('notice-list'); clear(ul);
@@ -197,7 +197,7 @@
     var rows = C.sortEntries(C.filterEntries(state.entries, f)), ul = $('list'); clear(ul);
     var all = state.entries.length, filtered = rows.length !== all;
     var inP = 0, outP = 0; rows.forEach(function (e) { if (e.type === 'in') inP += e.amountPaise; else outP += e.amountPaise; });
-    $('cl-sum').textContent = !all ? 'Nothing filed yet.' : filtered ? rows.length + ' of ' + all + ' entries · ' + inr(inP) + ' in · ' + inr(outP) + ' out' : all + ' ' + plural(all, 'entry', 'entries') + ', newest first. Tap one to correct or retract it.';
+    $('cl-sum').textContent = !all ? 'Nothing filed yet.' : filtered ? rows.length + ' of ' + all + ' entries · ' + inr(inP) + ' in · ' + inr(outP) + ' out' : all + ' ' + plural(all, 'entry', 'entries');
     if (!all) { var li0 = E('li', 'empty'); li0.appendChild(E('p', '', 'Every rupee you get or spend is listed here, newest first.')); li0.appendChild(btn('File your first report', 'btn solid', function () { openEntry(null); })); ul.appendChild(li0); }
     else if (!rows.length) { var li1 = E('li', 'empty'); li1.appendChild(E('p', '', 'No classifieds match these filters.')); li1.appendChild(btn('Clear filters', 'btn', clearFilters)); ul.appendChild(li1); }
     var cur = null;
@@ -212,23 +212,21 @@
   // ---------- goals ----------
   function paceLine(st) {
     var t = today(), g = st.goal;
-    if (st.state === 'reached') return 'Target reached. Time to place a new ad?';
-    if (st.state !== 'active') return 'The date has passed. Edit the goal to pick a new one.';
+    if (st.state === 'reached') return 'Reached';
+    if (st.state !== 'active') return 'Date passed: edit to reset';
     var win = C.lastNDays(30, t), last30 = state.entries.reduce(function (s, e) { return s + (C.isSaving(e) && e.goalId === g.id && C.inRange(e.date, win.from, win.to) ? e.amountPaise : 0); }, 0);
-    if (!last30) return 'Nothing saved for it in the last 30 days.';
+    if (!last30) return 'Nothing saved in 30 days';
     var proj = st.savedPaise + Math.round(last30 / 30 * st.daysLeft);
-    return proj >= g.targetPaise ? 'At your last 30 days’ pace, you’ll make it.' : 'At your last 30 days’ pace, you’d be ' + inr(g.targetPaise - proj) + ' short.';
+    return proj >= g.targetPaise ? 'On pace' : inr(g.targetPaise - proj) + ' short at this pace';
   }
   function renderGoals() {
     var t = today(), sts = C.goalStatuses(state, t), box = $('goal-list'); clear(box);
-    $('go-sum').textContent = sts.length ? sts.length + ' ' + plural(sts.length, 'goal', 'goals') + ', nearest deadline first.' : 'What are you saving for?';
     if (!sts.length) { var em = E('div', 'empty-goal'); em.appendChild(E('p', '', 'Headphones by the end of the month? A cycle by summer? Name it, price it and date it, and the paper works out a daily amount.')); em.appendChild(btn('Place your first ad', 'btn solid', function () { openGoal(null); })); box.appendChild(em); }
     sts.forEach(function (st) {
       var g = st.goal, el = E('article', 'wanted ' + st.state); el.setAttribute('data-goal', g.id);
       var top = E('div', 'w-top'); top.appendChild(E('h2', 'w-n', g.name)); top.appendChild(E('span', 'w-by', 'by ' + longDay(g.deadline))); el.appendChild(top);
       el.appendChild(thermo(st.pctExact, g.name + ' progress', st.state === 'overdue' || st.state === 'due' ? 'late' : '', true));
       el.appendChild(E('p', 'w-amt', inr(st.savedPaise) + ' of ' + inr(g.targetPaise) + ' saved'));
-      el.appendChild(E('p', 'w-day', st.state === 'active' ? inr(st.perDayRupees * 100) + ' a day for ' + st.daysLeft + ' ' + plural(st.daysLeft, 'day', 'days') : st.state === 'reached' ? 'Reached' : st.state === 'due' ? 'Due today: ' + inr(st.neededPaise) + ' to go' : 'Overdue by ' + (-st.daysLeft) + ' ' + plural(-st.daysLeft, 'day', 'days') + ': ' + inr(st.neededPaise) + ' to go'));
       el.appendChild(E('p', 'w-pace', paceLine(st)));
       var acts = E('div', 'acts');
       if (st.state !== 'reached') acts.appendChild(btn('Add savings', '', function () { openEntry(null, { type: 'out', category: 'savings', goalId: g.id }); }, 'Add savings to ' + g.name));
@@ -236,7 +234,7 @@
       el.appendChild(acts); box.appendChild(el);
     });
     var n = C.noSpendStreak(state.entries, t), ul = $('medals'); clear(ul);
-    $('streak').textContent = n ? 'No-spend streak: ' + n + ' ' + plural(n, 'day', 'days') + '.' : 'No streak running. A day without spending starts one.';
+    $('streak').textContent = n ? 'No-spend streak: ' + n + ' ' + plural(n, 'day', 'days') : 'No streak yet';
     C.badges(state, t).forEach(function (x) { var li = E('li', x.earned ? 'on' : ''); li.appendChild(medal(x.earned)); li.appendChild(E('span', '', x.label)); li.appendChild(E('span', 'sr', x.earned ? ' (earned)' : ' (not yet)')); ul.appendChild(li); });
   }
 
@@ -246,11 +244,11 @@
     var wp = weekPair(), days = C.dailySpend(state.entries, wp.wk.from, wp.wk.to), free = days.filter(function (d) { return !d.paise; }).length;
     $('wk-tot').textContent = inr(wp.now);
     weekChart(days);
-    $('wk-line').textContent = (wp.prev ? (wp.now === wp.prev ? 'Level with' : inr(Math.abs(wp.now - wp.prev)) + (wp.now > wp.prev ? ' more than' : ' less than')) + ' the 7 days before. ' : '') + free + ' no-spend ' + plural(free, 'day', 'days') + '.';
+    $('wk-line').textContent = (wp.prev ? (wp.now === wp.prev ? 'Level with last week' : (wp.now > wp.prev ? '+' : '−') + inr(Math.abs(wp.now - wp.prev)) + ' vs last week') + ' · ' : '') + free + ' no-spend ' + plural(free, 'day', 'days');
     indexChart();
-    var L = lead(), ul = $('tips'); clear(ul);
-    var list = tips().filter(function (x) { return x.indexOf('At your current saving pace') !== 0 && !(L.tip && x === L.d); });
-    if (!list.length) ul.appendChild(E('li', 'empty', 'File a few weeks of reports and advice appears here.'));
+    var ul = $('tips'); clear(ul);
+    var list = tips().filter(function (x) { return x.indexOf('At your current saving pace') !== 0; }).slice(0, 2);
+    if (!list.length) ul.appendChild(E('li', 'empty', 'Advice appears after a few weeks of reports.'));
     list.forEach(function (x) { ul.appendChild(E('li', '', x)); });
   }
   function weekChart(days) {
@@ -292,7 +290,7 @@
     var th = TH.get();
     document.querySelectorAll('#set-theme button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === th)); });
     $('btn-theme').setAttribute('aria-label', TH.isDark() ? 'Switch to light theme' : 'Switch to dark theme');
-    $('budget-now').textContent = state.budget ? 'Currently ' + inr(state.budget.monthlyPaise) + ' a month. The budget weather on the front page reports how it is going.' : 'No budget set. Set one and the front page gets a budget weather report, with a storm warning at 80%.';
+    $('budget-now').hidden = !state.budget; $('budget-now').textContent = state.budget ? 'Now ' + inr(state.budget.monthlyPaise) + ' a month' : '';
     $('b-clear').hidden = !state.budget;
     $('b-set').textContent = state.budget ? 'Change' : 'Set';
   }

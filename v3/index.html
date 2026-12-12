@@ -58,8 +58,6 @@
       </div>
       <article class="lead">
         <h1 id="lead-h" tabindex="-1"></h1>
-        <p class="deck" id="lead-d"></p>
-        <p class="byline">By the money desk</p>
       </article>
       <section class="box notices" aria-labelledby="no-h">
         <h2 id="no-h">Public notices</h2>
@@ -70,7 +68,6 @@
           <div class="seg" id="cat-period" role="group" aria-label="Period"><button type="button" data-p="all" aria-pressed="true">All</button><button type="button" data-p="month" aria-pressed="false">Month</button><button type="button" data-p="week" aria-pressed="false">Week</button></div>
         </div>
         <div id="cat-chart"></div>
-        <p class="cap">Savings not included. Tap a category to read those classifieds.</p>
       </section>
     </section>
 
@@ -91,7 +88,7 @@
 
     <!-- ===== Goals ===== -->
     <section class="screen" id="s-goals" aria-labelledby="go-h" hidden>
-      <div class="sh with-act"><div><h1 id="go-h" tabindex="-1">Wanted</h1><p class="sum" id="go-sum"></p></div><button type="button" class="btn" id="btn-goal">New goal</button></div>
+      <div class="sh with-act"><div><h1 id="go-h" tabindex="-1">Wanted</h1></div><button type="button" class="btn" id="btn-goal">New goal</button></div>
       <div id="goal-list"></div>
       <section class="fig" aria-labelledby="ho-h">
         <div class="fig-h"><h2 id="ho-h">Honours</h2></div>
@@ -109,13 +106,11 @@
         <p class="cap" id="wk-line"></p>
       </section>
       <section class="fig" aria-labelledby="ix-h">
-        <div class="fig-h"><h2 id="ix-h">Spending index, 12 weeks</h2></div>
+        <div class="fig-h"><h2 id="ix-h">12 weeks</h2></div>
         <div id="index-chart"></div>
-        <p class="cap">Dashed line: your average week.</p>
       </section>
       <section class="fig advice" aria-labelledby="dp-h">
         <div class="fig-h"><h2 id="dp-h">Dear Pocket</h2></div>
-        <p class="cap">Advice worked out on this device from your own entries. No AI service, nothing sent anywhere.</p>
         <ul class="tips" id="tips"></ul>
       </section>
     </section>
@@ -129,10 +124,10 @@
       </section>
       <section class="group" id="budget" aria-labelledby="bu-h">
         <h2 id="bu-h">Monthly budget</h2>
-        <p class="hint" id="budget-now"></p>
+        <p class="hint" id="budget-now" hidden></p>
         <form class="inline" id="budget-form" novalidate autocomplete="off">
           <label for="b-amount" class="sr">Budget for a month (₹)</label>
-          <input type="text" id="b-amount" inputmode="decimal" enterkeyhint="done" placeholder="Amount a month, e.g. 2000" aria-describedby="err-budget">
+          <input type="text" id="b-amount" inputmode="decimal" enterkeyhint="done" placeholder="₹ a month" aria-describedby="err-budget">
           <button type="submit" class="btn solid" id="b-set">Set</button>
           <button type="button" class="btn danger" id="b-clear" hidden>Remove</button>
           <p class="err" id="err-budget" role="alert"></p>
@@ -140,24 +135,25 @@
       </section>
       <section class="group" aria-labelledby="da-h">
         <h2 id="da-h">Your data</h2>
-        <button type="button" class="row link" id="t-export">Export backup<span>Saves a JSON file to this device</span></button>
-        <button type="button" class="row link" id="t-import">Import backup<span>Replaces what is here with a backup file</span></button>
-        <button type="button" class="row link" id="t-sample">Load sample edition<span>Adds a fictional student’s month</span></button>
-        <button type="button" class="row link danger" id="t-reset">Delete all data<span>Entries, goals and budget, from this browser</span></button>
+        <button type="button" class="row link" id="t-export">Export backup</button>
+        <button type="button" class="row link" id="t-import">Import backup</button>
+        <button type="button" class="row link" id="t-sample">Load sample edition</button>
+        <button type="button" class="row link danger" id="t-reset">Delete all data</button>
         <input type="file" id="file-import" accept="application/json,.json" hidden>
       </section>
       <section class="group" aria-labelledby="vw-h">
-        <h2 id="vw-h">Other views of the same data</h2>
-        <a class="row link" href="../">Classic<span>One-page dashboard</span></a>
-        <a class="row link" href="../v2/">Daily (v2)<span>What you can spend today</span></a>
+        <h2 id="vw-h">Other views</h2>
+        <a class="row link" href="../">Classic</a>
+        <a class="row link" href="../v2/">Stash (v2)</a>
+        <a class="row link" href="../v4/">Onyx (v4)</a>
       </section>
       <section class="group" aria-labelledby="ab-h">
         <h2 id="ab-h">About</h2>
-        <p class="about">The Pocket Times prints one edition from your own entries. The headline is the most important thing about your money right now, the notices are what needs doing, and every figure is printed once, in the section it belongs to.</p>
+        <p class="about">Your money as a daily paper: the headline is what matters most today, and every figure is printed once.</p>
         <a class="row link" href="../legal/?from=v3#terms">Terms of use</a>
         <a class="row link" href="../legal/?from=v3#privacy">Privacy policy</a>
-        <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code<span>MIT licence</span></a>
-        <p class="hint">Version 3.1 · Everything stays in this browser. No account, no server, no tracking.</p>
+        <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code</a>
+        <p class="hint">Version 3.2 · Data stays in this browser.</p>
       </section>
     </section>
   </main>

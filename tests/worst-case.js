@@ -6,7 +6,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
 
 (async () => {
   const b = await chromium.launch();
-  for (const view of ['', 'v2/', 'v3/'])
+  for (const view of ['', 'v2/', 'v3/', 'v4/'])
   for (const [label0, rows, w] of [['worst-case', 60, 320], ['one-entry', 0, 320], ['1000 rows', 1000, 360]]) {
     const label = (view || 'classic/') + label0;
     const ctx = await b.newContext({ viewport: { width: w, height: 700 }, timezoneId: 'Asia/Kolkata' });
@@ -28,8 +28,8 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       });
       return { scroll: document.documentElement.scrollWidth, vw, out: out.slice(0, 8) };
     });
-    // v2 and v3 are tabbed: check every screen, not only the one showing
-    const TABS = { 'v2/': ['today', 'history', 'goals', 'trends', 'settings'], 'v3/': ['front', 'classifieds', 'goals', 'markets', 'settings'] };
+    // v2, v3 and v4 are tabbed: check every screen, not only the one showing
+    const TABS = { 'v2/': ['home', 'feed', 'goals', 'stats', 'settings'], 'v3/': ['front', 'classifieds', 'goals', 'markets', 'settings'], 'v4/': ['home', 'activity', 'spending', 'settings'] };
     for (const hash of TABS[view] || ['']) {
       if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForFunction((h) => !document.getElementById('s-' + h).hidden, hash); }
       const over = await check(), where = label + (hash ? '#' + hash : '');

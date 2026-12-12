@@ -251,49 +251,6 @@
     });
   }
 
-  // ---------- Safe to spend today ----------
-  // The money in hand at the start of today has to last until the day before the next pocket money
-  // (payday = day of the month, 1-28; default the 1st), after putting aside each active goal's daily
-  // target for those days. The result is a whole-rupee daily amount, never more than the monthly
-  // budget allows per remaining day. Spending logged today counts against today's amount.
-  function nextPayday(today, payday) {
-    const d = parseISO(today);
-    let y = d.getFullYear(), m = d.getMonth();
-    if (d.getDate() >= payday) { m += 1; if (m > 11) { m = 0; y += 1; } }
-    return fmtISO(new Date(y, m, payday));
-  }
-  function safeToSpend(state, today, payday) {
-    payday = payday >= 1 && payday <= 28 ? Math.floor(payday) : 1;
-    const pay = nextPayday(today, payday);
-    const days = daysBetween(today, pay);                       // today .. day before payday
-    let spentToday = 0;
-    state.entries.forEach(function (e) { if (isSpend(e) && e.date === today) spentToday += e.amountPaise; });
-    const startPaise = totals(state.entries).balancePaise + spentToday;
-    const goals = [];
-    let goalsPaise = 0;
-    goalStatuses(state, today).forEach(function (s) {
-      if (s.state !== 'active') return;
-      const p = Math.min(s.neededPaise, s.perDayRupees * 100 * Math.min(days, s.daysLeft));
-      goals.push({ goal: s.goal, paise: p });
-      goalsPaise += p;
-    });
-    const freePaise = startPaise - goalsPaise;
-    let perDay = freePaise > 0 ? Math.floor(freePaise / days / 100) * 100 : 0;
-    let budgetPerDay = null;
-    if (state.budget) {
-      const mDays = daysBetween(today, monthRange(today, 0).to) + 1;
-      const left = state.budget.monthlyPaise - (monthSpend(state.entries, today) - spentToday);
-      budgetPerDay = left > 0 ? Math.floor(left / mDays / 100) * 100 : 0;
-    }
-    const capped = budgetPerDay !== null && budgetPerDay < perDay;
-    if (capped) perDay = budgetPerDay;
-    return {
-      perDayPaise: perDay, spentTodayPaise: spentToday, leftPaise: perDay - spentToday,
-      startPaise: startPaise, goalsPaise: goalsPaise, goals: goals, freePaise: freePaise,
-      days: days, payday: pay, budgetPerDayPaise: budgetPerDay, budgetCapped: capped
-    };
-  }
-
   // ---------- Streak, badges ----------
   function noSpendStreak(entries, today) {
     if (!entries.length) return 0;
@@ -482,7 +439,7 @@
     sortEntries: sortEntries, filterEntries: filterEntries, isSpend: isSpend, isSaving: isSaving, totals: totals,
     spendByCategory: spendByCategory, dailySpend: dailySpend, spendBetween: spendBetween, monthSpend: monthSpend,
     goalStatus: goalStatus, goalStatuses: goalStatuses, noSpendStreak: noSpendStreak, badges: badges,
-    buildAlerts: buildAlerts, coachTips: coachTips, nextPayday: nextPayday, safeToSpend: safeToSpend, normalizeState: normalizeState, newId: newId
+    buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, newId: newId
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MW;

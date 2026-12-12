@@ -1,12 +1,12 @@
 {
-  "name": "MoneyWise Daily",
-  "short_name": "Daily",
-  "description": "See what you can safely spend today, after your savings goals are taken care of.",
-  "start_url": "./#today",
+  "name": "MoneyWise Stash",
+  "short_name": "Stash",
+  "description": "Pocket money as a game you can win: keep the stash up, fill your goals, hold the streak.",
+  "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f4f7",
-  "theme_color": "#f2f4f7",
+  "background_color": "#f3f0e6",
+  "theme_color": "#f3f0e6",
   "lang": "en-IN",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },

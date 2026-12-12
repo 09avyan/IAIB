@@ -37,7 +37,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--ink); color: var(--paper); padding: 8px 12px; }
 .skip:focus { top: 8px; }
-.uc, .bar-t, .tabs span, .dateline, .ear-k, .byline, .notices h2, .fig-h h2, .seg button, .seg label, .chip, .btn, .day-h, .ad-c, .acts button, .group h2, .fld > label, .fld > legend, .toast button, .cap-uc { text-transform: uppercase; letter-spacing: .08em; }
+.uc, .bar-t, .tabs span, .dateline, .ear-k, .notices h2, .fig-h h2, .seg button, .seg label, .chip, .btn, .day-h, .ad-c, .acts button, .group h2, .fld > label, .fld > legend, .toast button, .cap-uc { text-transform: uppercase; letter-spacing: .08em; }
 .num, .ear-v, .ad-a, .hb-v, .hb-p, .fig-v, .chart text, .stats dd { font-variant-numeric: tabular-nums lining-nums; }
 .i-sun { display: none; }
 
@@ -97,8 +97,6 @@ body:not([data-tab="front"]) #note-sample { display: none; }
 .lead { padding: 16px 0 14px; }
 .lead h1 { font-size: clamp(31px, 8.6vw, 54px); font-weight: 800; line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; }
 .lead h1:focus { outline: none; }
-.deck { margin-top: 10px; font-style: italic; font-size: 19px; line-height: 1.35; color: var(--ink2); max-width: 46ch; text-wrap: pretty; }
-.byline { margin-top: 12px; padding-top: 7px; border-top: 1px solid var(--hair); font-size: 11px; font-weight: 600; color: var(--gray); }
 .reink { animation: reink .5s cubic-bezier(.2, .7, .2, 1); }
 @keyframes reink { from { opacity: 0; transform: translateY(6px); } }
 
@@ -193,8 +191,6 @@ body:not([data-tab="front"]) #note-sample { display: none; }
 .w-by { font-size: 14px; color: var(--gray); font-style: italic; }
 .wanted .thermo { margin-top: 12px; }
 .w-amt { font-size: 15px; color: var(--ink2); margin-top: 6px; }
-.w-day { font-size: 19px; font-weight: 700; margin-top: 8px; line-height: 1.3; }
-.wanted.overdue .w-day, .wanted.due .w-day { color: var(--red); }
 .w-pace { font-style: italic; color: var(--gray); font-size: 15px; margin-top: 4px; }
 .acts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; }
 .acts button { min-height: 40px; padding: 0; border: 0; background: none; font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
