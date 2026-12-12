@@ -1,12 +1,12 @@
 {
-  "name": "MoneyWise Onyx",
-  "short_name": "Onyx",
-  "description": "Quiet money for students: one balance, one line, the insights that matter.",
-  "start_url": "./#home",
+  "name": "MoneyWise Check",
+  "short_name": "MW Check",
+  "description": "Type what you're about to spend and see what it does to your money, budget and goals before you spend it.",
+  "start_url": "./#check",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0a0c",
-  "theme_color": "#0a0a0c",
+  "background_color": "#f4f3ef",
+  "theme_color": "#f4f3ef",
   "lang": "en-IN",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
