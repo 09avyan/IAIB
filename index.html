@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f7f7fa" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c0e1b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbfaf4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d2621" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="MoneyWise: a pocket-money and savings tracker for students. See what you have, where the month went and what to save each day. Private, free, no sign-up.">
+  <meta name="description" content="MoneyWise: a pocket-money notebook for students. Write down what you get and spend; the margin works out what is left, where it went and what to save each day. Private, free, no sign-up.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MoneyWise">
@@ -16,25 +16,26 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/kalam-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hind-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/panels.css">
-  <link rel="stylesheet" href="moneywise.css">
+  <link rel="stylesheet" href="hisaab.css">
   <script src="js/theme.js"></script>
   <script defer src="js/core.js"></script>
   <script defer src="js/sample.js"></script>
   <script defer src="js/storage.js"></script>
   <script defer src="js/appkit.js"></script>
   <script defer src="js/panels.js"></script>
-  <script defer src="moneywise.js"></script>
+  <script defer src="hisaab.js"></script>
 </head>
 <body data-tab="home">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="bar">
-    <a class="brand" href="#home" aria-label="MoneyWise, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M5 5v6M8.5 5v3.5M12 5v6M15.5 5v3.5M19 5v6"/></svg>moneywise</a>
+    <a class="brand" href="#home" aria-label="MoneyWise, home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17H6zM9.5 3.5v17M12.5 9h3M12.5 12.5h3"/></svg><span>MoneyWise</span></a>
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5v10h11v-10"/></svg><span>Home</span></a>
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6zM9.5 3.5v17M12 8.5h4M12 12h4"/></svg><span>Home</span></a>
       <a href="#history" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg><span>History</span></a>
       <button type="button" class="add" id="btn-add" aria-label="Add entry"><span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add-l">Add</span></button>
       <a href="#goals" data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-2.5 4 2.5 4H6"/></svg><span>Goals</span></a>
@@ -47,23 +48,37 @@
   <main id="main" class="main">
     <p class="note" id="note-storage" role="alert" hidden>This browser is blocking storage, so entries vanish when the tab closes. Export a backup in Settings.</p>
 
-    <!-- Home: one number, the month as a ruler, what needs attention -->
+    <!-- Home: this month's page of the notebook. Lines in ink, the working in pencil, remarks in red -->
     <section class="screen" id="s-home" aria-labelledby="h-home">
       <h1 class="sr" id="h-home" tabindex="-1">Home</h1>
-      <p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p>
-      <div class="home">
-        <div class="col-a">
-          <a class="hero" href="#stats" id="hero" aria-label="Balance. Open the breakdown">
-            <p class="lbl" id="bal-k">In hand<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></p>
-            <p class="bal" id="bal">₹0</p>
-          </a>
-          <section class="month" aria-labelledby="h-month">
-            <div class="mh"><h2 id="h-month">This month</h2><p id="month-fig"></p></div>
-            <div id="ruler"></div>
+      <div class="spread">
+        <div class="leaf leaf-l">
+          <div class="phead">
+            <p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p>
+            <p class="pbox" aria-hidden="true"><span>Date <b id="pb-date"></b></span><span>Page <b id="pb-page"></b></span></p>
+          </div>
+          <a class="hand" href="#stats" id="hero" aria-label="In hand. Open the totals"><span class="hk" id="bal-k">In hand</span><span class="bal" id="bal">₹0</span><svg class="dbl" id="dbl" aria-hidden="true"></svg></a>
+          <p class="work" id="work"></p>
+          <div class="first" id="first" hidden><p class="hw">A clean page.</p><p>Write down your pocket money or the first thing you bought, and the margin does the maths.</p><button type="button" class="btn solid" id="btn-first">Write the first line</button></div>
+          <section class="ledger" id="ledger" aria-labelledby="h-led">
+            <div class="lh"><h2 id="h-led">This month</h2><button type="button" class="tl" id="led-all">All entries</button></div>
+            <ul class="lines" id="lines"></ul>
+            <button type="button" class="newline" id="btn-line"><span>Write a new line</span></button>
+            <p class="sum" id="led-sum"></p>
           </section>
-          <div class="first" id="first" hidden><p>Nothing here yet. Add your pocket money or the first thing you bought.</p><button type="button" class="btn solid" id="btn-first">Add your first entry</button></div>
         </div>
-        <div class="col-b"><ul class="alerts" id="alerts" aria-live="polite"></ul></div>
+        <div class="leaf leaf-r">
+          <section class="remarks" id="alerts" aria-labelledby="h-rem">
+            <div class="lh"><h2 id="h-rem">Remarks</h2></div>
+            <ul id="rem" aria-live="polite"></ul>
+            <button type="button" class="tl more" id="rem-more" hidden></button>
+          </section>
+          <section class="doodle" id="doodle-box" aria-labelledby="h-doo">
+            <div class="lh"><h2 id="h-doo">Spent each day</h2></div>
+            <div class="doo" id="doodle"></div>
+            <p class="cap" id="doo-cap"></p>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -72,7 +87,7 @@
       <div class="sh"><h1 id="h-goals" tabindex="-1">Goals</h1><button type="button" class="btn" id="btn-goal">New goal</button></div>
       <div class="goals" id="goal-list"></div>
       <section class="miles" aria-labelledby="h-miles">
-        <h2 id="h-miles">Milestones</h2>
+        <h2 id="h-miles">Stars earned</h2>
         <p class="streak"><b id="streak-n">0</b> <span id="streak-l">no-spend days in a row</span></p>
         <ul class="badges" id="miles"></ul>
       </section>
@@ -159,7 +174,7 @@
         <div>
           <section class="group" aria-labelledby="st-about">
             <h2 id="st-about">About</h2>
-            <p class="about">Pocket money and savings for students. See what is left, where it went, and what to put aside each day for something you want.</p>
+            <p class="about">A pocket-money notebook. You write the lines; the margin does the maths: what is left, where it went, and what to put aside each day for something you want.</p>
             <a class="row link" href="legal/?from=home#terms">Terms of use</a>
             <a class="row link" href="legal/?from=home#privacy">Privacy policy</a>
             <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code</a>
@@ -170,7 +185,7 @@
             <a class="row link" href="v3/">Pocket Times</a>
             <a class="row link" href="v4/">Wishlist</a>
             <a class="row link" href="classic/">Classic</a>
-            <p class="hint">MoneyWise 5.1 · IAIB 2026</p>
+            <p class="hint">MoneyWise 6.0 · IAIB 2026</p>
           </section>
         </div>
       </div>

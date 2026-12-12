@@ -1,12 +1,12 @@
 {
   "name": "MoneyWise",
   "short_name": "MoneyWise",
-  "description": "Pocket money and savings: one number, the month as a ruler, what to do next.",
+  "description": "Pocket money and savings, kept like a notebook: every line written down, the working shown, remarks in red.",
   "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f7fa",
-  "theme_color": "#f7f7fa",
+  "background_color": "#fbfaf4",
+  "theme_color": "#fbfaf4",
   "lang": "en-IN",
   "icons": [
     {
