@@ -37,6 +37,21 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       assert.ok(over.scroll <= over.vw, where + ': horizontal scroll');
       assert.equal(over.out.length, 0, where + ': elements outside viewport');
     }
+    // the add and goal sheets: nothing may stick out of a sheet (the page checks above skip dialogs)
+    for (const [open, id] of [['btn-add', 'sheet-entry'], ['btn-goal', 'sheet-goal']]) {
+      if (!(await p.$('dialog#' + id))) continue;
+      await p.evaluate((b) => document.getElementById(b).click(), open);
+      await p.waitForFunction((d) => document.getElementById(d).open, id);
+      if (id === 'sheet-entry' && await p.$('label[for=f-cat-savings]')) await p.click('label[for=f-cat-savings]');
+      const s = await p.evaluate((d) => {
+        const dl = document.getElementById(d), r = dl.getBoundingClientRect(), out = [];
+        dl.querySelectorAll('*').forEach((el) => { const x = el.getBoundingClientRect(); if (x.width && (x.right > r.right + 1 || x.left < r.left - 1)) out.push(el.tagName.toLowerCase() + '.' + el.className + '#' + el.id + ' right=' + Math.round(x.right)); });
+        return { sw: dl.scrollWidth, cw: dl.clientWidth, out: out.slice(0, 6) };
+      }, id);
+      console.log(label + ' ' + id, 'scrollWidth', s.sw, 'of', s.cw, s.out);
+      assert.ok(s.sw <= s.cw && !s.out.length, label + ' ' + id + ': content wider than the sheet');
+      await p.evaluate((d) => document.getElementById(d).close(), id);
+    }
     assert.deepEqual(errs, [], label + ' console errors');
     await p.screenshot({ path: require('node:path').join(require('node:os').tmpdir(), `worst-${label.replace(/\W/g, '')}.png`) });
     await ctx.close();

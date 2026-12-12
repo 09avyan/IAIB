@@ -294,7 +294,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 38px; backgr
 .sheet[open] { animation: up .3s var(--ease); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 .sheet::backdrop { background: var(--veil); }
-.sheet form { padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+.sheet form { padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .sheet-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 -18px; padding: 10px 8px 6px 18px; background: var(--bg); }
 .sheet-h h2 { font: 800 22px/1.2 var(--face); font-stretch: 118%; letter-spacing: -.02em; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -310,6 +310,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .amt-in:focus-within { box-shadow: 0 0 0 2px var(--ink); }
 .amt:has([aria-invalid="true"]) .amt-in { box-shadow: 0 0 0 2px var(--red); }
 .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 430px) { .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* long labels such as Entertainment need the width */
+@media (max-width: 380px) { .cats span:not(.ci) { font-stretch: 82%; } }
 .cats label { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px 8px; border: 1.5px solid var(--hair); border-radius: 14px; background: var(--surface); cursor: pointer; text-align: center; transition: transform .12s var(--ease); }
 .cats label:active { transform: scale(.95); }
 .cats .ci { width: 34px; height: 34px; background: transparent; }
@@ -319,7 +321,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .date-row { display: flex; gap: 6px; }
 .date-row input { flex: 1; min-width: 0; }
 .date-row .chip { height: 50px; }
-.sheet-acts { display: flex; gap: 8px; margin-top: 4px; }
+.sheet-acts { display: flex; gap: 8px; position: sticky; bottom: 0; z-index: 2; margin: 4px -18px calc(-20px - env(safe-area-inset-bottom, 0px)); padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--bg); } /* the submit button stays in reach when the form is taller than the sheet */
 .sheet-acts .btn { height: 54px; font-size: 16px; }
 
 /* ---------- toast ---------- */

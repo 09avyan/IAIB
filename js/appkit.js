@@ -319,7 +319,7 @@
     $('t-reset').addEventListener('click', function () {
       if (!window.confirm('Delete all entries, goals and the budget from this browser? This cannot be undone.')) return;
       state = { entries: [], goals: [], budget: null }; ST.save(state); undoSnap = null;
-      try { localStorage.removeItem('moneywise:prefs'); } catch (e) { /* older views' setting */ }
+      try { localStorage.removeItem('moneywise:prefs'); localStorage.removeItem('moneywise:check-skips'); } catch (e) { /* an older view's setting, and Check's skipped purchases */ }
       render(); toast('All data deleted'); nav(cfg.home);
     });
     $('btn-clear-sample').addEventListener('click', clearSample);

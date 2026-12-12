@@ -1,5 +1,5 @@
-/* Shared end-to-end checks for the app-style views built on js/appkit.js (v2 Stash, v4 Onyx).
-   Both views use the same ids; `view` says where each screen lives and how to read the balance.
+/* End-to-end checks for the main app (Stash design, at the root), driven by tests/e2e-home.js.
+   `view` says where each screen lives and how to read the balance.
    Every brief feature is exercised: F1 validation, F2 newest-first + persistence, F3 edit/delete/undo,
    F4 search and filters, F5 goal + totals + charts + progress, F6 alerts (incl. date-based). */
 const { chromium } = require('playwright');

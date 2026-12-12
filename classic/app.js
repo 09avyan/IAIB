@@ -75,6 +75,7 @@
     resetAll: function () {
       if (!window.confirm('Delete ALL entries, goals and budget from this browser? This cannot be undone.')) return;
       mutate(function (s) { s.entries = []; s.goals = []; s.budget = null; });
+      try { localStorage.removeItem('moneywise:prefs'); localStorage.removeItem('moneywise:check-skips'); } catch (e) { /* storage blocked */ }
       UI.resetEntryForm();
       UI.toast('All data cleared.');
     },
