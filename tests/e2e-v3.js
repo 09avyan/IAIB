@@ -52,6 +52,12 @@ async function run(browser, [w, h], tz) {
   const b0 = await brief();
   assert.ok(b0.some((a) => a.includes('Save ₹55 a day to reach your goal in 20 days.')), `${tag} goal item: ${b0}`);
   assert.ok(!b0.some((a) => /% of your spending|This week/.test(a)), `${tag} the share and the week are not repeated as brief items`);
+  assert.ok(b0.some((a) => a.includes('Save ₹45 a day')), `${tag} every goal is in the brief`);
+  // the month so far, the latest entries and the month in numbers
+  assert.match(await txt('#forecast'), /^(At your usual ₹[\d,]+ a day, \w+ ends at about ₹[\d,]+, ₹[\d,]+ (over|under) budget\.|The last day of \w+\.)/, `${tag} forecast`);
+  assert.ok(await p.isVisible('#month-chart svg'), `${tag} month chart`);
+  assert.equal(await p.locator('#latest .ent').count(), 5, `${tag} latest entries`);
+  assert.equal(await p.locator('#nums .n').count(), 4, `${tag} numbers`);
   await noHScroll('on load');
 
   // a chart row opens the matching history

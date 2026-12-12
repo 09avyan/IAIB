@@ -13,6 +13,12 @@ require('./e2e-app.js')({
     assert.equal(await p.inputValue('#f-amount'), '116', `${tag} daily amount offered`);
     assert.equal(await p.inputValue('#f-goal'), await p.getAttribute('[data-goal]', 'data-goal'));
     await p.click('#sheet-entry [data-close]');
+    // the pace chart compares the last 30 days with what the goal needs; the log lists each deposit
+    assert.ok(await p.isVisible('#pace svg'), `${tag} pace chart`);
+    assert.match(await p.textContent('#pace-s'), /^Lately you save about ₹7 a day for it\. At that rate it is done by .+ days late\.$/, `${tag} pace sentence`);
+    assert.equal(await p.locator('#deps .dep').count(), 1, `${tag} one deposit`);
+    assert.match(await p.textContent('#deps .dep'), /₹200/, `${tag} deposit amount`);
+    assert.ok(await p.isHidden('#also-box'), `${tag} no other wishes`);
     // the poster text stays inside the screen
     assert.ok(await p.evaluate(() => { const b = document.querySelector('#wish .pt').getBoundingClientRect(); return [...document.querySelectorAll('#wish .pl')].every((l) => l.getBoundingClientRect().right <= b.right + 1); }), `${tag} poster lines fit`);
     // the balance leads to the breakdown

@@ -1,12 +1,12 @@
 {
-  "name": "MoneyWise Month",
-  "short_name": "MW Month",
-  "description": "Your month as a calendar painted by how much you spent each day.",
-  "start_url": "./#month",
+  "name": "MoneyWise Today",
+  "short_name": "MW Today",
+  "description": "How much you can spend today, and what to put aside for your goals.",
+  "start_url": "./#today",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f7f4",
-  "theme_color": "#f6f7f4",
+  "background_color": "#f7f7f3",
+  "theme_color": "#f7f7f3",
   "lang": "en-IN",
   "icons": [
     {

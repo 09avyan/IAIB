@@ -58,6 +58,12 @@
             <h1 id="h-today" tabindex="-1"></h1>
             <p class="deck" id="deck"></p>
           </article>
+          <section class="month" aria-labelledby="h-month">
+            <div class="sec-h"><h2 id="h-month">The month so far</h2></div>
+            <p class="fc" id="forecast"></p>
+            <div id="month-chart"></div>
+            <p class="key" id="month-key" aria-hidden="true"></p>
+          </section>
           <section class="where" aria-labelledby="h-where">
             <div class="sec-h"><h2 id="h-where">Where it went</h2>
               <div class="tg" id="cat-p" role="group" aria-label="Period"><button type="button" data-p="week" aria-pressed="false">7 days</button><button type="button" data-p="month" aria-pressed="false">Month</button><button type="button" data-p="all" aria-pressed="true">All</button></div>
@@ -73,6 +79,14 @@
           <section class="brief" aria-labelledby="h-brief">
             <div class="sec-h"><h2 id="h-brief">In brief</h2></div>
             <ul id="brief" aria-live="polite"></ul>
+          </section>
+          <section class="latest" aria-labelledby="h-latest">
+            <div class="sec-h"><h2 id="h-latest">Latest entries</h2><button type="button" class="tl" id="btn-all">All entries</button></div>
+            <ul id="latest"></ul>
+          </section>
+          <section class="nums" aria-labelledby="h-nums">
+            <div class="sec-h"><h2 id="h-nums">By the numbers</h2><p class="sub" id="nums-m"></p></div>
+            <dl id="nums"></dl>
           </section>
         </div>
       </div>
@@ -167,10 +181,10 @@
           <section class="group" aria-labelledby="st-views">
             <h2 id="st-views">Other views</h2>
             <a class="row link" href="../">MoneyWise</a>
-            <a class="row link" href="../v2/">Month</a>
+            <a class="row link" href="../v2/">Today</a>
             <a class="row link" href="../v4/">Wishlist</a>
             <a class="row link" href="../classic/">Classic</a>
-            <p class="hint">MoneyWise Pocket Times 5.0 · IAIB 2026</p>
+            <p class="hint">MoneyWise Pocket Times 5.1 · IAIB 2026</p>
           </section>
         </div>
       </div>
@@ -182,22 +196,23 @@
     <form id="entry-form" novalidate autocomplete="off">
       <div class="sheet-h"><h2 id="e-title">New entry</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <fieldset class="seg big">
-        <legend class="sr">Money out or in</legend>
+        <legend class="sr">What happened</legend>
         <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
         <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Got</label>
+        <input type="radio" name="type" id="f-save" value="save"><label for="f-save">Saved</label>
       </fieldset>
       <div class="fld amt">
         <label for="f-amount" class="sr">Amount in rupees</label>
         <div class="amt-in"><span aria-hidden="true">₹</span><input type="text" id="f-amount" inputmode="decimal" placeholder="0" aria-describedby="err-amount" enterkeyhint="next"></div>
         <p class="err" id="err-amount" role="alert"></p>
       </div>
-      <fieldset class="fld">
+      <fieldset class="fld" id="f-cat-wrap">
         <legend class="sr">Category</legend>
         <div class="cats" id="f-cats"></div>
         <p class="err" id="err-category" role="alert"></p>
       </fieldset>
       <div class="fld" id="f-goal-wrap" hidden>
-        <label for="f-goal">Goal</label>
+        <label for="f-goal">Saving for</label>
         <select id="f-goal" aria-describedby="err-goalId"></select>
         <p class="err" id="err-goalId" role="alert"></p>
       </div>

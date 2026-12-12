@@ -1,4 +1,4 @@
-/* MoneyWise app kit: the behaviour the app-style views share (the main app, v2 Line, v4 Check).
+/* MoneyWise app kit: the behaviour the app-style views share (Ruler at the root, v2 Today, v3 Pocket Times, v4 Wishlist).
    State + undo, the entry and goal sheets, history with filters, settings, toasts and the hash router.
    A view supplies its markup (same ids) and a render(K) for its own screens. */
 (function () {
@@ -143,10 +143,12 @@
   // ---------- entry sheet ----------
   var FIELDS = [['amount', 'f-amount'], ['category', null], ['goalId', 'f-goal'], ['date', 'f-date'], ['note', 'f-note']];
   function setErr(id, msg, input) { $(id).textContent = msg || ''; if (input) { if (msg) $(input).setAttribute('aria-invalid', 'true'); else $(input).removeAttribute('aria-invalid'); } }
+  // three kinds of entry: Spent (a category), Got (a source) and Saved (a goal; stored as money out, category savings)
   function setType(t, keep) {
-    entryType = t; $(t === 'in' ? 'f-in' : 'f-out').checked = true;
-    var box = $('f-cats'); clear(box);
-    (t === 'in' ? C.IN_CATS : C.OUT_CATS).forEach(function (c) {
+    var save = t === 'save' || (t === 'out' && keep === 'savings');
+    entryType = save ? 'save' : t; $(save ? 'f-save' : t === 'in' ? 'f-in' : 'f-out').checked = true;
+    var box = $('f-cats'); clear(box); $('f-cat-wrap').hidden = save;
+    if (!save) (t === 'in' ? C.IN_CATS : C.OUT_CATS.filter(function (c) { return c.id !== 'savings'; })).forEach(function (c) {
       var id = 'f-cat-' + c.id, inp = E('input'); inp.type = 'radio'; inp.name = 'cat'; inp.id = id; inp.value = c.id; if (keep === c.id) inp.checked = true;
       inp.addEventListener('change', function () { toggleGoal(); setErr('err-category', ''); });
       var lab = E('label'); lab.htmlFor = id; lab.appendChild(catIcon(c.id)); lab.appendChild(E('span', '', c.label));
@@ -154,8 +156,8 @@
     });
     toggleGoal();
   }
-  function curCat() { var c = document.querySelector('#f-cats input:checked'); return c ? c.value : ''; }
-  function toggleGoal() { $('f-goal-wrap').hidden = curCat() !== 'savings'; }
+  function curCat() { if (entryType === 'save') return 'savings'; var c = document.querySelector('#f-cats input:checked'); return c ? c.value : ''; }
+  function toggleGoal() { $('f-goal-wrap').hidden = entryType !== 'save'; }
   function fillGoalSel(val) { var sel = $('f-goal'); clear(sel); var o = E('option', '', state.goals.length ? 'Choose a goal' : 'Create a goal first'); o.value = ''; sel.appendChild(o); state.goals.forEach(function (g) { var x = E('option', '', g.name); x.value = g.id; if (g.id === val) x.selected = true; sel.appendChild(x); }); }
   function openEntry(id, pre) {
     pre = pre || {}; editingId = id || null;
@@ -175,7 +177,7 @@
   }
   function submitEntry(ev) {
     ev.preventDefault();
-    var t = today(), input = { type: entryType, category: curCat(), amount: $('f-amount').value, date: $('f-date').value, note: $('f-note').value, goalId: $('f-goal').value };
+    var t = today(), input = { type: entryType === 'save' ? 'out' : entryType, category: curCat(), amount: $('f-amount').value, date: $('f-date').value, note: $('f-note').value, goalId: $('f-goal').value };
     var v = C.validateEntry(input, t, state.goals), first = null;
     FIELDS.forEach(function (f) { var msg = v.errors[f[0]] || (f[0] === 'category' && v.errors.type) || ''; setErr('err-' + f[0], msg, f[1]); if (msg && !first) first = f[1] || 'f-cats'; });
     if (!v.ok) { var fe = first === 'f-cats' ? document.querySelector('#f-cats input') : $(first); if (fe) fe.focus(); return; }
@@ -275,7 +277,7 @@
     $('btn-theme').addEventListener('click', function () { TH.toggle(); renderSettings(); if (cfg.onTheme) cfg.onTheme(); });
     document.querySelectorAll('#set-theme button').forEach(function (b) { b.addEventListener('click', function () { TH.set(b.getAttribute('data-v')); renderSettings(); if (cfg.onTheme) cfg.onTheme(); }); });
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { renderSettings(); if (cfg.onTheme) cfg.onTheme(); });
-    ['f-out', 'f-in'].forEach(function (id) { $(id).addEventListener('change', function () { setType($(id).value, ''); setErr('err-category', ''); }); });
+    ['f-out', 'f-in', 'f-save'].forEach(function (id) { $(id).addEventListener('change', function () { setType($(id).value, ''); setErr('err-category', ''); setErr('err-goalId', '', 'f-goal'); }); });
     $('f-today').addEventListener('click', function () { $('f-date').value = today(); });
     $('f-yday').addEventListener('click', function () { $('f-date').value = C.addDays(today(), -1); });
     $('entry-form').addEventListener('submit', submitEntry);

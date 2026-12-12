@@ -51,17 +51,36 @@
     <section class="screen" id="s-wish" aria-labelledby="h-wish" hidden>
       <h1 class="sr" id="h-wish" tabindex="-1">Wishlist</h1>
       <p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p>
-      <div class="wl">
+      <div class="wl" id="alerts">
         <div class="wl-a">
           <div class="topline">
             <a class="hand" href="#stats" id="hero" aria-label="Balance. Open the breakdown"><span class="lbl" id="bal-k">In hand</span><span class="bal" id="bal">₹0</span></a>
             <button type="button" class="chip" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New wish</button>
           </div>
           <div class="first" id="first" hidden><p>Nothing logged yet. Add your pocket money or the first thing you bought.</p><button type="button" class="btn solid" id="btn-first">Add your first entry</button></div>
-          <div class="wishes" id="wishes" role="group" aria-label="Your wishes" hidden></div>
           <div id="wish"></div>
+          <ul class="alerts lead-l" id="lead" aria-live="polite"></ul>
+          <section class="pace" id="pace-box" aria-labelledby="h-pace" hidden>
+            <div class="sec-h"><h2 id="h-pace">Pace</h2></div>
+            <div class="pace-c" id="pace"></div>
+            <p class="pace-s" id="pace-s"></p>
+            <p class="pace-k" aria-hidden="true"><span class="k-s">Saved</span><span class="k-p">Your recent pace</span><span class="k-n">What it needs</span></p>
+          </section>
         </div>
-        <div class="wl-b"><ul class="alerts" id="alerts" aria-live="polite"></ul></div>
+        <div class="wl-b">
+          <section class="log" id="log-box" aria-labelledby="h-log" hidden>
+            <div class="sec-h"><h2 id="h-log">Saved so far</h2><p class="sub" id="log-n"></p></div>
+            <ul class="deps" id="deps"></ul>
+          </section>
+          <section class="also" id="also-box" aria-labelledby="h-also" hidden>
+            <div class="sec-h"><h2 id="h-also">Also saving for</h2></div>
+            <ul class="others" id="others"></ul>
+          </section>
+          <section class="notes" id="notes-box" aria-labelledby="h-notes" hidden>
+            <div class="sec-h"><h2 id="h-notes">Worth knowing</h2></div>
+            <ul class="alerts" id="notes" aria-live="polite"></ul>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -159,10 +178,10 @@
           <section class="group" aria-labelledby="st-views">
             <h2 id="st-views">Other views</h2>
             <a class="row link" href="../">MoneyWise</a>
-            <a class="row link" href="../v2/">Month</a>
+            <a class="row link" href="../v2/">Today</a>
             <a class="row link" href="../v3/">Pocket Times</a>
             <a class="row link" href="../classic/">Classic</a>
-            <p class="hint">MoneyWise 5.0 · IAIB 2026</p>
+            <p class="hint">MoneyWise 5.1 · IAIB 2026</p>
           </section>
         </div>
       </div>
@@ -174,22 +193,23 @@
     <form id="entry-form" novalidate autocomplete="off">
       <div class="sheet-h"><h2 id="e-title">New entry</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <fieldset class="seg big">
-        <legend class="sr">Money out or in</legend>
+        <legend class="sr">What happened</legend>
         <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
         <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Got</label>
+        <input type="radio" name="type" id="f-save" value="save"><label for="f-save">Saved</label>
       </fieldset>
       <div class="fld amt">
         <label for="f-amount" class="sr">Amount in rupees</label>
         <div class="amt-in"><span aria-hidden="true">₹</span><input type="text" id="f-amount" inputmode="decimal" placeholder="0" aria-describedby="err-amount" enterkeyhint="next"></div>
         <p class="err" id="err-amount" role="alert"></p>
       </div>
-      <fieldset class="fld">
+      <fieldset class="fld" id="f-cat-wrap">
         <legend class="sr">Category</legend>
         <div class="cats" id="f-cats"></div>
         <p class="err" id="err-category" role="alert"></p>
       </fieldset>
       <div class="fld" id="f-goal-wrap" hidden>
-        <label for="f-goal">Goal</label>
+        <label for="f-goal">Saving for</label>
         <select id="f-goal" aria-describedby="err-goalId"></select>
         <p class="err" id="err-goalId" role="alert"></p>
       </div>

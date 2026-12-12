@@ -90,9 +90,14 @@
     }
     function alerts(st, t, o) {
       o = o || {};
-      var ul = $('alerts'), list = C.buildAlerts(st, t).filter(function (x) { return x.id !== 'week' && !(o.skip && o.skip(x)); }), sts = C.goalStatuses(st, t); K.clear(ul);
+      var list = C.buildAlerts(st, t).filter(function (x) { return x.id !== 'week' && !(o.skip && o.skip(x)); });
       list = list.filter(function (x) { return x.level === 'warn'; }).concat(list.filter(function (x) { return x.level !== 'warn'; }));
       if (o.first) list = list.filter(function (x) { return x.id === o.first; }).concat(list.filter(function (x) { return x.id !== o.first; }));
+      return alertList($('alerts'), list, st, t, o);
+    }
+    // draw given alerts into any list; o.detail adds the alert's own detail line to alerts that are not about a goal
+    function alertList(ul, list, st, t, o) {
+      o = o || {}; var sts = C.goalStatuses(st, t); K.clear(ul);
       list.forEach(function (x, i) {
         var g = K.alertGoal(x), s = g ? sts.filter(function (y) { return y.goal.id === g.id; })[0] : null, go = K.alertGo(x);
         var li = E('li', o.first === x.id ? 'lead' : ''), el = E('button', 'al ' + x.level); el.type = 'button'; el.addEventListener('click', go);
@@ -102,6 +107,7 @@
           el.appendChild(E('span', 'al-d', g.name + ' · ' + inr(s.savedPaise) + ' of ' + inr(g.targetPaise)));
           el.appendChild(meter(s.pctExact, g.name + ' progress', s.state === 'overdue' || s.state === 'due' ? 'warn' : ''));
         }
+        else if (!s && o.detail && x.detail) el.appendChild(E('span', 'al-d', K.dash(x.detail)));
         el.appendChild(K.chev()); li.appendChild(el); ul.appendChild(li);
       });
       return o.max && !o.open ? Math.max(0, list.length - o.max) : 0;
@@ -112,6 +118,6 @@
       var cw = el.clientWidth, w = el.scrollWidth; if (!cw || w <= cw) return;
       el.style.fontSize = Math.max(min || 24, Math.floor(parseFloat(getComputedStyle(el).fontSize) * cw / w)) + 'px';
     }
-    return { goals: goals, stats: stats, alerts: alerts, meter: meter, inPeriod: inPeriod, fit: fit };
+    return { goals: goals, stats: stats, alerts: alerts, alertList: alertList, meter: meter, inPeriod: inPeriod, fit: fit };
   };
 })();

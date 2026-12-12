@@ -1,6 +1,6 @@
 /* MoneyWise v3 "The Pocket Times": your money as today's paper.
    The headline is what matters most right now, in words; the figures sit under it, each printed once.
-   Today = headline, figures, brief items, where it went. History, Goals, Trends, Settings as in every MoneyWise view.
+   Today = headline, figures, brief items, the month so far, where it went, latest entries, the month in numbers. History, Goals, Trends, Settings as in every MoneyWise view.
    Shared behaviour (state, sheets, history, settings, undo) comes from js/appkit.js. */
 (function () {
   'use strict';
@@ -71,31 +71,106 @@
     }
 
     // brief items: what needs doing, minus what the headline and the figures already say.
-    // The category share is the chart below, and the week's change lives in Trends.
+    // The category share is the chart below, and the week's change lives in Trends. Every goal gets its line and its meter.
     var skip = { week: 1, budget: 1, negative: 1, share: 1 }; if (L.id) skip[L.id] = 1;
-    var ul = $('brief'), seenGoal = false, items = C.buildAlerts(st, t).filter(function (x) {
-      if (skip[x.id]) return false;
-      if (x.id.indexOf('goal-') === 0 && x.id !== 'goal-none') { if (seenGoal) return false; seenGoal = true; }   // the nearest goal only; Goals lists the rest
-      return true;
-    }); K.clear(ul);
+    var sts = C.goalStatuses(st, t), ul = $('brief'), items = C.buildAlerts(st, t).filter(function (x) { return !skip[x.id]; }); K.clear(ul);
     if (!items.length) ul.appendChild(E('li', 'empty', 'Nothing else today.'));
-    items.forEach(function (x) { ul.appendChild(briefItem(x)); });
+    items.forEach(function (x) { ul.appendChild(briefItem(x, sts)); });
 
+    renderMonth(st, t); renderLatest(st); renderNums(st, t);
     catChart(st);
   }
-  function briefItem(x) {
-    var g = K.alertGoal(x), go = null;
+  function briefItem(x, sts) {
+    var g = K.alertGoal(x), go = null, gs = g ? sts.filter(function (y) { return y.goal.id === g.id; })[0] : null;
     if (g) go = function () { K.nav('goals'); };
     else if (x.id === 'goal-none') go = function () { K.openGoal(null); };
     else if (x.id === 'inactive') go = function () { K.openEntry(null); };
     var li = E('li'), el = E(go ? 'button' : 'div', 'bi ' + x.level);
     if (go) { el.type = 'button'; el.addEventListener('click', go); }
     var tx = E('span', 'bi-t'); tx.appendChild(E('span', 'bi-h', K.dash(x.text)));
-    if (g) tx.appendChild(E('span', 'bi-d', g.name));
+    if (g) tx.appendChild(E('span', 'bi-d', g.name + (gs ? ' · ' + inr(gs.savedPaise) + ' of ' + inr(g.targetPaise) : '')));
+    if (gs) tx.appendChild(meter(gs.pctExact, g.name + ' progress', gs.state === 'overdue' || gs.state === 'due' ? 'warn' : ''));
     el.appendChild(tx);
     if (go) el.appendChild(K.chev());
     li.appendChild(el); return li;
   }
+
+  // ---------- the month so far: this month against last month and the budget, with where the usual pace leads ----------
+  function cumulative(st, from, to) { var c = 0; return C.dailySpend(st.entries, from, to).map(function (x) { return (c += x.paise); }); }
+  function niceMax(v) { var mag = Math.pow(10, Math.floor(Math.log10(Math.max(v, 100) / 100))); return [1, 2, 2.5, 5, 10].map(function (m) { return m * mag * 100; }).filter(function (n) { return n >= v; })[0]; }
+  var monthData = null;
+  function renderMonth(st, t) {
+    var r = C.monthRange(t, 0), pr = C.monthRange(t, -1), dim = +r.to.slice(8), dom = +t.slice(8), d = C.parseISO(t), M = K.MONTH[d.getMonth()], PM = K.MONTH[C.parseISO(pr.from).getMonth()];
+    var now = cumulative(st, r.from, t), prev = cumulative(st, pr.from, pr.to), spent = now[now.length - 1], prevTot = prev[prev.length - 1];
+    var w30 = C.lastNDays(30, t), avg = C.spendBetween(st.entries, w30.from, w30.to) / 30, left = dim - dom, proj = spent + Math.round(avg * left);
+    var B = st.budget ? st.budget.monthlyPaise : 0, box = $('month-chart').parentNode;
+    box.hidden = !spent && !prevTot && !avg;
+    monthData = box.hidden ? null : { now: now, prev: prev, proj: proj, B: B, dim: dim, dom: dom, M: M, PM: PM, t: t };
+    if (box.hidden) return;
+    var say;
+    if (!left) say = 'The last day of ' + M + '.';
+    else if (!avg) say = 'Nothing spent in the last 30 days, so no forecast yet.';
+    else {
+      var pr10 = Math.round(proj / 1000) * 1000, per = Math.max(1, Math.round(avg / 100));
+      var gap = Math.round((pr10 - B) / 1000) * 1000;
+      say = 'At your usual ' + inr(per * 100) + ' a day, ' + M + ' ends at about ' + inr(pr10) + (B ? (gap > 0 ? ', ' + inr(gap) + ' over budget.' : gap < 0 ? ', ' + inr(-gap) + ' under budget.' : ', right on budget.') : ' spent.');
+    }
+    if (prevTot) say += ' ' + PM + ' came to ' + inr(prevTot) + '.';
+    $('forecast').textContent = say;
+    var key = $('month-key'); K.clear(key);
+    [['k-now', M + ' so far'], left && avg ? ['k-pro', 'Usual pace'] : null, prevTot ? ['k-prev', PM] : null, B ? ['k-bud', 'Budget'] : null].forEach(function (k) { if (k) key.appendChild(E('span', k[0], k[1])); });
+    monthChart();
+  }
+  function monthChart() {
+    var m = monthData, box = $('month-chart'); if (!m) return; K.clear(box);
+    var W = chartW(box), H = 190, pl = 50, pr = 8, pt = 12, pb = 26, last = m.now[m.now.length - 1];
+    var top = niceMax(Math.max(m.proj, m.B, m.prev.length ? m.prev[Math.min(m.prev.length, m.dim) - 1] : 0, last, 100));
+    var x = function (day) { return pl + (day - 1) * (W - pl - pr) / Math.max(1, m.dim - 1); }, y = function (v) { return H - pb - (H - pb - pt) * v / top; };
+    var line = function (arr) { return arr.slice(0, m.dim).map(function (v, i) { return (i ? 'L' : 'M') + x(i + 1).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); };
+    var s = S('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'chart', role: 'img', 'aria-label': 'Spending added up day by day in ' + m.M + ', next to ' + m.PM + (m.B ? ' and the budget' : '') + '. ' + $('forecast').textContent });
+    [0, 0.5, 1].forEach(function (k) { var yy = y(top * k); s.appendChild(S('line', { x1: pl, x2: W - pr, y1: yy, y2: yy, class: k ? 'grid' : 'axis' })); var tl = S('text', { x: pl - 8, y: yy + 4, 'text-anchor': 'end' }); tl.textContent = !k ? inr(0) : inr(top).length > 7 ? K.inrShort(top * k) : inr(top * k); s.appendChild(tl); });
+    if (m.prev.length) s.appendChild(S('path', { d: line(m.prev), class: 'prev' }));
+    if (m.B) s.appendChild(S('line', { x1: pl, x2: W - pr, y1: y(m.B), y2: y(m.B), class: 'bud' }));
+    if (m.dom < m.dim && m.proj > last) s.appendChild(S('line', { x1: x(m.dom), y1: y(last), x2: x(m.dim), y2: y(m.proj), class: 'proj' }));
+    s.appendChild(S('path', { d: line(m.now), class: 'line' }));
+    s.appendChild(S('circle', { cx: x(m.dom), cy: y(last), r: 4, class: 'pt now' }));
+    var lab = function (tx, at, anchor, cls) { var e = S('text', { x: at, y: H - 7, 'text-anchor': anchor, class: cls || '' }); e.textContent = tx; s.appendChild(e); };
+    var mon = K.MON[C.parseISO(m.t).getMonth()], tx = x(m.dom);
+    lab('1 ' + mon, pl, 'start'); lab(m.dim + ' ' + mon, W - pr, 'end');
+    if (tx - pl > 60 && W - pr - tx > 60) lab('Today', tx, 'middle', 'lab now');
+    box.appendChild(s);
+  }
+
+  // ---------- latest entries and the month in numbers ----------
+  function renderLatest(st) {
+    var ul = $('latest'), rows = C.sortEntries(st.entries).slice(0, 5); K.clear(ul);
+    ul.parentNode.hidden = !rows.length;
+    rows.forEach(function (e) {
+      var c = K.cat(e.category), g = e.goalId ? K.goalOf(e.goalId) : null, kind = e.type === 'in' ? 'in' : e.category === 'savings' ? 'sv' : 'out';
+      var li = E('li'), b = E('button', 'ent'); b.type = 'button';
+      b.setAttribute('aria-label', (kind === 'in' ? 'Got ' : kind === 'sv' ? 'Saved ' : 'Spent ') + inr(e.amountPaise) + ', ' + (kind === 'sv' && g ? 'for ' + g.name : c.label) + (e.note ? ', ' + e.note : '') + ', ' + K.dayLabel(e.date) + '. Edit');
+      b.appendChild(K.catIcon(e.category));
+      var tx = E('span', 'e-t'); tx.appendChild(E('span', 'e-n', e.note || (kind === 'sv' ? (g ? g.name : 'Savings') : c.label)));
+      tx.appendChild(E('span', 'e-c', K.dayLabel(e.date) + ' · ' + (kind === 'sv' ? 'Saved' + (g ? ' for ' + g.name : '') : c.label))); b.appendChild(tx);
+      b.appendChild(E('span', 'e-a ' + kind, (kind === 'in' ? '+' : kind === 'sv' ? '' : '−') + inr(e.amountPaise)));
+      b.addEventListener('click', function () { K.openEntry(e.id); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function renderNums(st, t) {
+    var r = C.monthRange(t, 0), dom = +t.slice(8), mine = st.entries.filter(function (e) { return C.inRange(e.date, r.from, t); }), dl = $('nums'); K.clear(dl);
+    dl.parentNode.hidden = !st.entries.length;
+    $('nums-m').textContent = K.MONTH[C.parseISO(t).getMonth()];
+    var spends = mine.filter(C.isSpend), big = spends.slice().sort(function (a, b) { return b.amountPaise - a.amountPaise || (a.date < b.date ? 1 : -1); })[0];
+    var free = C.dailySpend(st.entries, r.from, t).filter(function (x) { return !x.paise; }).length;
+    var saved = mine.filter(C.isSaving).reduce(function (a, e) { return a + e.amountPaise; }, 0);
+    var cell = function (k, v, sub) { var d = E('div', 'n'); d.appendChild(E('dt', '', k)); var dd = E('dd'); dd.appendChild(E('b', '', v)); if (sub) dd.appendChild(E('span', '', sub)); d.appendChild(dd); dl.appendChild(d); };
+    cell('Biggest buy', big ? inr(big.amountPaise) : inr(0), big ? (big.note || K.cat(big.category).label) + ', ' + K.dayMonth(big.date) : 'Nothing bought yet');
+    cell('No-spend days', String(free), 'of ' + dom + ' so far');
+    cell('Put aside', inr(saved), 'for goals');
+    cell('Entries', String(mine.length), 'logged');
+  }
+
   function catChart(st) {
     var box = $('cat-chart'), sp = C.spendByCategory(inPeriod(st, catPeriod)); K.clear(box);
     document.querySelectorAll('#cat-p button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-p') === catPeriod)); });
@@ -178,7 +253,7 @@
     var mag = Math.pow(10, Math.floor(Math.log10(max / 100))), nice = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag * 100; }).filter(function (v) { return v >= max; })[0];
     var x = function (k) { return pl + k * (W - pl - pr) / 11; }, y = function (v) { return H - pb - (H - pb - pt) * v / nice; };
     var s = S('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'chart', role: 'img', 'aria-label': 'Spending per week for 12 weeks, from ' + inr(weeks[0].paise) + ' to ' + inr(weeks[11].paise) + ' this week; average ' + inr(avg) });
-    [0, 0.5, 1].forEach(function (k) { var yy = y(nice * k); s.appendChild(S('line', { x1: pl, x2: W - pr, y1: yy, y2: yy, class: k ? 'grid' : 'axis' })); var tl = S('text', { x: pl - 8, y: yy + 4, 'text-anchor': 'end' }); tl.textContent = inr(nice).length > 7 ? K.inrShort(nice * k) : inr(nice * k); s.appendChild(tl); });
+    [0, 0.5, 1].forEach(function (k) { var yy = y(nice * k); s.appendChild(S('line', { x1: pl, x2: W - pr, y1: yy, y2: yy, class: k ? 'grid' : 'axis' })); var tl = S('text', { x: pl - 8, y: yy + 4, 'text-anchor': 'end' }); tl.textContent = !k ? inr(0) : inr(nice).length > 7 ? K.inrShort(nice * k) : inr(nice * k); s.appendChild(tl); });
     var d = weeks.map(function (w, k) { return (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(w.paise).toFixed(1); }).join(' ');
     if (avg) s.appendChild(S('line', { x1: pl, x2: W - pr, y1: y(avg), y2: y(avg), class: 'avg' }));
     s.appendChild(S('path', { d: d, class: 'line' }));
@@ -202,9 +277,10 @@
       K = k; C = k.C; $ = k.$; E = k.E; S = k.S; inr = k.inr;
       document.querySelectorAll('#cat-p button').forEach(function (b) { b.addEventListener('click', function () { catPeriod = b.getAttribute('data-p'); catChart(K.state()); }); });
       var lastW = window.innerWidth, rz = null;
-      window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
+      window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(function () { drawCharts(); monthChart(); }, 120); });
+      $('btn-all').addEventListener('click', function () { K.nav('history'); });
     },
-    onShow: function (tab) { if (tab === 'trends' && K) setTimeout(drawCharts, 0); },
+    onShow: function (tab) { if (tab === 'trends' && K) setTimeout(drawCharts, 0); if (tab === 'today' && K) setTimeout(monthChart, 0); },
     render: render
   });
 })();

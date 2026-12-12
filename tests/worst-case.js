@@ -29,7 +29,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       return { scroll: document.documentElement.scrollWidth, vw, out: out.slice(0, 8) };
     });
     // every app view is tabbed: check every screen, not only the one showing
-    const TABS = { '': ['home', 'history', 'goals', 'stats', 'settings'], 'v2/': ['month', 'list', 'goals', 'stats', 'settings'], 'v3/': ['today', 'history', 'goals', 'trends', 'settings'], 'v4/': ['wish', 'history', 'stats', 'settings'] };
+    const TABS = { '': ['home', 'history', 'goals', 'stats', 'settings'], 'v2/': ['today', 'history', 'goals', 'stats', 'settings'], 'v3/': ['today', 'history', 'goals', 'trends', 'settings'], 'v4/': ['wish', 'history', 'stats', 'settings'] };
     for (const hash of TABS[view] || ['']) {
       if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForFunction((h) => !document.getElementById('s-' + h).hidden, hash); }
       const over = await check(), where = label + (hash ? '#' + hash : '');
@@ -42,7 +42,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       if (!(await p.$('dialog#' + id))) continue;
       await p.evaluate((b) => document.getElementById(b).click(), open);
       await p.waitForFunction((d) => document.getElementById(d).open, id);
-      if (id === 'sheet-entry' && await p.$('label[for=f-cat-savings]')) await p.click('label[for=f-cat-savings]');
+      if (id === 'sheet-entry' && await p.$('label[for=f-save]')) await p.click('label[for=f-save]');
       const s = await p.evaluate((d) => {
         const dl = document.getElementById(d), r = dl.getBoundingClientRect(), out = [];
         dl.querySelectorAll('*').forEach((el) => { const x = el.getBoundingClientRect(); if (x.width && (x.right > r.right + 1 || x.left < r.left - 1)) out.push(el.tagName.toLowerCase() + '.' + el.className + '#' + el.id + ' right=' + Math.round(x.right)); });

@@ -227,3 +227,56 @@ test('coach tips never throw on empty or minimal data', () => {
   assert.ok(C.coachTips({ entries: [], goals: [], budget: null }, TODAY).length >= 1);
   assert.ok(C.coachTips(C.normalizeState(S.build(TODAY)), TODAY).length >= 2);
 });
+
+test('day plan: budget left ÷ days left in the month, fixed for the whole day', () => {
+  // 9 Dec: 23 days left including today. ₹690 spent before today, ₹40 today, budget ₹1,800
+  const entries = [mk({ date: '2026-12-01', type: 'in', category: 'pocket', amountPaise: 500000 }),
+    mk({ date: '2026-12-02', type: 'out', category: 'food', amountPaise: 69000 }),
+    mk({ date: '2026-11-30', type: 'out', category: 'food', amountPaise: 99900 }),
+    mk({ date: TODAY, type: 'out', category: 'food', amountPaise: 4000 })];
+  const p = C.dayPlan({ entries, goals: [], budget: { monthlyPaise: 180000 } }, TODAY);
+  assert.equal(p.daysLeft, 23);
+  assert.equal(p.basis, 'budget');
+  assert.equal(p.poolPaise, 111000);           // 1,800 − 690 (today's spending does not move the limit)
+  assert.equal(p.perDayPaise, 4800);           // ⌊1,110 ÷ 23⌋ = ₹48
+  assert.equal(p.spentTodayPaise, 4000);
+  assert.equal(p.leftTodayPaise, 800);
+  entries.push(mk({ date: TODAY, type: 'out', category: 'travel', amountPaise: 2000 }));
+  const q = C.dayPlan({ entries, goals: [], budget: { monthlyPaise: 180000 } }, TODAY);
+  assert.equal(q.perDayPaise, 4800, 'the limit stays put as the day goes on');
+  assert.equal(q.leftTodayPaise, -1200, 'over by ₹12');
+  // last day of the month: everything that is left
+  assert.equal(C.dayPlan({ entries: [], goals: [], budget: { monthlyPaise: 50000 } }, '2026-12-31').daysLeft, 1);
+});
+
+test('day plan: never more than you have; without a budget, money after goal savings', () => {
+  const poor = [mk({ date: '2026-12-01', type: 'in', category: 'pocket', amountPaise: 23000 })];
+  const a = C.dayPlan({ entries: poor, goals: [], budget: { monthlyPaise: 180000 } }, TODAY);
+  assert.equal(a.basis, 'cash');
+  assert.equal(a.perDayPaise, 1000, '₹230 in hand ÷ 23 days');
+  // no budget: ₹3,000 in, ₹900 saved for a ₹2,000 goal due in 20 days => ₹1,100 set aside, ₹1,000 ÷ 23 = ₹43
+  const g = goal();
+  const entries = [mk({ date: '2026-12-01', type: 'in', category: 'pocket', amountPaise: 300000 }),
+    mk({ date: '2026-12-02', type: 'out', category: 'savings', amountPaise: 90000, goalId: 'g' })];
+  const b = C.dayPlan({ entries, goals: [g], budget: null }, TODAY);
+  assert.equal(b.basis, 'cash');
+  assert.equal(b.reservePaise, 110000);
+  assert.equal(b.perDayPaise, 4300);
+  assert.equal(b.goals.length, 1);
+  assert.equal(b.goals[0].todayPaise, 5500, 'the goal alert\'s ₹55 a day');
+  // saving today keeps both numbers where they were this morning
+  entries.push(mk({ date: TODAY, type: 'out', category: 'savings', amountPaise: 5500, goalId: 'g' }));
+  const c = C.dayPlan({ entries, goals: [g], budget: null }, TODAY);
+  assert.equal(c.goals[0].todayPaise, 5500);
+  assert.equal(c.goals[0].savedTodayPaise, 5500);
+  assert.equal(c.perDayPaise, 4300);
+  // nothing negative: more set aside than in hand
+  const d = C.dayPlan({ entries: entries.slice(1), goals: [g], budget: null }, TODAY);
+  assert.equal(d.perDayPaise, 0);
+  // reached goals drop out; due and overdue goals ask for everything that is left
+  const due = C.dayPlan({ entries: [], goals: [goal({ deadline: TODAY })], budget: null }, TODAY);
+  assert.equal(due.goals[0].state, 'due');
+  assert.equal(due.goals[0].todayPaise, 200000);
+  const done = C.dayPlan({ entries: [mk({ date: '2026-12-02', type: 'out', category: 'savings', amountPaise: 200000, goalId: 'g' })], goals: [g], budget: null }, TODAY);
+  assert.equal(done.goals.length, 0);
+});

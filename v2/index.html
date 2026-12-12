@@ -4,38 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#12130e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101310" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="MoneyWise Month: your pocket money as a calendar painted by how much you spent each day. Private, free, no sign-up.">
+  <meta name="description" content="MoneyWise Today: how much you can spend today and what to put aside for your goals, worked out from your own pocket money. Private, free, no sign-up.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="MoneyWise Month">
-  <title>Month · MoneyWise</title>
+  <meta name="apple-mobile-web-app-title" content="MoneyWise Today">
+  <title>Today · MoneyWise</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="fonts/familjen-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/panels.css">
-  <link rel="stylesheet" href="month.css">
+  <link rel="stylesheet" href="today.css">
   <script src="../js/theme.js"></script>
   <script defer src="../js/core.js"></script>
   <script defer src="../js/sample.js"></script>
   <script defer src="../js/storage.js"></script>
   <script defer src="../js/appkit.js"></script>
   <script defer src="../js/panels.js"></script>
-  <script defer src="month.js"></script>
+  <script defer src="today.js"></script>
 </head>
-<body data-tab="month">
+<body data-tab="today">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="bar">
-    <a class="brand" href="#month" aria-label="MoneyWise, month"><span>moneywise</span></a>
+    <a class="brand" href="#today" aria-label="MoneyWise, today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="2"/><path d="M6 12h7"/></svg><span>moneywise</span></a>
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#month" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4"/></svg><span>Month</span></a>
-      <a href="#list" data-tab="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg><span>List</span></a>
+      <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4M10.5 14h3v3h-3z"/></svg><span>Today</span></a>
+      <a href="#history" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg><span>History</span></a>
       <button type="button" class="add" id="btn-add" aria-label="Add entry"><span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add-l">Add</span></button>
       <a href="#goals" data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-2.5 4 2.5 4H6"/></svg><span>Goals</span></a>
       <a href="#stats" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V5M19 20v-9"/></svg><span>Stats</span></a>
@@ -47,29 +47,39 @@
   <main id="main" class="main">
     <p class="note" id="note-storage" role="alert" hidden>This browser is blocking storage, so entries vanish when the tab closes. Export a backup in Settings.</p>
 
-    <!-- Month: a calendar painted by how much went out -->
-    <section class="screen" id="s-month" aria-labelledby="h-month" hidden>
-      <h1 class="sr" id="h-month" tabindex="-1">Month</h1>
-      <p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p>
-      <div class="mo">
-        <a class="balrow" href="#stats" id="hero" aria-label="Balance. Open the breakdown"><span class="lbl" id="bal-k">In hand</span><span class="bal" id="bal">₹0</span></a>
-        <div class="notes"><ul class="alerts" id="alerts" aria-live="polite"></ul><button type="button" class="tl more" id="al-more" hidden></button></div>
-        <div class="first" id="first" hidden><p>Nothing here yet. Add your pocket money or the first thing you bought.</p><button type="button" class="btn solid" id="btn-first">Add your first entry</button></div>
-        <section class="cal" id="cal-box" aria-labelledby="cal-title">
-          <div class="cal-h">
-            <h2 id="cal-title">December 2026</h2>
-            <p class="cal-fig" id="month-fig"></p>
-            <div class="cal-nav">
-              <button type="button" class="tl" id="cal-today" hidden>Today</button>
-              <button type="button" class="ib sm" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-              <button type="button" class="ib sm" id="cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-            </div>
-          </div>
-          <ol class="cal-w" aria-hidden="true"><li>M</li><li>T</li><li>W</li><li>T</li><li>F</li><li>S</li><li>S</li></ol>
-          <ol class="cal-g" id="cal"></ol>
-          <p class="key" aria-hidden="true"><span class="k-heat"><i></i><i></i><i></i><i></i></span> more spent <span class="k-in"></span> money in <svg class="fl" viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h12l-2.5 4 2.5 4H6"/></svg> goal date</p>
-        </section>
-        <section class="dayp" id="dayp" aria-labelledby="dayp-h" aria-live="polite"></section>
+    <!-- Today: what can be spent today, what to put aside, what happened so far -->
+    <section class="screen" id="s-today" aria-labelledby="h-today" hidden>
+      <div class="top"><p class="date" id="date"></p><p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p></div>
+      <div class="first" id="first" hidden><h1 class="first-h">Start with your pocket money</h1><p>Add what you have, and MoneyWise works out how much you can spend each day.</p><button type="button" class="btn solid" id="btn-first">Add your first entry</button></div>
+      <div class="day" id="alerts">
+        <div class="col-a">
+          <section class="limit" id="limit" aria-labelledby="h-today">
+            <h1 class="lim-k" id="h-today" tabindex="-1">Left to spend today</h1>
+            <p class="lim-v" id="left">₹0</p>
+            <div class="gauge" id="gauge" aria-hidden="true"><span></span></div>
+            <p class="lim-s" id="spent-line" hidden></p>
+            <p class="lim-how" id="how"></p>
+          </section>
+          <a class="hand" href="#stats" id="hero" aria-label="In hand. Open the breakdown"><span id="bal-k">In hand</span><b class="bal" id="bal">₹0</b><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg></a>
+          <div class="plan" id="plan" aria-live="polite"></div>
+        </div>
+        <div class="col-b">
+          <section class="log" aria-labelledby="h-log">
+            <div class="sec-h"><h2 id="h-log">Today’s entries</h2><p class="sub" id="log-sum"></p></div>
+            <ul class="ents" id="log"></ul>
+            <div class="quick" id="quick" role="group" aria-label="Quick add"></div>
+          </section>
+          <section class="wk7" id="wk7-box" aria-labelledby="h-wk7">
+            <div class="sec-h"><h2 id="h-wk7">Last 7 days</h2></div>
+            <div class="days7" id="days7"></div>
+            <p class="cap" id="wk7-cap"></p>
+          </section>
+          <section class="notes" id="notes-box" aria-labelledby="h-notes">
+            <div class="sec-h"><h2 id="h-notes">Worth knowing</h2></div>
+            <ul class="alerts" id="notes" aria-live="polite"></ul>
+            <button type="button" class="tl more" id="al-more" hidden></button>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -111,8 +121,8 @@
     </section>
 
 <!-- History: every entry, newest first -->
-    <section class="screen" id="s-list" aria-labelledby="h-list" hidden>
-      <div class="sh"><h1 id="h-list" tabindex="-1">List</h1><p class="sub" id="hist-sum" hidden></p></div>
+    <section class="screen" id="s-history" aria-labelledby="h-history" hidden>
+      <div class="sh"><h1 id="h-history" tabindex="-1">History</h1><p class="sub" id="hist-sum" hidden></p></div>
       <div class="filters" role="search" aria-label="Filter entries">
         <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span class="sr">Search entries</span><input type="search" id="q" placeholder="Search notes, categories, amounts" enterkeyhint="search" autocomplete="off"></label>
         <div class="frow">
@@ -165,7 +175,7 @@
         <div>
           <section class="group" aria-labelledby="st-about">
             <h2 id="st-about">About</h2>
-            <p class="about">Pocket money and savings for students, shown as a calendar. The darker the day, the more went out.</p>
+            <p class="about">One day at a time: how much you can spend today, and what to put aside for your goals. The numbers are worked out from your own entries.</p>
             <a class="row link" href="../legal/?from=v2#terms">Terms of use</a>
             <a class="row link" href="../legal/?from=v2#privacy">Privacy policy</a>
             <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code</a>
@@ -176,7 +186,7 @@
             <a class="row link" href="../v3/">Pocket Times</a>
             <a class="row link" href="../v4/">Wishlist</a>
             <a class="row link" href="../classic/">Classic</a>
-            <p class="hint">MoneyWise 5.0 · IAIB 2026</p>
+            <p class="hint">MoneyWise 5.1 · IAIB 2026</p>
           </section>
         </div>
       </div>
@@ -188,22 +198,23 @@
     <form id="entry-form" novalidate autocomplete="off">
       <div class="sheet-h"><h2 id="e-title">New entry</h2><button type="button" class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <fieldset class="seg big">
-        <legend class="sr">Money out or in</legend>
+        <legend class="sr">What happened</legend>
         <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
         <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Got</label>
+        <input type="radio" name="type" id="f-save" value="save"><label for="f-save">Saved</label>
       </fieldset>
       <div class="fld amt">
         <label for="f-amount" class="sr">Amount in rupees</label>
         <div class="amt-in"><span aria-hidden="true">₹</span><input type="text" id="f-amount" inputmode="decimal" placeholder="0" aria-describedby="err-amount" enterkeyhint="next"></div>
         <p class="err" id="err-amount" role="alert"></p>
       </div>
-      <fieldset class="fld">
+      <fieldset class="fld" id="f-cat-wrap">
         <legend class="sr">Category</legend>
         <div class="cats" id="f-cats"></div>
         <p class="err" id="err-category" role="alert"></p>
       </fieldset>
       <div class="fld" id="f-goal-wrap" hidden>
-        <label for="f-goal">Goal</label>
+        <label for="f-goal">Saving for</label>
         <select id="f-goal" aria-describedby="err-goalId"></select>
         <p class="err" id="err-goalId" role="alert"></p>
       </div>

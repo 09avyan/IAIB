@@ -99,12 +99,12 @@
     const e = checkDate(input.date, today);
     if (e) errors.date = e; else v.date = input.date;
 
-    if (input.type !== 'in' && input.type !== 'out') errors.type = 'Choose Money in or Money out.';
+    if (input.type !== 'in' && input.type !== 'out') errors.type = 'Choose Spent, Got or Saved.';
     else v.type = input.type;
 
     const cat = CAT[input.category];
     if (!input.category) errors.category = 'Pick a category.';
-    else if (!cat || cat.type !== input.type) errors.category = 'Pick a category that matches Money in / out.';
+    else if (!cat || cat.type !== input.type) errors.category = 'Pick a category that matches Spent or Got.';
     else v.category = input.category;
 
     if (v.category === 'savings') {
@@ -249,6 +249,35 @@
       if (ra !== rb) return ra - rb;
       return a.goal.deadline < b.goal.deadline ? -1 : a.goal.deadline > b.goal.deadline ? 1 : 0;
     });
+  }
+
+  // ---------- Today's plan ----------
+  // How much can be spent today, and what each goal needs today. Both are worked out from the start of
+  // the day (today's own entries are added back), so they stay put while the day's entries come in.
+  // With a budget: what is left of it ÷ days left in the month (today counts), never more than is in hand.
+  // Without one: money in hand minus what the goals need this month, ÷ the same days.
+  function dayPlan(state, today) {
+    const entries = state.entries, daysLeft = daysBetween(today, monthRange(today, 0).to) + 1;
+    let spentToday = 0, savedToday = 0;
+    entries.forEach(function (e) { if (e.date !== today) return; if (isSpend(e)) spentToday += e.amountPaise; else if (isSaving(e)) savedToday += e.amountPaise; });
+    const goals = goalStatuses(state, today).filter(function (s) { return s.state !== 'reached' || entries.some(function (e) { return e.date === today && e.goalId === s.goal.id; }); }).map(function (s) {
+      let mine = 0;
+      entries.forEach(function (e) { if (isSaving(e) && e.goalId === s.goal.id && e.date === today) mine += e.amountPaise; });
+      const start = s.neededPaise + mine, days = Math.max(s.daysLeft, 0);
+      const perDay = days > 0 ? Math.ceil(start / days / 100) * 100 : start;
+      return { goal: s.goal, state: days > 0 ? 'active' : s.daysLeft === 0 ? 'due' : 'overdue', daysLeft: s.daysLeft, todayPaise: perDay, savedTodayPaise: mine,
+        reservePaise: Math.min(start, days > 0 ? perDay * Math.min(days, daysLeft) : start) };
+    }).filter(function (g) { return g.todayPaise > 0; });
+    const cash = totals(entries).balancePaise + spentToday + savedToday;
+    const reserve = goals.reduce(function (a, g) { return a + g.reservePaise; }, 0);
+    let pool, basis;
+    if (state.budget) {
+      const left = state.budget.monthlyPaise - (monthSpend(entries, today) - spentToday);
+      basis = cash < left ? 'cash' : 'budget'; pool = Math.min(left, cash);
+    } else { basis = 'cash'; pool = cash - reserve; }
+    const perDay = Math.max(0, Math.floor(pool / daysLeft / 100) * 100);
+    return { daysLeft: daysLeft, basis: basis, poolPaise: pool, reservePaise: state.budget ? 0 : reserve, cashPaise: cash, perDayPaise: perDay,
+      spentTodayPaise: spentToday, leftTodayPaise: perDay - spentToday, goals: goals };
   }
 
   // ---------- Streak, badges ----------
@@ -467,7 +496,7 @@
     sortEntries: sortEntries, filterEntries: filterEntries, isSpend: isSpend, isSaving: isSaving, totals: totals,
     spendByCategory: spendByCategory, dailySpend: dailySpend, spendBetween: spendBetween, monthSpend: monthSpend,
     goalStatus: goalStatus, goalStatuses: goalStatuses, noSpendStreak: noSpendStreak, badges: badges,
-    buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, hasSampleData: hasSampleData, reanchorSample: reanchorSample, newId: newId
+    dayPlan: dayPlan, buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, hasSampleData: hasSampleData, reanchorSample: reanchorSample, newId: newId
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MW;

@@ -102,7 +102,10 @@ h1:focus { outline: none; }
 a.fig:active { background: var(--paper2); }
 @media (hover: hover) and (pointer: fine) { a.fig:hover .fk { text-decoration: underline; } }
 .brief { order: 3; }
-.where { order: 4; }
+.month { order: 4; }
+.where { order: 5; }
+.latest { order: 6; }
+.nums { order: 7; }
 
 .meter { position: relative; height: 4px; background: var(--hair); overflow: hidden; }
 .meter > span { display: block; height: 100%; background: var(--ink); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
@@ -134,6 +137,31 @@ button.bi:active { background: var(--paper2); }
 .cb.top .cb-t span { background: var(--ink); }
 .cb:active { background: var(--paper2); }
 @media (hover: hover) and (pointer: fine) { .cb:hover .cb-l { text-decoration: underline; text-decoration-thickness: 1px; } }
+
+/* the month so far */
+.fc { margin-top: 2px; font-size: 16px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+#month-chart { margin-top: 10px; }
+.chart .prev { fill: none; stroke: var(--bar); stroke-width: 1.5; stroke-linejoin: round; }
+.chart .bud { stroke: var(--red); stroke-width: 1.25; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.chart .proj { stroke: var(--ink); stroke-width: 1.75; stroke-dasharray: 5 4; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; font-size: 13.5px; color: var(--gray); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key span::before { content: ''; width: 18px; border-top: 2px solid var(--ink); }
+.key .k-pro::before { border-top: 1.75px dashed var(--ink); }
+.key .k-prev::before { border-top: 1.5px solid var(--bar); }
+.key .k-bud::before { border-top: 2px dotted var(--red); }
+
+/* latest entries and the month in numbers */
+#latest li + li { border-top: 1px solid var(--hair); }
+.latest .sec-h .tl { min-height: 36px; font-size: 14.5px; }
+#nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+#nums dd { margin: 0; }
+#nums .n { min-width: 0; padding: 10px 12px 12px 0; border-top: 1px solid var(--hair); }
+#nums .n:nth-child(-n+2) { border-top: 0; }
+#nums .n:nth-child(even) { padding-left: 14px; padding-right: 0; border-left: 1px solid var(--hair); }
+#nums dt { font-size: 13.5px; color: var(--gray); }
+#nums dd b { display: block; font-size: 24px; font-weight: 720; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; }
+#nums dd span { display: block; font-size: 13px; line-height: 1.35; color: var(--gray); overflow-wrap: anywhere; }
 
 /* ---------- History ---------- */
 .filters { display: grid; gap: 10px; margin: 8px 0 4px; }
