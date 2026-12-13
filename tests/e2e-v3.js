@@ -57,7 +57,14 @@ async function run(browser, [w, h], tz) {
   assert.match(await txt('#forecast'), /^(At your usual ₹[\d,]+ a day, \w+ ends at about ₹[\d,]+, ₹[\d,]+ (over|under) budget\.|The last day of \w+\.)/, `${tag} forecast`);
   assert.ok(await p.isVisible('#month-chart svg'), `${tag} month chart`);
   assert.equal(await p.locator('#latest .ent').count(), 5, `${tag} latest entries`);
-  assert.equal(await p.locator('#nums .n').count(), 4, `${tag} numbers`);
+  // the sections follow the money: each has a headline in words and its own figures
+  assert.match(await txt('#h-in'), /^Pocket money (is due|is later than usual)/, `${tag} money in`);
+  assert.doesNotMatch(await txt('#h-in'), /\d/, `${tag} money-in headline prints no figure`);
+  assert.match(await txt('#h-out'), /^December (is heading over budget|should end within budget|is already over budget)$|^\w+ (is heading over budget|should end within budget|is already over budget)$/, `${tag} money out`);
+  assert.equal(await txt('#h-save'), 'Both goals are behind pace', `${tag} saving`);
+  assert.equal(await p.locator('#n-in .n').count(), 3, `${tag} money-in figures`);
+  assert.equal(await p.locator('#n-out .n').count(), 2, `${tag} money-out figures`);
+  assert.match(await txt('#n-save'), /Still to go₹3,800for two goals/, `${tag} saving figures`);
   await noHScroll('on load');
 
   // a chart row opens the matching history
@@ -75,6 +82,9 @@ async function run(browser, [w, h], tz) {
   await p.click('#btn-clear-sample');
   assert.equal(await bal(), '₹0');
   assert.match(await txt('#h-today'), /blank page/i);
+  assert.equal(await txt('#h-in'), 'Nothing has come in yet');
+  assert.equal(await txt('#h-save'), 'Nothing to save for yet');
+  assert.ok(await p.isHidden('#month-box'), 'no month chart without spending');
   assert.match(await txt('#fig-budget'), /₹0 of /, 'the budget stays when the sample goes');
   await tab('history');
   assert.equal(await rows(), 0);
@@ -166,6 +176,8 @@ async function run(browser, [w, h], tz) {
   await p.fill('#f-amount', '200'); await p.click('#f-submit');
   assert.equal(await bal(), '₹750');
   assert.equal(await txt('#h-today'), 'Cycle needs ₹96 a day', `${tag} goal headline after saving`);
+  assert.equal(await txt('#h-save'), 'Cycle is behind pace', `${tag} saving headline`);
+  assert.match(await txt('#d-save'), /^Lately you put aside about ₹7 a day for it\.$/, `${tag} saving deck`);
   assert.equal(await p.getAttribute('#goal-list .meter[role=progressbar]', 'aria-valuenow'), '4');
   assert.match(await txt('#goal-list .g-amt'), /₹200 of ₹5,000 saved/);
   await noHScroll('after goal');

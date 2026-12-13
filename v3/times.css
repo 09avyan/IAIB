@@ -84,13 +84,12 @@ h1:focus { outline: none; }
 .sample { font-style: normal; }
 .sample .tl { min-height: 36px; font-size: 14.5px; color: var(--ink); }
 .front { display: flex; flex-direction: column; }
-.col-main, .col-side { display: contents; }
-.lead { order: 1; padding: 6px 0 16px; }
+.lead { padding: 6px 0 16px; }
 .lead h1 { font-size: clamp(30px, 8.4vw, 50px); font-weight: 760; line-height: 1.06; letter-spacing: -.02em; text-wrap: balance; }
 .deck { margin-top: 8px; font-size: 17px; line-height: 1.45; font-style: italic; color: var(--ink2); text-wrap: pretty; }
 .reink { animation: reink .45s cubic-bezier(.2, .7, .2, 1); }
 @keyframes reink { from { opacity: 0; transform: translateY(4px); } }
-.figs { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
 .fig { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 11px 12px 13px 0; text-decoration: none; }
 .fig + .fig { padding: 11px 0 13px 14px; border-left: 1px solid var(--hair); }
 .fk { font-size: 13.5px; color: var(--gray); }
@@ -101,17 +100,32 @@ h1:focus { outline: none; }
 .fig .meter { margin: 7px 0 5px; }
 a.fig:active { background: var(--paper2); }
 @media (hover: hover) and (pointer: fine) { a.fig:hover .fk { text-decoration: underline; } }
-.brief { order: 3; }
-.month { order: 4; }
-.where { order: 5; }
-.latest { order: 6; }
-.nums { order: 7; }
+
+/* the three sections follow the money: in, out, saved. Each: a kicker, a headline in words, a line of why, then its figures once */
+.sx { padding: 14px 0 6px; margin-top: 14px; border-top: 3px double var(--ink); }
+.kick { font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gray); }
+.sx-h { margin-top: 4px; font-size: 24px; font-weight: 740; line-height: 1.14; letter-spacing: -.014em; text-wrap: balance; }
+.sx-d { margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+.sx-d:empty { display: none; }
+.sx-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 0 0; border-top: 1px solid var(--hair); }
+.sx-f .n { min-width: 0; padding: 9px 12px 10px 0; }
+.sx-f .n:nth-child(n+3) { border-top: 1px solid var(--hair); }
+.sx-f .n:nth-child(even) { padding-left: 12px; padding-right: 0; border-left: 1px solid var(--hair); }
+.sx-f dt { font-size: 13.5px; color: var(--gray); }
+.sx-f dd { margin: 0; }
+.sx-f dd b { display: block; font-size: 22px; font-weight: 720; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; }
+.sx-f dd span { display: block; font-size: 13px; line-height: 1.35; color: var(--gray); overflow-wrap: anywhere; }
+.sx-l:not(:empty) { margin-top: 6px; border-top: 1px solid var(--hair); }
+.sx-l li + li { border-top: 1px solid var(--hair); }
+.month { margin-top: 12px; }
+.where .sec-h { margin-top: 16px; }
+.where .sec-h h3 { font-size: 16px; font-weight: 700; line-height: 1.25; }
+.latest { margin-top: 10px; }
 
 .meter { position: relative; height: 4px; background: var(--hair); overflow: hidden; }
 .meter > span { display: block; height: 100%; background: var(--ink); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
 .meter.warn > span { background: var(--red); }
 
-#brief li + li { border-top: 1px solid var(--hair); }
 .bi { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border: 0; background: none; text-align: left; }
 .bi-t { display: flex; flex-direction: column; gap: 2px; }
 .bi-h { font-size: 16.5px; font-weight: 600; line-height: 1.35; }
@@ -151,17 +165,9 @@ button.bi:active { background: var(--paper2); }
 .key .k-prev::before { border-top: 1.5px solid var(--bar); }
 .key .k-bud::before { border-top: 2px dotted var(--red); }
 
-/* latest entries and the month in numbers */
+/* latest entries */
 #latest li + li { border-top: 1px solid var(--hair); }
 .latest .sec-h .tl { min-height: 36px; font-size: 14.5px; }
-#nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
-#nums dd { margin: 0; }
-#nums .n { min-width: 0; padding: 10px 12px 12px 0; border-top: 1px solid var(--hair); }
-#nums .n:nth-child(-n+2) { border-top: 0; }
-#nums .n:nth-child(even) { padding-left: 14px; padding-right: 0; border-left: 1px solid var(--hair); }
-#nums dt { font-size: 13.5px; color: var(--gray); }
-#nums dd b { display: block; font-size: 24px; font-weight: 720; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; }
-#nums dd span { display: block; font-size: 13px; line-height: 1.35; color: var(--gray); overflow-wrap: anywhere; }
 
 /* ---------- History ---------- */
 .filters { display: grid; gap: 10px; margin: 8px 0 4px; }
@@ -341,10 +347,16 @@ dialog .toast { bottom: 14px; }
   .wide-only { display: inline; }
   .main { max-width: 1120px; padding: 0 24px 60px; }
   .screen:not(#s-today) { max-width: 760px; margin: 0 auto; }
-  .front { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
-  .col-main, .col-side { display: block; }
-  .col-main { padding-right: 36px; }
-  .col-side { padding-left: 32px; border-left: 1px solid var(--hair); margin-top: 18px; }
+  .front { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 0; align-items: start; }
+  .lead { grid-column: 1 / 3; grid-row: 1; padding-right: 32px; }
+  .figs { grid-column: 3; grid-row: 1; align-self: stretch; margin-top: 18px; padding-left: 24px; border-top: 0; border-left: 1px solid var(--hair); }
+  .sx { margin-top: 18px; }
+  .sx-in { grid-column: 1; grid-row: 2; padding-right: 24px; }
+  .latest { grid-column: 1; grid-row: 3; padding-right: 24px; }
+  .sx-out { grid-column: 2; grid-row: 2 / 4; padding: 14px 24px 6px; border-left: 1px solid var(--hair); align-self: stretch; }
+  .sx-save { grid-column: 3; grid-row: 2 / 4; padding-left: 24px; border-left: 1px solid var(--hair); align-self: stretch; }
+  .sx-out, .sx-save { border-top: 3px double var(--ink); }
+  .sx-h { font-size: 26px; }
   .lead { padding: 14px 0 6px; }
   .lead h1 { font-size: 52px; }
   .deck { font-size: 20px; max-width: 32em; }

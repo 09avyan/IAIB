@@ -1,6 +1,8 @@
 /* MoneyWise v3 "The Pocket Times": your money as today's paper.
    The headline is what matters most right now, in words; the figures sit under it, each printed once.
-   Today = headline, figures, brief items, the month so far, where it went, latest entries, the month in numbers. History, Goals, Trends, Settings as in every MoneyWise view.
+   Below the front-page story the paper follows the money, one section each, each with its own headline worked out from your entries:
+   Money in (when pocket money is next due, how long what you have lasts), Money out (where the month is heading, where it went)
+   and Saving (whether the goals are on pace). History, Goals, Trends, Settings as in every MoneyWise view.
    Shared behaviour (state, sheets, history, settings, undo) comes from js/appkit.js. */
 (function () {
   'use strict';
@@ -70,15 +72,97 @@
       fb.appendChild(E('span', 'fs', 'Set a monthly limit'));
     }
 
-    // brief items: what needs doing, minus what the headline and the figures already say.
-    // The category share is the chart below, and the week's change lives in Trends. Every goal gets its line and its meter.
-    var skip = { week: 1, budget: 1, negative: 1, share: 1 }; if (L.id) skip[L.id] = 1;
-    var sts = C.goalStatuses(st, t), ul = $('brief'), items = C.buildAlerts(st, t).filter(function (x) { return !skip[x.id]; }); K.clear(ul);
-    if (!items.length) ul.appendChild(E('li', 'empty', 'Nothing else today.'));
-    items.forEach(function (x) { ul.appendChild(briefItem(x, sts)); });
-
-    renderMonth(st, t); renderLatest(st); renderNums(st, t);
+    renderMonth(st, t); renderIn(st, t); renderOut(st, t, L); renderSave(st, t, L); renderLatest(st);
     catChart(st);
+  }
+
+  // ---------- the three sections: a headline in words, a line of explanation, then the figures, each printed once ----------
+  var WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  function words(n) { return n >= 0 && n <= 10 ? WORDS[n] : String(n); }
+  function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+  function figs(dl, items) {
+    K.clear(dl); items = items.filter(Boolean); dl.hidden = !items.length;
+    items.forEach(function (x) { var d = E('div', 'n'); d.appendChild(E('dt', '', x[0])); var dd = E('dd'); dd.appendChild(E('b', '', x[1])); if (x[2]) dd.appendChild(E('span', '', x[2])); d.appendChild(dd); dl.appendChild(d); });
+  }
+  function avgDaily(st, t) { var w = C.lastNDays(30, t); return C.spendBetween(st.entries, w.from, w.to) / 30; }
+  function perDay(p) { return p >= 50 ? inr(Math.round(p / 100) * 100) : p > 0 ? 'less than ₹1' : inr(0); }
+  function monthName(t) { return K.MONTH[C.parseISO(t).getMonth()]; }
+
+  // money in: when the next pocket money should come (from the gaps between the last ones) and how long what is in hand lasts
+  function renderIn(st, t) {
+    var r = C.monthRange(t, 0), M = monthName(t), ins = st.entries.filter(function (e) { return e.type === 'in'; });
+    var pocket = ins.filter(function (e) { return e.category === 'pocket'; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var inM = ins.filter(function (e) { return C.inRange(e.date, r.from, t); }).reduce(function (a, e) { return a + e.amountPaise; }, 0);
+    var h, d = '', due = null, last = pocket[pocket.length - 1];
+    if (!ins.length) { h = 'Nothing has come in yet'; d = 'Add your pocket money, and this section works out when the next is due and how long it lasts.'; }
+    else if (pocket.length >= 2) {
+      var gaps = []; for (var i = 1; i < pocket.length; i++) { var g = C.daysBetween(pocket[i - 1].date, pocket[i].date); if (g >= 5) gaps.push(g); }
+      gaps.sort(function (a, b) { return a - b; });
+      var gap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 30;
+      due = C.daysBetween(t, C.addDays(last.date, gap));
+      h = due > 1 ? 'Pocket money is due in about ' + words(due) + ' days' : due === 1 ? 'Pocket money is due tomorrow' : due === 0 ? 'Pocket money is due today' : 'Pocket money is later than usual';
+      d = 'It has come about every ' + gap + ' days.';
+    } else if (last) { h = 'Pocket money last came on ' + K.dayMonth(last.date); d = 'Log the next one too, and the page learns when to expect it.'; }
+    else { h = 'No pocket money logged yet'; d = 'Only gifts and earnings so far.'; }
+    var bal = C.totals(st.entries).balancePaise, avg = avgDaily(st, t);
+    if (ins.length && bal <= 0) d += ' Nothing is left in hand until more comes in.';
+    else if (ins.length && avg >= 100) {
+      var lasts = Math.floor(bal / avg);
+      d += ' At your usual spending, what is in hand lasts ' + (lasts > 60 ? 'more than two months' : lasts < 1 ? 'less than a day' : 'about ' + words(lasts) + ' ' + K.plural(lasts, 'day', 'days')) +
+        (due !== null && due >= 0 ? (lasts >= due ? ', past the next pocket money.' : ', not quite to the next pocket money.') : '.');
+    }
+    $('h-in').textContent = h; $('d-in').textContent = d;
+    var first = st.entries.reduce(function (m, e) { return e.date < m ? e.date : m; }, t), w90 = C.lastNDays(90, t);
+    var in90 = ins.filter(function (e) { return C.inRange(e.date, w90.from, w90.to); }).reduce(function (a, e) { return a + e.amountPaise; }, 0);
+    figs($('n-in'), ins.length ? [['In ' + M, inr(inM), 'so far'], last ? ['Last pocket money', inr(last.amountPaise), K.dayMonth(last.date)] : null,
+      first <= C.addDays(t, -60) ? ['A usual month', inr(Math.round(in90 / 3 / 1000) * 1000), 'last 3 months'] : null] : []);
+  }
+
+  // money out: where the month is heading against the budget (the chart and the forecast line below show how)
+  function renderOut(st, t, L) {
+    var r = C.monthRange(t, 0), M = monthName(t), spent = C.monthSpend(st.entries, t), B = st.budget ? st.budget.monthlyPaise : 0;
+    var dim = +r.to.slice(8), left = dim - +t.slice(8), avg = avgDaily(st, t), proj = spent + Math.round(avg * left), h;
+    var mine = st.entries.filter(function (e) { return C.isSpend(e) && C.inRange(e.date, r.from, t); });
+    if (!st.entries.some(C.isSpend)) h = 'Nothing spent yet';
+    else if (!spent) h = 'Nothing spent in ' + M + ' yet';
+    else if (L.id === 'budget') { var top = C.spendByCategory(mine).list[0]; h = 'Most of it went on ' + top.label.toLowerCase(); }
+    else if (B && spent > B) h = M + ' is already over budget';
+    else if (B && left && avg) h = proj > B ? M + ' is heading over budget' : M + ' should end within budget';
+    else if (B) h = M + ' is within budget';
+    else { var pr = C.monthRange(t, -1), prevTot = C.spendBetween(st.entries, pr.from, pr.to), PM = K.MONTH[C.parseISO(pr.from).getMonth()];
+      h = !prevTot || !left ? 'Your spending in ' + M + ' so far' : proj > prevTot ? M + ' is on course to top ' + PM : M + ' should come in under ' + PM; }
+    $('h-out').textContent = h;
+    if ($('month-box').hidden) $('forecast').textContent = st.entries.some(C.isSpend) ? '' : 'Log what you buy, and this section forecasts the month and shows where the money went.';
+    var big = mine.slice().sort(function (a, b) { return b.amountPaise - a.amountPaise || (a.date < b.date ? 1 : -1); })[0];
+    var free = C.dailySpend(st.entries, r.from, t).filter(function (x) { return !x.paise; }).length;
+    figs($('n-out'), st.entries.length ? [['Biggest buy', big ? inr(big.amountPaise) : inr(0), big ? (big.note || K.cat(big.category).label) + ', ' + K.dayMonth(big.date) : 'Nothing bought in ' + M],
+      ['No-spend days', String(free), 'of ' + (dim - left) + ' so far']] : []);
+    // anything else that needs doing about spending (the week's change lives in Trends, the share is the chart)
+    var ul = $('out-notes'), sts = C.goalStatuses(st, t), items = C.buildAlerts(st, t).filter(function (x) { return x.id === 'inactive' && st.entries.length; }); K.clear(ul);
+    ul.hidden = !items.length; items.forEach(function (x) { ul.appendChild(briefItem(x, sts)); });
+  }
+
+  // saving: are the goals on pace? Pace = what was put aside for a goal over the last 30 days, a day, against what it needs a day
+  function renderSave(st, t, L) {
+    var r = C.monthRange(t, 0), M = monthName(t), sts = C.goalStatuses(st, t), open = sts.filter(function (s) { return s.state !== 'reached'; }), w30 = C.lastNDays(30, t);
+    var put = function (id) { return st.entries.filter(function (e) { return C.isSaving(e) && (!id || e.goalId === id) && C.inRange(e.date, w30.from, w30.to); }).reduce(function (a, e) { return a + e.amountPaise; }, 0) / 30; };
+    var behind = open.filter(function (s) { return s.state !== 'active' || put(s.goal.id) < s.perDayRupees * 100; }), n = open.length, h, d;
+    if (!sts.length) { h = 'Nothing to save for yet'; d = 'Name something you want, its price and a date, and the page works out how much to put aside each day.'; }
+    else if (!n) { h = sts.length === 1 ? sts[0].goal.name + ' is reached' : 'Every goal is reached'; d = 'Time to pick the next thing to save for.'; }
+    else {
+      if (n === 1) h = open[0].goal.name + (behind.length ? ' is behind pace' : ' is on pace');
+      else if (!behind.length) h = 'All ' + words(n) + ' goals are on pace';
+      else if (behind.length === n) h = n === 2 ? 'Both goals are behind pace' : 'All ' + words(n) + ' goals are behind pace';
+      else h = cap(words(behind.length)) + ' of ' + words(n) + ' goals ' + (behind.length === 1 ? 'is' : 'are') + ' behind pace';
+      var need = open.reduce(function (a, s) { return a + (s.perDayRupees || 0) * 100; }, 0), all = put(n === 1 ? open[0].goal.id : '');
+      d = (n > 1 && need ? 'Together they need ' + inr(need) + ' a day. ' : '') + (all ? 'Lately you put aside about ' + perDay(all) + ' a day' + (n === 1 ? ' for it.' : '.') : 'Nothing put aside in the last 30 days.');
+    }
+    $('h-save').textContent = h; $('d-save').textContent = d;
+    var savedM = st.entries.filter(function (e) { return C.isSaving(e) && C.inRange(e.date, r.from, t); }).reduce(function (a, e) { return a + e.amountPaise; }, 0);
+    figs($('n-save'), sts.length ? [['Put aside in ' + M, inr(savedM)], n ? ['Still to go', inr(open.reduce(function (a, s) { return a + s.neededPaise; }, 0)), n > 1 ? 'for ' + words(n) + ' goals' : ''] : null] : []);
+    // every goal gets its line and its meter, except the one the front-page headline is already about
+    var ul = $('brief'), items = C.buildAlerts(st, t).filter(function (x) { return x.id.indexOf('goal-') === 0 && x.id !== 'goal-none' && x.id !== L.id; }); K.clear(ul);
+    items.forEach(function (x) { ul.appendChild(briefItem(x, sts)); });
   }
   function briefItem(x, sts) {
     var g = K.alertGoal(x), go = null, gs = g ? sts.filter(function (y) { return y.goal.id === g.id; })[0] : null;
@@ -103,7 +187,7 @@
     var r = C.monthRange(t, 0), pr = C.monthRange(t, -1), dim = +r.to.slice(8), dom = +t.slice(8), d = C.parseISO(t), M = K.MONTH[d.getMonth()], PM = K.MONTH[C.parseISO(pr.from).getMonth()];
     var now = cumulative(st, r.from, t), prev = cumulative(st, pr.from, pr.to), spent = now[now.length - 1], prevTot = prev[prev.length - 1];
     var w30 = C.lastNDays(30, t), avg = C.spendBetween(st.entries, w30.from, w30.to) / 30, left = dim - dom, proj = spent + Math.round(avg * left);
-    var B = st.budget ? st.budget.monthlyPaise : 0, box = $('month-chart').parentNode;
+    var B = st.budget ? st.budget.monthlyPaise : 0, box = $('month-box');
     box.hidden = !spent && !prevTot && !avg;
     monthData = box.hidden ? null : { now: now, prev: prev, proj: proj, B: B, dim: dim, dom: dom, M: M, PM: PM, t: t };
     if (box.hidden) return;
@@ -157,20 +241,6 @@
       li.appendChild(b); ul.appendChild(li);
     });
   }
-  function renderNums(st, t) {
-    var r = C.monthRange(t, 0), dom = +t.slice(8), mine = st.entries.filter(function (e) { return C.inRange(e.date, r.from, t); }), dl = $('nums'); K.clear(dl);
-    dl.parentNode.hidden = !st.entries.length;
-    $('nums-m').textContent = K.MONTH[C.parseISO(t).getMonth()];
-    var spends = mine.filter(C.isSpend), big = spends.slice().sort(function (a, b) { return b.amountPaise - a.amountPaise || (a.date < b.date ? 1 : -1); })[0];
-    var free = C.dailySpend(st.entries, r.from, t).filter(function (x) { return !x.paise; }).length;
-    var saved = mine.filter(C.isSaving).reduce(function (a, e) { return a + e.amountPaise; }, 0);
-    var cell = function (k, v, sub) { var d = E('div', 'n'); d.appendChild(E('dt', '', k)); var dd = E('dd'); dd.appendChild(E('b', '', v)); if (sub) dd.appendChild(E('span', '', sub)); d.appendChild(dd); dl.appendChild(d); };
-    cell('Biggest buy', big ? inr(big.amountPaise) : inr(0), big ? (big.note || K.cat(big.category).label) + ', ' + K.dayMonth(big.date) : 'Nothing bought yet');
-    cell('No-spend days', String(free), 'of ' + dom + ' so far');
-    cell('Put aside', inr(saved), 'for goals');
-    cell('Entries', String(mine.length), 'logged');
-  }
-
   function catChart(st) {
     var box = $('cat-chart'), sp = C.spendByCategory(inPeriod(st, catPeriod)); K.clear(box);
     document.querySelectorAll('#cat-p button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-p') === catPeriod)); });

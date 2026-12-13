@@ -53,42 +53,49 @@
     <section class="screen" id="s-today" aria-labelledby="h-today">
       <div class="dateline"><p id="dateline"></p><p class="sample" id="note-sample" hidden>Sample data · <button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p></div>
       <div class="front">
-        <div class="col-main">
-          <article class="lead">
-            <h1 id="h-today" tabindex="-1"></h1>
-            <p class="deck" id="deck"></p>
-          </article>
-          <section class="month" aria-labelledby="h-month">
-            <div class="sec-h"><h2 id="h-month">The month so far</h2></div>
-            <p class="fc" id="forecast"></p>
+        <article class="lead">
+          <h1 id="h-today" tabindex="-1"></h1>
+          <p class="deck" id="deck"></p>
+        </article>
+        <div class="figs">
+          <div class="fig" id="fig-hand"></div>
+          <a class="fig" id="fig-budget" href="#settings"></a>
+        </div>
+        <!-- the money's path: what comes in, what goes out, what is put aside. Each section has its own headline -->
+        <section class="sx sx-in" id="sx-in" aria-labelledby="h-in">
+          <p class="kick">Money in</p>
+          <h2 class="sx-h" id="h-in"></h2>
+          <p class="sx-d" id="d-in"></p>
+          <dl class="sx-f" id="n-in"></dl>
+        </section>
+        <section class="sx sx-out" id="sx-out" aria-labelledby="h-out">
+          <p class="kick">Money out</p>
+          <h2 class="sx-h" id="h-out"></h2>
+          <p class="sx-d" id="forecast"></p>
+          <dl class="sx-f" id="n-out"></dl>
+          <div class="month" id="month-box">
             <div id="month-chart"></div>
             <p class="key" id="month-key" aria-hidden="true"></p>
-          </section>
+          </div>
+          <ul class="sx-l" id="out-notes" aria-live="polite"></ul>
           <section class="where" aria-labelledby="h-where">
-            <div class="sec-h"><h2 id="h-where">Where it went</h2>
+            <div class="sec-h"><h3 id="h-where">Where it went</h3>
               <div class="tg" id="cat-p" role="group" aria-label="Period"><button type="button" data-p="week" aria-pressed="false">7 days</button><button type="button" data-p="month" aria-pressed="false">Month</button><button type="button" data-p="all" aria-pressed="true">All</button></div>
             </div>
             <div id="cat-chart"></div>
           </section>
-        </div>
-        <div class="col-side">
-          <div class="figs">
-            <div class="fig" id="fig-hand"></div>
-            <a class="fig" id="fig-budget" href="#settings"></a>
-          </div>
-          <section class="brief" aria-labelledby="h-brief">
-            <div class="sec-h"><h2 id="h-brief">In brief</h2></div>
-            <ul id="brief" aria-live="polite"></ul>
-          </section>
-          <section class="latest" aria-labelledby="h-latest">
-            <div class="sec-h"><h2 id="h-latest">Latest entries</h2><button type="button" class="tl" id="btn-all">All entries</button></div>
-            <ul id="latest"></ul>
-          </section>
-          <section class="nums" aria-labelledby="h-nums">
-            <div class="sec-h"><h2 id="h-nums">By the numbers</h2><p class="sub" id="nums-m"></p></div>
-            <dl id="nums"></dl>
-          </section>
-        </div>
+        </section>
+        <section class="sx sx-save" id="sx-save" aria-labelledby="h-save">
+          <p class="kick">Saving</p>
+          <h2 class="sx-h" id="h-save"></h2>
+          <p class="sx-d" id="d-save"></p>
+          <dl class="sx-f" id="n-save"></dl>
+          <ul class="sx-l" id="brief" aria-live="polite"></ul>
+        </section>
+        <section class="latest" aria-labelledby="h-latest">
+          <div class="sec-h"><h2 id="h-latest">Latest entries</h2><button type="button" class="tl" id="btn-all">All entries</button></div>
+          <ul id="latest"></ul>
+        </section>
       </div>
     </section>
 
@@ -180,11 +187,11 @@
           </section>
           <section class="group" aria-labelledby="st-views">
             <h2 id="st-views">Other views</h2>
-            <a class="row link" href="../">MoneyWise</a>
-            <a class="row link" href="../v2/">Today</a>
+            <a class="row link" href="../">Notebook (main)</a>
+            <a class="row link" href="../v2/">Scoreboard</a>
             <a class="row link" href="../v4/">Wishlist</a>
             <a class="row link" href="../classic/">Classic</a>
-            <p class="hint">MoneyWise Pocket Times 5.1 · IAIB 2026</p>
+            <p class="hint">MoneyWise Pocket Times 6.0 · IAIB 2026</p>
           </section>
         </div>
       </div>
