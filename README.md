@@ -7,7 +7,7 @@ A simple, browser-only money tracker for students (IAIB 2026). Log pocket money 
 
 | Home | Stats | Validation | Desktop |
 |---|---|---|---|
-| ![Home screen: money in hand, alerts and the month as a ruler](docs/screenshots/mobile-home.png) | ![Stats screen: spending by category and the last 7 days](docs/screenshots/mobile-stats.png) | ![Add sheet showing "Enter an amount." and "Pick a category."](docs/screenshots/mobile-validation.png) | ![Desktop home screen](docs/screenshots/desktop-home.png) |
+| ![Home screen: the pocket-money notebook, money in hand with its working in pencil, this month's lines and red-pen remarks](docs/screenshots/mobile-home.png) | ![Stats screen: spending by category and the last 7 days](docs/screenshots/mobile-stats.png) | ![Add sheet showing "Enter an amount." and "Pick a category."](docs/screenshots/mobile-validation.png) | ![Desktop home screen](docs/screenshots/desktop-home.png) |
 
 ## Five views of the same data
 
@@ -15,19 +15,19 @@ Every view reads and writes the same browser storage through the same logic (`js
 
 | View | Idea | Screens |
 |---|---|---|
-| **`/` Ruler** (main app) | *The month is a ruler.* One tick per day, its height is what you spent; you can see a heavy week at a glance. One accent blue, Archivo type, no cards. | **Home**: money in hand, the alerts, the month's ruler (drag along it to read any day, tap to open that day's entries). **History**: every entry. **Goals**: progress, pace, Save/Edit, milestones. **Stats**: by category, the last 7 days, tips. |
-| **`/v2/` Today** | *One day at a time.* The only question is "how much can I spend today?" The answer is one big number and a gauge; everything else on the screen explains it or helps you stay under it. Atkinson Hyperlegible Next, one calm green. | **Today**: what is left to spend today and how it was worked out, money in hand, *Put aside today* (each goal's share with a *Save* button), today's entries with quick-add buttons for the three things you buy most, the last 7 days against today's limit, *Worth knowing*. **History**, **Goals**, **Stats**. |
-| **`/v3/` The Pocket Times** | *Your money as today's paper.* One headline says, in words, what matters most; the figures sit under it, each printed once. Newsreader type, newsprint and ink, a blackletter nameplate. | **Today**: headline, money in hand, this month's budget, *In brief* (every goal with its bar), *The month so far* (this month added up day by day next to last month and the budget, and where your usual pace leads), where the money went, the latest five entries, *By the numbers* (biggest buy, no-spend days, money put aside, entries this month). **History**, **Goals** (with milestones), **Trends** (7 days, 12 weeks). |
-| **`/v4/` Wishlist** | *Saving is for something.* The thing you want fills the screen as a poster; its name fills with ink as the money comes in. Big Shoulders Display and Public Sans, one vermilion. | **Wish**: money in hand, the selected wish as a poster with *Save today* (prefilled with the day's amount) and *Edit*, its alert, a *Pace* chart (saved so far, where your recent pace leads, what the date needs), every deposit for it, the other wishes (tap to switch), *Worth knowing*. **History**, **Stats** (with milestones). |
+| **`/` Hisaab** (main app) | *The pocket-money notebook.* Students already keep a hisaab in a ruled notebook: date in the margin, item, amount in the money column. This page is that notebook. You write the lines in ink; the app does the maths and shows its working in pencil; anything that needs you is a remark in red pen. Kalam (handwriting) and Hind, ballpoint blue. On a wide screen the notebook lies open as two pages. | **Home**: money in hand with its working (*got − spent − saved*), this month's lines (tap one to edit it), the budget in one sentence, *Remarks* (the alerts), *Spent each day* drawn as a doodle (tap a day for its entries), the no-spend streak. **History**, **Goals** (with *Stars earned*), **Stats**. |
+| **`/v2/` Scoreboard** | *The month as a live scoreboard.* Every number has its own fixed cell, so the eye finds it in the same place every time; tap any cell to see how it is worked out. Doto (dot-matrix) and Barlow Condensed; scoreboard green by day, LED amber by night. | **Board**: money in hand, then budget, spent, left, days left, *can spend a day* from now, *spending a day* so far, where the month is *heading* and by how much; *Spent each day* as columns of lit dots against the even pace; one small board per goal (target, saved, to go, what you actually put aside a day, and when that pace finishes it; 3 shown, the rest fold); *Messages*. **History**, **Goals**, **Stats**. |
+| **`/v3/` The Pocket Times** | *Your money as today's paper.* One headline says, in words, what matters most; the figures sit under it, each printed once. Below it the paper follows the money in three sections, each with its own headline worked out from your entries. Newsreader type, newsprint and ink, a blackletter nameplate. | **Today**: the lead story, money in hand, this month's budget; **Money in** (when pocket money is next due, from its usual gap; how long what you have lasts; this month, the last pocket money, a usual month); **Money out** (where the month is heading against the budget or last month, the month-so-far chart, biggest buy, no-spend days, where it went); **Saving** (whether the goals are on pace, what you put aside lately, still to go, every goal with its bar); the latest five entries. Three columns on a wide screen. **History**, **Goals** (with milestones), **Trends** (7 days, 12 weeks). |
+| **`/v4/` Wishlist** | *Saving is for something.* Every thing you want is a poster; its name fills with ink as the money comes in. Big Shoulders Display and Public Sans, one vermilion. | **Wish**: money in hand, a summary of all wishes (how many, saved of the total target, needed a day for all), then one poster per wish, stacked (3 shown, the rest fold away): its numbers in a row (target, saved, to go, by), *Save today* (prefilled with the day's amount) and *Edit*, one sentence on what to put aside, and a *Pace* chart while it is running; *Saved so far* (the latest deposits), *Worth knowing*. **History**, **Stats** (with milestones). |
 | **`/classic/`** | The first version: one long dashboard page. | Entry form, balance, alerts, goals, charts and filterable history. |
 
 Each app view has phone-style navigation (a bottom tab bar on phones, tabs in the header on desktop), a light/dark/auto theme switch, and a **Settings** page: theme, monthly budget, export/import, sample data, delete all data, and the **Terms of use** and **Privacy policy** (`/legal/`). Each can be added to a phone's home screen (web app manifest and icons).
 
-| Today | The Pocket Times | Wishlist |
+| Scoreboard | The Pocket Times | Wishlist |
 |---|---|---|
-| ![Today: what is left to spend today, a gauge, and what to put aside for goals](docs/screenshots/view-today.png) | ![The Pocket Times: headline, figures, in brief](docs/screenshots/view-pocket-times.png) | ![Wishlist: the Headphones goal as a poster, half filled with ink](docs/screenshots/view-wishlist.png) |
+| ![Scoreboard: the month in fixed cells, in hand, budget, spent, left, days left, can spend a day](docs/screenshots/view-scoreboard.png) | ![The Pocket Times: headline, figures, and the Money in section](docs/screenshots/view-pocket-times.png) | ![Wishlist: the Headphones goal as a poster, half filled with ink](docs/screenshots/view-wishlist.png) |
 
-**No figure is shown twice on a screen.** Each number lives where its job is and other places point to it. In the main app a goal's daily amount is only in its alert, while goal cards show progress and pace; the ruler's readout shows the month's budget, and the balance is printed once at the top. In Today the limit is the big number and the spent line under it says what it is made of; the goal rows show only what to put aside today. In Wishlist the poster shows the goal's saved amount and date, its alert adds only the daily amount, and the pace chart has no money labels. In The Pocket Times the headline never prints a number that the figures below already show ("Food & snacks are nearly half your spending"; the 45% is in the chart).
+**No figure is shown twice on a screen.** Each number lives where its job is and other places point to it. In the notebook the balance is printed once and its working line shows only what it is made of; a goal's daily amount is only in its remark. On the Scoreboard each number has exactly one cell, and the *how* line under the cells explains a number without repeating the others. In Wishlist the poster's row shows target, saved, to go and date, its sentence adds only the daily amount, and the pace chart has no money labels. In The Pocket Times no headline prints a number that the figures below it show ("Food & snacks are nearly half your spending"; the 45% is in the chart; "Pocket money is due in about two days"; the amount is in the figures).
 
 ## Who it helps
 Students who get pocket money and find it disappears. MoneyWise shows the balance, the categories that eat the money, and exactly how much to save per day to reach a goal such as headphones by 31 January.
@@ -44,7 +44,7 @@ Students who get pocket money and find it disappears. MoneyWise shows the balanc
    - "Food & snacks are 45% of your spending."
    - inactivity ("No entries for N days…"), this week vs the week before, negative balance, budget usage.
 
-**Bonus:** monthly budget, no-spend streak, milestone badges (25/50/75/100% and more), rule-based tips, a month ruler you can scrub day by day (Ruler), a daily spending limit with quick add and the last 7 days against it (Today), a goal poster that fills with ink, a one-tap *Save today* and a pace chart (Wishlist), a month-so-far forecast and a 12-week trend (The Pocket Times), JSON export/import backup, light/dark/auto theme, installable on a phone's home screen, and sample data that always reads as current.
+**Bonus:** monthly budget, no-spend streak, milestone badges (25/50/75/100% and more), rule-based tips, a notebook that shows its working and a tappable doodle of each day (Hisaab), a scoreboard where every number explains itself, a can-spend-a-day figure and a forecast for the month (Scoreboard), a poster per goal that fills with ink, a one-tap *Save today* and a pace chart (Wishlist), when pocket money is next due, a month-so-far forecast and a 12-week trend (The Pocket Times), JSON export/import backup, light/dark/auto theme, installable on a phone's home screen, and sample data that always reads as current.
 
 ## How the numbers work
 - **Goal savings:** money for a goal is logged as *Saved*, with the goal picked (stored as money out in the *Savings* category, linked to that goal). A goal's progress = savings linked to it ÷ target. This keeps goals separate.
@@ -52,7 +52,8 @@ Students who get pocket money and find it disappears. MoneyWise shows the balanc
 - **Days remaining** = goal date − today (calendar days, local time). **Per day** = ⌈(target − saved) ÷ days⌉.
 - **"This week"** = the last 7 days including today and the 6 days before it.
 - **Category share** = category spending ÷ total spending (goal savings excluded); percentages in a chart add up to 100.
-- **Today's limit** (Today view): with a budget, (budget − spent this month before today) ÷ days left in the month including today, but never more than the money in hand. Without a budget, (money in hand − what your goals need until the month ends) ÷ days left. Rounded down to whole rupees and fixed for the day, so what you spend today is counted against it rather than changing it.
+- **Scoreboard:** *spending a day* = spent this month ÷ days so far, to the rupee; *heading for* = that × days in the month, to the nearest ₹10; *can spend a day* = the smaller of (budget left, money in hand) ÷ days left including today, rounded down. A goal's *put aside a day* = its savings in the last 30 days ÷ 30, and *at that pace, done* = the date that rate reaches the target.
+- **Pocket money due** (The Pocket Times): the usual gap is the median number of days between your pocket-money entries (gaps under 5 days ignored); next due = last pocket money + that gap. *A usual month* = money in over the last 90 days ÷ 3. *Lasts* = money in hand ÷ the last 30 days' spending a day. A goal is *on pace* when what you put aside for it a day over the last 30 days covers what it needs a day.
 - **Month forecast** (The Pocket Times): spent so far this month + (the last 30 days' spending ÷ 30) × days left after today, to the nearest ₹10. **Wishlist pace:** a goal's savings in the last 30 days ÷ 30 gives the date it would be done at that rate.
 - Amounts are stored as integer paise to avoid floating-point errors; dates are handled in local time (no UTC off-by-one).
 
@@ -61,8 +62,8 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 
 ## Tools, libraries and AI used
 - HTML, CSS and vanilla JavaScript (no framework, no runtime libraries, no CDN); charts are hand-written inline SVG.
-- Fonts, self-hosted (SIL Open Font License, licence files next to each font), from the `@fontsource` / `@fontsource-variable` npm packages and subset with fontTools to the characters the app prints, with the ₹ sign in a separate file loaded only when needed: **Archivo** (Ruler, `fonts/`), **Atkinson Hyperlegible Next** (Today, `v2/fonts/`), **Newsreader** and **UnifrakturMaguntia** (The Pocket Times, `v3/fonts/`; the nameplate font holds only the letters of "The Pocket Times"), **Big Shoulders Display** and **Public Sans** (Wishlist, `v4/fonts/`), **Schibsted Grotesk** and **Geist Mono** (Classic, `classic/fonts/`).
-- Colours: every text colour was checked for at least 4.5:1 contrast in both themes. Each view has one accent and uses red only for trouble: Ruler is ballpoint blue, Today is a calm green (over the limit the gauge turns to red stripes and the heading changes, so colour is never the only cue), The Pocket Times is ink on newsprint, Wishlist is vermilion. Categories always come with an icon and a label.
+- Fonts, self-hosted (SIL Open Font License, licence files next to each font), from the `@fontsource` / `@fontsource-variable` npm packages and subset with fontTools to the characters the app prints, with the ₹ sign in a separate file loaded only when needed: **Kalam** and **Hind** (Hisaab, `fonts/`), **Doto** and **Barlow Condensed**, with the ₹ from **Big Shoulders** and **Hind** (Scoreboard, `v2/fonts/`), **Newsreader** and **UnifrakturMaguntia** (The Pocket Times, `v3/fonts/`; the nameplate font holds only the letters of "The Pocket Times"), **Big Shoulders Display** and **Public Sans** (Wishlist, `v4/fonts/`), **Schibsted Grotesk** and **Geist Mono** (Classic, `classic/fonts/`).
+- Colours: every text colour was checked for at least 4.5:1 contrast in both themes. Each view has one accent and uses red only for trouble: Hisaab is ballpoint blue with red-pen remarks, Scoreboard is board green by day and LED amber by night (a cell over budget also says *over* in words, so colour is never the only cue), The Pocket Times is ink on newsprint, Wishlist is vermilion. Categories always come with an icon and a label.
 - App icons drawn as SVG (The Pocket Times' "P" is the nameplate font's own outline, converted with fontTools); PNG sizes rendered with Playwright.
 - Node.js built-in test runner (`node --test`) for logic tests; Playwright (Chromium) for end-to-end and mobile-viewport tests; GitHub Actions for CI.
 - Hosting: Vercel (static, auto-deployed from `main`; `vercel.json` adds trailing-slash redirects and basic security headers). Every page also carries a strict Content-Security-Policy: no external requests at all.
@@ -74,8 +75,8 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 ```bash
 python3 -m http.server 8123      # then open http://localhost:8123
 node --test tests/core.test.js  # unit tests (logic)
-node tests/e2e-home.js           # Ruler (main app) end-to-end (needs Playwright + Chromium, server running)
-node tests/e2e-v2.js             # Today
+node tests/e2e-home.js           # Hisaab (main app) end-to-end (needs Playwright + Chromium, server running)
+node tests/e2e-v2.js             # Scoreboard
 node tests/e2e-v3.js             # The Pocket Times
 node tests/e2e-v4.js             # Wishlist
 node tests/e2e.js                # Classic
@@ -86,8 +87,8 @@ Each end-to-end test runs at 360, 390, 768 and 1280 px wide, in India and US Pac
 
 ## Project structure
 ```
-index.html  moneywise.css  moneywise.js  fonts/    Ruler (main app)
-v2/            Today (today.js, today.css, fonts/, manifest, icons)
+index.html  hisaab.css  hisaab.js  fonts/    Hisaab (main app)
+v2/            Scoreboard (board.js, board.css, fonts/, manifest, icons)
 v3/            The Pocket Times (times.js, times.css, fonts/, manifest, icons)
 v4/            Wishlist (wish.js, wish.css, fonts/, manifest, icons)
 classic/       Classic (app.js, ui.js, style.css, fonts/)

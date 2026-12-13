@@ -181,7 +181,7 @@
   }
 
   // a figure never wraps or spills: long amounts shrink to fit their cell
-  function fitCells() { document.querySelectorAll('#s-board .c-v').forEach(function (el) { P.fit(el, el.classList.contains('big') ? 40 : 14); }); }
+  function fitCells() { document.querySelectorAll('#s-board .c-v').forEach(function (el) { P.fit(el, el.classList.contains('big') ? 24 : 14); }); }
 
   function render(k) {
     var st = k.state(), t = k.today(); board = count(st, t);

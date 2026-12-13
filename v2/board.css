@@ -9,8 +9,8 @@
 @font-face { font-family: 'Barlow Condensed'; src: url(fonts/hind-semi-rupee.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+20B9; }
 
 :root {
-  --bg: #e4e2da; --bg2: #d5d2c8; --fg: #141816; --fg2: #333a36; --mute: #535a55; --dim: #858b86; --rule: rgba(20, 24, 22, .16); --line: #141816;
-  --accent: #0e4a37; --on-accent: #ffffff; --bad: #b3261e; --bar: #0e4a37; --bar-soft: #9fb8ad;
+  --bg: #e4e2da; --bg2: #d5d2c8; --fg: #141816; --fg2: #333a36; --mute: #535a55; --dim: #727873; --rule: rgba(20, 24, 22, .16); --line: #141816;
+  --accent: #0e4a37; --on-accent: #ffffff; --bad: #a8231c; --bar: #0e4a37; --bar-soft: #9fb8ad;
   --bd: #0e3b2e; --bd-cell: rgba(255, 255, 255, .055); --bd-line: rgba(255, 255, 255, .13); --bd-fg: #f6f3ea; --bd-mute: #b7c8be; --bd-off: rgba(255, 255, 255, .1);
   --amb: #ffc247; --bd-bad: #ff9a8c; --bd-good: #8fe3b3;
   --font: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; --dot: 'Doto', ui-monospace, monospace; --r: 4px;

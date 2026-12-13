@@ -67,7 +67,7 @@
 .sum div + div { padding-left: 10px; border-left: 1px solid var(--rule); }
 .sum dt { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .sum dd { margin: 2px 0 0; font-size: 13.5px; color: var(--mute); }
-.sum b { display: block; font-size: 26px; font-weight: 800; line-height: 1.05; color: var(--fg); letter-spacing: .01em; }
+.sum b { display: block; font-size: 26px; font-weight: 800; line-height: 1.05; color: var(--fg); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wish + .wish { margin-top: 34px; }
 #wish-more { margin-top: 18px; font-weight: 700; }
 .acts { display: flex; gap: 8px; margin-top: 14px; }
@@ -129,4 +129,12 @@
   .topline { padding-top: 0; }
   .wl-b { padding-top: 34px; }
 }
-@media (max-width: 359px) { .tabs a, .tabs .add { font-size: 10.5px; } .bal { font-size: 32px; } .spec dd { font-size: 19px; } .sum b { font-size: 21px; } }
+@media (max-width: 359px) {
+  .tabs a, .tabs .add { font-size: 10.5px; } .bal { font-size: 32px; } .spec dd { font-size: 19px; } .sum b { font-size: 21px; }
+  /* at the narrowest width the figures go two to a row rather than cut off */
+  .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .spec div:nth-child(n+3) { margin-top: 8px; border-top: 1px solid rgba(21, 18, 15, .35); }
+  .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sum div:nth-child(3) { grid-column: 1 / -1; padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+}
