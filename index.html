@@ -63,7 +63,7 @@
           <section class="board" id="days-box" aria-labelledby="h-days">
             <div class="b-h"><h2 id="h-days">Spent each day</h2><p class="b-r" id="days-unit"></p></div>
             <div class="days" id="days"></div>
-            <ul class="key" id="days-key" aria-hidden="true"><li class="k-even">Even pace</li><li class="k-can">Can spend from now</li><li class="k-hot">Past the even pace</li></ul>
+            <ul class="key" id="days-key" aria-hidden="true"><li class="k-even">Even pace (budget ÷ days)</li><li class="k-hot">Over the even pace</li></ul>
             <p class="cap" id="days-cap"></p>
           </section>
           <section class="board msgs" id="msg-box" aria-labelledby="h-msg">
@@ -71,17 +71,13 @@
             <ul class="alerts" id="msgs" aria-live="polite"></ul>
             <button type="button" class="tl more" id="msg-more" hidden></button>
           </section>
-          <section class="log" id="log-box" aria-labelledby="h-log" hidden>
-            <div class="sec-h"><h2 id="h-log">Saved so far</h2><p class="sub" id="log-n"></p></div>
-            <ul class="deps" id="deps"></ul>
-          </section>
         </div>
         <div class="col-b">
-          <section class="wl" id="wish-box" aria-labelledby="h-wishes">
-            <div class="wh"><h2 id="h-wishes">Wishes</h2><button type="button" class="chip" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New wish</button></div>
-            <dl class="sum" id="sum" hidden></dl>
+          <section class="board wl" id="wish-box" aria-labelledby="h-wishes">
+            <div class="b-h"><h2 id="h-wishes">Wishes</h2><button type="button" class="bb" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New wish</button></div>
+            <p class="sum" id="sum" hidden></p>
             <div class="wishes" id="wishes"></div>
-            <button type="button" class="tl more" id="wish-more" hidden></button>
+            <div class="w-foot"><button type="button" class="tl more" id="wish-more" hidden></button><button type="button" class="tl" id="wish-hist" hidden>Every saving, in History</button></div>
           </section>
         </div>
       </div>

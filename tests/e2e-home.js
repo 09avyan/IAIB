@@ -15,7 +15,7 @@ require('./e2e-app.js')({
     assert.equal(await cell('budget'), '₹1,800', `${tag} budget cell`);
     assert.equal(await cell('spent'), '₹50', `${tag} spent cell`);
     assert.equal(await cell('left'), '₹1,750', `${tag} left cell`);
-    assert.equal(await cell('days'), String(left), `${tag} days left`);
+    assert.equal(await p.locator('#cells [data-k=days]').count(), 0, `${tag} no days cell (the header says the day)`);
     // only ₹750 is in hand, so that (not the ₹1,750 left of the budget) is shared over the days left
     assert.equal(await cell('can'), inr(Math.floor(750 / left)), `${tag} can spend a day`);
     assert.equal(await cell('rate'), inr(Math.round(50 / dom)), `${tag} spending a day`);
@@ -32,19 +32,22 @@ require('./e2e-app.js')({
     // the poster fills to the goal's progress and "Save today" offers the daily amount
     await tab('home');
     assert.equal(await p.getAttribute('#wishes .pt[role=progressbar]', 'aria-valuenow'), '3', `${tag} poster progress`);
-    assert.deepEqual(await p.$$eval('[data-goal] .spec dt', (n) => n.map((x) => x.textContent)), ['Target', 'Saved', 'To go', 'By'], `${tag} spec row`);
-    assert.deepEqual((await p.$$eval('[data-goal] .spec dd', (n) => n.map((x) => x.textContent))).slice(0, 3), ['₹6,000', '₹200', '₹5,800'], `${tag} spec values`);
+    assert.deepEqual(await p.$$eval('[data-goal] .spec dt', (n) => n.map((x) => x.textContent)), ['Target', 'Saved', 'By'], `${tag} spec row`);
+    assert.deepEqual((await p.$$eval('[data-goal] .spec dd', (n) => n.map((x) => x.textContent))).slice(0, 2), ['₹6,000', '₹200'], `${tag} spec values`);
     assert.ok(await p.isHidden('#sum'), `${tag} no summary for one wish`);
     assert.match(await p.textContent('[data-goal] .lead'), /Save ₹116 a day to reach your goal in 50 days\./, `${tag} the wish's own line`);
     await p.click('[data-goal] button[aria-label^="Add savings to"]');
     assert.equal(await p.inputValue('#f-amount'), '116', `${tag} daily amount offered`);
     assert.equal(await p.inputValue('#f-goal'), await p.getAttribute('[data-goal]', 'data-goal'));
     await p.click('#sheet-entry [data-close]');
-    // the pace chart compares the last 30 days with what the goal needs; the log lists each deposit
-    assert.ok(await p.isVisible('[data-goal] .pace-c svg'), `${tag} pace chart`);
-    assert.match(await p.textContent('[data-goal] .pace-s'), /^Lately you save about ₹7 a day for it\. At that rate it is done by .+ days late\.$/, `${tag} pace sentence`);
-    assert.equal(await p.locator('#deps .dep').count(), 1, `${tag} one deposit`);
-    assert.match(await p.textContent('#deps .dep'), /₹200/, `${tag} deposit amount`);
+    // pace is one line; the chart opens only when asked for
+    assert.match(await p.textContent('[data-goal] .pace-s'), /^At your recent ₹7 a day, it’s done by .+, \d+ days late\.$/, `${tag} pace sentence`);
+    assert.equal(await p.locator('[data-goal] .pace-c').count(), 0, `${tag} chart folded`);
+    await p.click('[data-goal] .pace-t');
+    await p.waitForSelector('[data-goal] .pace-c svg', { state: 'visible', timeout: 3000 }); // drawn on the next frame
+    assert.equal(await p.getAttribute('[data-goal] .pace-t', 'aria-expanded'), 'true');
+    await p.click('[data-goal] .pace-t');
+    assert.equal(await p.locator('[data-goal] .pace-c').count(), 0, `${tag} chart folds again`);
     // the poster text stays inside the screen
     assert.ok(await p.evaluate(() => { const b = document.querySelector('#wishes .pt').getBoundingClientRect(); return [...document.querySelectorAll('#wishes .pl')].every((l) => l.getBoundingClientRect().right <= b.right + 1); }), `${tag} poster lines fit`);
     // more wishes: each gets a poster, the summary appears, and after three the rest fold away
@@ -58,8 +61,7 @@ require('./e2e-app.js')({
     assert.equal((await p.textContent('#wish-more')).trim(), 'Show 1 more wish');
     await p.click('#wish-more');
     assert.equal(await p.locator('#wishes .wish:visible').count(), 4, `${tag} all show`);
-    assert.match(await p.textContent('#sum'), /Wishes\s*4/);
-    assert.match(await p.textContent('#sum'), /Saved\s*₹200\s*of ₹10,100/);
+    assert.match(await p.textContent('#sum'), /^₹200 of ₹10,100 saved · ₹\d[\d,]* a day keeps every wish on time$/);
     // the extra wishes go again, so the rest of the run sees one wish
     for (const name of ['Football boots', 'Concert ticket', 'Novel']) {
       await p.click(`[aria-label="Edit goal ${name}"]`);
@@ -70,6 +72,11 @@ require('./e2e-app.js')({
     await p.click('#days .col.now');
     await p.waitForFunction(() => !document.getElementById('s-history').hidden);
     assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 2, `${tag} day column opens today's entries`);
+    await tab('home');
+    // every saving lives in History, not in a second list on Home
+    await p.click('#wish-hist');
+    await p.waitForFunction(() => !document.getElementById('s-history').hidden);
+    assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 1, `${tag} savings in History`);
     await tab('home');
   }
 });

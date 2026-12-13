@@ -8,7 +8,7 @@
    History, Stats, Settings and the sheets come from js/appkit.js and js/panels.js. */
 (function () {
   'use strict';
-  var K, C, $, E, S, inr, P, catPeriod = 'month', howKey = null, msgOpen = false, board = null, seen = {}, moreOpen = false, SHOW = 3;
+  var K, C, $, E, S, inr, P, catPeriod = 'month', howKey = null, msgOpen = false, board = null, seen = {}, moreOpen = false, paceOpen = {}, SHOW = 3;
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function mon(t) { return K.MONTH[C.parseISO(t).getMonth()]; }
@@ -37,9 +37,11 @@
     var c = b.cells;
     c.bal = { how: (cash < 0 ? 'Overspent: ' : 'In hand = ') + 'got ' + inr(tot.inPaise) + ' − spent ' + inr(tot.spentPaise) + ' − saved for goals ' + inr(tot.savedPaise) + ', counting every entry.' };
     c.spent = { k: 'Spent', v: inr(spent), how: 'Everything that went out from ' + range + '. Money put aside for goals is not spending, so it is not counted.' };
-    c.days = { k: 'Days left', v: String(daysLeft), how: plural(daysLeft, 'day', 'days') + ' from today to ' + dim + ' ' + M + ', today included.' };
     c.rate = { k: 'Spending a day', v: inr(rate), how: inr(spent) + ' spent ÷ ' + plural(dom, 'day', 'days') + ' so far = ' + inr(rate) + ' a day, rounded to the rupee.' };
-    c.proj = { k: 'Heading for', v: inr(proj), how: 'At ' + inr(rate) + ' a day, ' + M + '’s ' + dim + ' days come to about ' + inr(proj) + ' (rounded to ₹10).' };
+    var gap = proj - B;
+    c.proj = { k: 'Heading for', flag: B && gap > 0 ? 'Over' : '', v: inr(proj), tone: B ? (gap > 0 ? 'bad' : 'good') : '',
+      how: 'At ' + inr(rate) + ' a day, ' + M + '’s ' + dim + ' days come to about ' + inr(proj) + ' (rounded to ₹10)' +
+        (B ? (gap > 0 ? ': ' + inr(gap) + ' over the budget unless the daily spending comes down.' : ': ' + inr(-gap) + ' under the budget.') : '.') };
     if (B) {
       c.budget = { k: 'Budget', v: inr(B), how: 'The monthly limit you set in Settings. Change it there any time.' };
       c.left = { k: left < 0 ? 'Over budget' : 'Left', v: inr(Math.abs(left)), tone: left < 0 ? 'bad' : '', how: left < 0 ? 'Spent ' + inr(spent) + ' − budget ' + inr(B) + ' = ' + inr(-left) + ' over.' : 'Budget ' + inr(B) + ' − spent ' + inr(spent) + ' = ' + inr(left) + '.' };
@@ -48,15 +50,12 @@
           : cash <= 0 ? 'Nothing is in hand, so nothing can be spent until money comes in.'
           : cash < left ? 'Only ' + inr(cash) + ' is in hand, less than the ' + inr(left) + ' left of the budget: ' + inr(cash) + ' ÷ ' + plural(daysLeft, 'day', 'days') + ' = ' + inr(can) + ' a day.'
           : inr(left) + ' left ÷ ' + plural(daysLeft, 'day', 'days') + ' = ' + inr(can) + ' a day, rounded down so the month ends within budget.' };
-      var gap = proj - B;
-      c.vs = { k: gap > 0 ? 'Heading over by' : 'Heading under by', v: inr(Math.abs(gap)), tone: gap > 0 ? 'bad' : 'good', wide: true,
-        how: 'Heading for ' + inr(proj) + ' against a budget of ' + inr(B) + (gap > 0 ? ': about ' + inr(gap) + ' over unless the daily spending comes down.' : ': about ' + inr(-gap) + ' to spare at this pace.') };
-      b.order = ['budget', 'spent', 'left', 'days', 'can', 'rate', 'proj', 'vs'];
+      b.order = ['budget', 'spent', 'left', 'can', 'rate', 'proj'];
     } else {
       c.got = { k: 'Got', v: inr(gotM), how: 'Money that came in from ' + range + ': pocket money, gifts, anything earned.' };
       c.saved = { k: 'Put aside', v: inr(savedM), how: 'Money moved into goals from ' + range + '.' };
-      c.setb = { k: 'Budget', v: 'Not set', tone: 'mute', wide: true, how: 'Set a monthly budget in Settings to see what is left and what you can spend a day.' };
-      b.order = ['got', 'spent', 'saved', 'days', 'rate', 'proj', 'setb'];
+      c.setb = { k: 'Budget', v: 'Not set', tone: 'mute', how: 'Set a monthly budget in Settings to see what is left and what you can spend a day.' };
+      b.order = ['got', 'spent', 'saved', 'setb', 'rate', 'proj'];
     }
     return b;
   }
@@ -75,7 +74,8 @@
     board.order.forEach(function (key) {
       var c = board.cells[key], b = E('button', 'cell' + (c.wide ? ' wide' : '') + (c.tone ? ' ' + c.tone : '')); b.type = 'button';
       b.setAttribute('data-k', key); b.setAttribute('aria-pressed', howKey === key ? 'true' : 'false');
-      b.appendChild(E('span', 'c-k', c.k)); var v = E('span', 'c-v'); fig(v, c.v); b.appendChild(v);
+      b.appendChild(E('span', 'c-k', c.k)); var v = E('span', 'c-v'); fig(v, c.v);
+      if (c.flag) { var row = E('span', 'c-row'); row.appendChild(v); row.appendChild(E('span', 'flag', c.flag)); b.appendChild(row); } else b.appendChild(v);
       box.appendChild(b);
     });
     showHow();
@@ -97,8 +97,8 @@
     var box = $('days'), has = st.entries.length > 0; $('days-box').hidden = !has; if (!has) return;
     K.clear(box);
     var r = C.monthRange(t, 0), dim = board.dim, dom = board.dom, days = C.dailySpend(st.entries, r.from, t);
-    var even = board.B ? board.B / dim : 0, can = board.B ? board.can : 0;
-    var top = Math.max.apply(null, days.map(function (x) { return x.paise; }).concat([even, can, 100]));
+    var even = board.B ? board.B / dim : 0;
+    var top = Math.max.apply(null, days.map(function (x) { return x.paise; }).concat([even, 100]));
     var ROWS = 10, unit = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].map(function (u) { return u * 100; }).filter(function (u) { return Math.ceil(top / u) <= ROWS; })[0] || Math.ceil(top / ROWS / 100) * 100;
     var W = Math.max(260, Math.round(box.clientWidth || 320)), slot = W / dim, pitch = Math.max(8, Math.min(13, slot)), d = Math.min(slot, pitch) * .66;
     var y0 = 4, base = y0 + ROWS * pitch, H = base + 22;
@@ -121,20 +121,14 @@
       }
     }
     var label = function (txt, at, y, anchor, cls) { var e = S('text', { x: at, y: y, 'text-anchor': anchor, class: cls || '' }); e.textContent = txt; s.appendChild(e); };
-    if (even) {
-      var ye = lineY(even), yc = lineY(can), x0 = (dom - 1) * slot;
-      s.appendChild(S('path', { d: 'M0 ' + ye.toFixed(1) + 'H' + W, class: 'even' }));
-      s.appendChild(S('path', { d: 'M' + x0.toFixed(1) + ' ' + yc.toFixed(1) + 'H' + W, class: 'can' }));
-    }
+    if (even) s.appendChild(S('path', { d: 'M0 ' + lineY(even).toFixed(1) + 'H' + W, class: 'even' }));
     label('1', slot / 2, H - 6, 'middle');
     if (dom > 3 && dim - dom > 3) label('today', (dom - .5) * slot, H - 6, 'middle', 'l-now');
     label(String(dim), W - slot / 2, H - 6, 'middle');
     box.appendChild(s);
     $('days-unit').textContent = '1 dot = ' + inr(unit);
-    var free = days.filter(function (x) { return !x.paise; }).length;
     $('days-key').hidden = !even;
-    $('days-cap').textContent = (even ? 'Even pace is the budget ÷ ' + dim + ' days, ' + inr(rupees(even)) + ' a day. Tap a day to see its entries. ' : 'Set a budget to see the even pace. Tap a day to see its entries. ')
-      + (free ? plural(free, 'day', 'days') + ' with nothing spent.' : 'Something spent every day so far.');
+    $('days-cap').textContent = 'Tap a day to see what was spent.';
   }
 
   // ---------- messages: everything else worth knowing ----------
@@ -142,7 +136,7 @@
     var has = st.entries.length > 0, list = C.buildAlerts(st, t).filter(function (x) { return x.id.indexOf('goal-') !== 0 && x.id !== 'negative' && x.id !== 'budget' && (has || x.id !== 'inactive'); });
     list = list.filter(function (x) { return x.level === 'warn'; }).concat(list.filter(function (x) { return x.level !== 'warn'; }));
     $('msg-box').hidden = !list.length;
-    var folded = P.alertList($('msgs'), list, st, t, { plain: true, detail: true, max: 3, open: msgOpen });
+    var folded = P.alertList($('msgs'), list, st, t, { plain: true, max: 3, open: msgOpen });
     var m = $('msg-more'); m.hidden = list.length <= 3;
     m.textContent = msgOpen ? 'Fewer messages' : folded + ' more ' + K.plural(folded, 'message', 'messages');
   }
@@ -168,16 +162,12 @@
   function short(iso, t) { var d = C.parseISO(iso), far = Math.abs(C.daysBetween(t, iso)) > 300; return far ? K.MON[d.getMonth()] + ' ' + d.getFullYear() : d.getDate() + ' ' + K.MON[d.getMonth()]; }
   function saveFor(g, amount) { K.openEntry(null, { type: 'out', category: 'savings', goalId: g.id }); if (amount) $('f-amount').value = String(amount); }
 
-  // with two or more wishes: what they add up to, and what they need a day together
+  // with two or more wishes, one line for all of them (each poster has its own figures)
   function renderSum(sts) {
-    var box = $('sum'), open = sts.filter(function (s) { return s.state !== 'reached'; }); K.clear(box);
+    var box = $('sum'), saved = 0, target = 0, day = 0;
     box.hidden = sts.length < 2; if (box.hidden) return;
-    var saved = 0, target = 0, day = 0;
     sts.forEach(function (s) { saved += s.savedPaise; target += s.goal.targetPaise; day += s.perDayRupees ? s.perDayRupees * 100 : 0; });
-    var item = function (k, v, sub) { var d = E('div'); d.appendChild(E('dt', '', k)); var dd = E('dd'); dd.appendChild(E('b', '', v)); if (sub) dd.appendChild(document.createTextNode(' ' + sub)); d.appendChild(dd); box.appendChild(d); };
-    item('Wishes', String(sts.length), open.length < sts.length ? '(' + (sts.length - open.length) + ' done)' : '');
-    item('Saved', inr(saved), 'of ' + inr(target));
-    if (day) item('Needed a day', inr(day), 'for all');
+    box.textContent = inr(saved) + ' of ' + inr(target) + ' saved' + (day ? ' · ' + inr(day) + ' a day keeps every wish on time' : '');
   }
 
   // ---------- one poster per wish ----------
@@ -197,47 +187,50 @@
     pe.appendChild(pt); seen[g.id] = true;
     // its numbers, side by side
     var spec = E('dl', 'spec');
-    [['Target', inr(g.targetPaise)], ['Saved', inr(s.savedPaise)], ['To go', s.neededPaise ? inr(s.neededPaise) : 'Nothing'], ['By', short(g.deadline, t)]].forEach(function (x) {
+    [['Target', inr(g.targetPaise)], ['Saved', inr(s.savedPaise)], ['By', short(g.deadline, t)]].forEach(function (x) {
       var d = E('div'); d.appendChild(E('dt', '', x[0])); var dd = E('dd', '', x[1]); if (x[0] === 'By') dd.title = K.shortDay(g.deadline); d.appendChild(dd); spec.appendChild(d);
     });
     pe.appendChild(spec);
     art.appendChild(pe);
 
+    var a = alerts.filter(function (x) { return x.id === 'goal-' + g.id; });
+    if (a.length) { var ul = E('ul', 'alerts lead'); art.appendChild(ul); P.alertList(ul, a, st, t, { plain: true }); }
     var acts = E('div', 'acts');
-    if (s.state === 'reached') acts.appendChild(K.btn('Pick the next wish', 'btn solid grow', function () { K.openGoal(null); }));
-    else acts.appendChild(K.btn('Save today', 'btn solid grow', function () { saveFor(g, s.perDayRupees); }, 'Add savings to ' + g.name));
-    acts.appendChild(K.btn('Edit', 'btn', function () { K.openGoal(g.id); }, 'Edit goal ' + g.name));
+    if (s.state === 'reached') acts.appendChild(K.btn('Pick the next wish', 'bb solid grow', function () { K.openGoal(null); }));
+    else acts.appendChild(K.btn('Save today', 'bb solid grow', function () { saveFor(g, s.perDayRupees); }, 'Add savings to ' + g.name));
+    acts.appendChild(K.btn('Edit', 'bb', function () { K.openGoal(g.id); }, 'Edit goal ' + g.name));
     art.appendChild(acts);
     // enough in hand already? say so, without repeating the balance
     var hand = C.totals(st.entries).balancePaise;
     if (s.state !== 'reached' && s.neededPaise > 0 && hand >= s.neededPaise) {
-      var fin = E('p', 'fin'); fin.appendChild(document.createTextNode('You already have enough in hand to finish this. '));
-      fin.appendChild(K.btn('Save the last ' + inr(s.neededPaise), 'tl', function () { saveFor(g, s.neededPaise / 100); }));
+      var fin = E('p', 'fin'); fin.appendChild(document.createTextNode('There is enough in hand to finish this. '));
+      fin.appendChild(K.btn('Save the rest', 'tl', function () { saveFor(g, s.neededPaise / 100); }));
       art.appendChild(fin);
     }
-    var a = alerts.filter(function (x) { return x.id === 'goal-' + g.id; });
-    if (a.length) { var ul = E('ul', 'alerts lead'); art.appendChild(ul); P.alertList(ul, a, st, t, { plain: true }); }
-    if (s.state === 'active') art.appendChild(pace(st, t, s, i === 0));
+    if (s.state === 'active') art.appendChild(pace(st, t, s));
     return art;
   }
 
   // ---------- pace: what is saved, where the recent pace leads, what the wish needs ----------
   function deposits(st, id) { return st.entries.filter(function (e) { return C.isSaving(e) && (!id || e.goalId === id); }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt; }); }
-  function pace(st, t, cur, key) {
-    var wrap = E('section', 'pace'), c = E('div', 'pace-c'), sentence = E('p', 'pace-s');
-    wrap.setAttribute('aria-label', 'Pace for ' + cur.goal.name);
-    wrap.appendChild(c); wrap.appendChild(sentence);
-    if (key) { var k = E('p', 'pace-k'); k.setAttribute('aria-hidden', 'true'); [['k-s', 'Saved'], ['k-p', 'Your recent pace'], ['k-n', 'What it needs']].forEach(function (x) { k.appendChild(E('span', x[0], x[1])); }); wrap.appendChild(k); }
-    var g = cur.goal, deps = deposits(st, g.id), w30 = C.lastNDays(30, t), last30 = deps.filter(function (e) { return C.inRange(e.date, w30.from, w30.to); }).reduce(function (a, e) { return a + e.amountPaise; }, 0);
-    var rate = last30 / 30, per = Math.round(rate / 100), say;
-    if (!last30) say = 'Nothing saved for it in the last 30 days.';
+  function pace(st, t, cur) {
+    var g = cur.goal, wrap = E('section', 'pace'), rate = rate30(st, t, g.id), per = Math.round(rate / 100), say;
+    wrap.setAttribute('aria-label', 'Pace for ' + g.name);
+    if (!rate) say = 'Nothing put aside for it in the last 30 days.';
     else {
       var done = C.addDays(t, Math.ceil(cur.neededPaise / rate)), gap = C.daysBetween(done, g.deadline);
-      say = 'Lately you save about ' + (per >= 1 ? inr(per * 100) : 'less than ₹1') + ' a day for it. At that rate it is done by ' + K.shortDay(done) +
-        (gap > 0 ? ', ' + gap + ' ' + K.plural(gap, 'day', 'days') + ' early.' : gap < 0 ? ', ' + -gap + ' ' + K.plural(-gap, 'day', 'days') + ' late.' : ', right on time.');
+      say = 'At your recent ' + (per >= 1 ? inr(per * 100) : 'under ₹1') + ' a day, it’s done by ' + K.shortDay(done) +
+        (gap > 0 ? ', ' + gap + ' ' + K.plural(gap, 'day', 'days') + ' early.' : gap < 0 ? ', ' + -gap + ' ' + K.plural(-gap, 'day', 'days') + ' late.' : ', on time.');
     }
-    sentence.textContent = say;
-    c.chart = { st: st, t: t, cur: cur, deps: deps, rate: rate, say: say };
+    var row = E('div', 'pace-r'), open = !!paceOpen[g.id];
+    row.appendChild(E('p', 'pace-s', say));
+    var tg = K.btn(open ? 'Hide chart' : 'Chart', 'tl pace-t', function () { paceOpen[g.id] = !paceOpen[g.id]; render(K); }, (open ? 'Hide' : 'Show') + ' the pace chart for ' + g.name);
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false'); row.appendChild(tg); wrap.appendChild(row);
+    if (open) {
+      var c = E('div', 'pace-c'); wrap.appendChild(c);
+      var k = E('p', 'pace-k'); k.setAttribute('aria-hidden', 'true'); [['k-s', 'Saved'], ['k-p', 'Recent pace'], ['k-n', 'What it needs']].forEach(function (x) { k.appendChild(E('span', x[0], x[1])); }); wrap.appendChild(k);
+      c.chart = { st: st, t: t, cur: cur, deps: deposits(st, g.id), rate: rate, say: say };
+    }
     return wrap;
   }
   function drawPace(c) {
@@ -274,32 +267,14 @@
     if (!sts.length) {
       var art = E('article', 'wish none'), pe = E('div', 'poster none'); pe.appendChild(E('p', 'kick', 'Nothing to save for yet'));
       var pt0 = E('div', 'pt'); pt0.appendChild(E('span', 'pl', 'Your wish')); pe.appendChild(pt0); art.appendChild(pe);
-      var ac0 = E('div', 'acts'); ac0.appendChild(K.btn('Name a wish', 'btn solid grow', function () { K.openGoal(null); })); art.appendChild(ac0);
       var none = alerts.filter(function (x) { return x.id === 'goal-none'; }); if (none.length) { var ul = E('ul', 'alerts lead'); art.appendChild(ul); P.alertList(ul, none, st, t, { plain: true }); }
+      var ac0 = E('div', 'acts'); ac0.appendChild(K.btn('Name a wish', 'bb solid grow', function () { K.openGoal(null); })); art.appendChild(ac0);
       box.appendChild(art);
     } else sts.forEach(function (s, i) { box.appendChild(poster(st, t, s, i, sts.length, alerts)); });
+    $('wish-hist').hidden = !deposits(st).length;
     var m = $('wish-more'), extra = sts.length - SHOW; m.hidden = extra <= 0;
     m.textContent = moreOpen ? 'Show fewer wishes' : 'Show ' + extra + ' more ' + K.plural(extra, 'wish', 'wishes');
     requestAnimationFrame(function () { fit(); drawAll(); });
-  }
-
-  // every amount put aside, for any wish, newest first
-  function renderLog(st) {
-    var deps = deposits(st).reverse(), box = $('log-box'), ul = $('deps'); K.clear(ul);
-    box.hidden = !st.goals.length; if (box.hidden) return;
-    var many = st.goals.length > 1;
-    $('log-n').textContent = deps.length ? deps.length + ' ' + K.plural(deps.length, 'time', 'times') : '';
-    if (!deps.length) ul.appendChild(E('li', 'empty', 'Nothing saved yet.'));
-    deps.slice(0, 5).forEach(function (e) {
-      var g = K.goalOf(e.goalId), name = g ? g.name : 'A deleted wish', li = E('li'), b = E('button', 'dep'); b.type = 'button';
-      b.setAttribute('aria-label', 'Saved ' + inr(e.amountPaise) + ' for ' + name + ' on ' + K.shortDay(e.date) + (e.note ? ', ' + e.note : '') + '. Edit');
-      b.appendChild(E('span', 'dp-d', K.dayMonth(e.date)));
-      var note = e.note && e.note.toLowerCase().indexOf(name.toLowerCase()) < 0 ? e.note : '';
-      b.appendChild(E('span', 'dp-n', many ? name + (note ? ' · ' + note : '') : e.note || ''));
-      b.appendChild(E('span', 'dp-a', inr(e.amountPaise)));
-      b.addEventListener('click', function () { K.openEntry(e.id); }); li.appendChild(b); ul.appendChild(li);
-    });
-    if (deps.length > 5) { var li = E('li'); li.appendChild(K.btn('All ' + deps.length + ' in History', 'tl', function () { K.showHistory({ category: 'savings', type: 'out' }); })); ul.appendChild(li); }
   }
 
   // a figure never wraps or spills: long amounts shrink to fit their cell
@@ -308,7 +283,7 @@
 
   function render(k) {
     var st = k.state(), t = k.today(); board = count(st, t);
-    renderMain(st, t); renderDays(st, t); renderMsgs(st, t); renderWishes(st, t); renderLog(st); fitCells();
+    renderMain(st, t); renderDays(st, t); renderMsgs(st, t); renderWishes(st, t); fitCells();
     P.stats(st, t, catPeriod);
   }
 
@@ -321,6 +296,7 @@
       $('month').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) pick(b.getAttribute('data-k')); });
       $('msg-more').addEventListener('click', function () { msgOpen = !msgOpen; render(K); });
       $('wish-more').addEventListener('click', function () { moreOpen = !moreOpen; render(K); });
+      $('wish-hist').addEventListener('click', function () { K.showHistory({ category: 'savings', type: 'out' }); });
       $('btn-first').addEventListener('click', function () { K.openEntry(null); });
       var lastW = window.innerWidth, rz = null;
       window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(relayout, 110); });
