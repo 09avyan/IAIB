@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="MoneyWise Wishlist: pick the thing you are saving for and watch it fill up, with one daily amount to get there. Private, free, no sign-up.">
+  <meta name="description" content="MoneyWise Wishlist: every thing you are saving for as a poster that fills up, with its target, what is saved, what is left, the date and the daily amount to get there. Private, free, no sign-up.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MoneyWise Wishlist">
@@ -58,23 +58,14 @@
             <button type="button" class="chip" id="btn-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New wish</button>
           </div>
           <div class="first" id="first" hidden><p>Nothing logged yet. Add your pocket money or the first thing you bought.</p><button type="button" class="btn solid" id="btn-first">Add your first entry</button></div>
-          <div id="wish"></div>
-          <ul class="alerts lead-l" id="lead" aria-live="polite"></ul>
-          <section class="pace" id="pace-box" aria-labelledby="h-pace" hidden>
-            <div class="sec-h"><h2 id="h-pace">Pace</h2></div>
-            <div class="pace-c" id="pace"></div>
-            <p class="pace-s" id="pace-s"></p>
-            <p class="pace-k" aria-hidden="true"><span class="k-s">Saved</span><span class="k-p">Your recent pace</span><span class="k-n">What it needs</span></p>
-          </section>
+          <dl class="sum" id="sum" hidden></dl>
+          <div class="wishes" id="wishes"></div>
+          <button type="button" class="tl more" id="wish-more" hidden></button>
         </div>
         <div class="wl-b">
           <section class="log" id="log-box" aria-labelledby="h-log" hidden>
             <div class="sec-h"><h2 id="h-log">Saved so far</h2><p class="sub" id="log-n"></p></div>
             <ul class="deps" id="deps"></ul>
-          </section>
-          <section class="also" id="also-box" aria-labelledby="h-also" hidden>
-            <div class="sec-h"><h2 id="h-also">Also saving for</h2></div>
-            <ul class="others" id="others"></ul>
           </section>
           <section class="notes" id="notes-box" aria-labelledby="h-notes" hidden>
             <div class="sec-h"><h2 id="h-notes">Worth knowing</h2></div>
@@ -170,18 +161,18 @@
         <div>
           <section class="group" aria-labelledby="st-about">
             <h2 id="st-about">About</h2>
-            <p class="about">Pocket money and savings for students, built around the one thing you want. The poster fills as you save.</p>
+            <p class="about">Pocket money and savings for students, built around the things you want. Each wish is a poster that fills as you save, with its numbers set out underneath.</p>
             <a class="row link" href="../legal/?from=v4#terms">Terms of use</a>
             <a class="row link" href="../legal/?from=v4#privacy">Privacy policy</a>
             <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code</a>
           </section>
           <section class="group" aria-labelledby="st-views">
             <h2 id="st-views">Other views</h2>
-            <a class="row link" href="../">MoneyWise</a>
-            <a class="row link" href="../v2/">Today</a>
+            <a class="row link" href="../">Notebook (main)</a>
+            <a class="row link" href="../v2/">Scoreboard</a>
             <a class="row link" href="../v3/">Pocket Times</a>
             <a class="row link" href="../classic/">Classic</a>
-            <p class="hint">MoneyWise 5.1 · IAIB 2026</p>
+            <p class="hint">MoneyWise 6.0 · IAIB 2026</p>
           </section>
         </div>
       </div>

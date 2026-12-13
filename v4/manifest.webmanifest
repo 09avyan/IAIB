@@ -1,7 +1,7 @@
 {
   "name": "MoneyWise Wishlist",
   "short_name": "MW Wishlist",
-  "description": "Save for one thing: its name fills up like a glass as you save, with a daily amount to get there.",
+  "description": "Every thing you are saving for as a poster that fills up, with its target, what is saved, what is left and the date.",
   "start_url": "./#wish",
   "scope": "./",
   "display": "standalone",

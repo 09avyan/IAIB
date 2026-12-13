@@ -1,6 +1,7 @@
-/* MoneyWise v4 "Wishlist": save for one thing and watch it fill.
-   The wish is a poster: its name set as large as the screen allows, outlined, with ink rising through the letters as savings grow.
-   Vermilion is used once, for the poster. Everything else is ink on warm grey, in a condensed display face and a plain text face. */
+/* MoneyWise v4 "Wishlist": save for the things you want and watch them fill.
+   Each wish is a poster: its name set as large as the screen allows, outlined, with ink rising through the letters as savings grow,
+   and its numbers set in a row underneath. Vermilion is only for posters. Everything else is ink on warm grey,
+   in a condensed display face and a plain text face. */
 @font-face { font-family: 'Big Shoulders Display'; src: url(fonts/bigshoulders-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+2190-2193, U+2212; }
 @font-face { font-family: 'Big Shoulders Display'; src: url(fonts/bigshoulders-rupee.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+20B9; }
 @font-face { font-family: 'Public Sans'; src: url(fonts/publicsans-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+2190-2193, U+2212; }
@@ -19,7 +20,7 @@
 }
 :root[data-theme="dark"] { --bg: #151412; --bg2: #22211e; --fg: #f1f1ef; --fg2: #cbc8c0; --mute: #a29e94; --dim: #6d695f; --rule: rgba(241, 241, 239, .17); --line: #f1f1ef; --accent: #f1f1ef; --on-accent: #151412; --bad: #ff8f82; --hot: #ff6a47; --bar: #f1f1ef; --bar-soft: #7d796f; color-scheme: dark; }
 
-.brand, .sh h1, .sec-h h2, .miles h2, .tot dd, .cb-p, .bal, .m-a b { font-family: var(--display); text-transform: uppercase; letter-spacing: .015em; }
+.brand, .sh h1, .sec-h h2, .miles h2, .tot dd, .cb-p, .bal, .spec dd, .sum b { font-family: var(--display); text-transform: uppercase; letter-spacing: .015em; }
 .chip { border-radius: var(--r); border-color: var(--fg); color: var(--fg); font-weight: 600; }
 .badges li { border-radius: var(--r); }
 .tl { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -46,16 +47,29 @@
 .topline .chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
 .poster { margin: 0 -16px; padding: 14px 16px 14px; background: var(--hot); color: var(--ink); }
-.kick { font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.pt { display: block; margin: 8px 0 10px; --p: 0%; font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .86;
+.kick { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.k-n { opacity: .75; }
+.pt { display: block; margin: 8px 0 12px; --p: 0%; font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .86;
   background: linear-gradient(to top, var(--ink) var(--p), transparent var(--p)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .pt.fill { animation: fillup 1.3s .15s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes fillup { from { --p: 0%; } }
 .pl { display: block; white-space: nowrap; line-height: .86; padding-top: .02em; -webkit-text-stroke: max(1.5px, .018em) var(--ink); }
 .poster.none .pt { background: none; }
-.meta { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
-.m-a b { font-size: 32px; font-weight: 800; letter-spacing: .01em; margin-right: 2px; }
-.m-d { font-size: 14.5px; }
+/* a wish's numbers: four cells on one line, divided like a spec sheet */
+.spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1.5px solid var(--ink); }
+.spec div { min-width: 0; padding: 8px 8px 0 0; }
+.spec div + div { padding-left: 8px; border-left: 1px solid rgba(21, 18, 15, .35); }
+.spec dt { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.spec dd { margin: 2px 0 0; font-size: 24px; font-weight: 800; line-height: 1.05; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* with two or more wishes: what they add up to */
+.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 14px; border-top: 1.5px solid var(--fg); border-bottom: 1px solid var(--rule); }
+.sum div { min-width: 0; padding: 8px 10px 10px 0; }
+.sum div + div { padding-left: 10px; border-left: 1px solid var(--rule); }
+.sum dt { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.sum dd { margin: 2px 0 0; font-size: 13.5px; color: var(--mute); }
+.sum b { display: block; font-size: 26px; font-weight: 800; line-height: 1.05; color: var(--fg); letter-spacing: .01em; }
+.wish + .wish { margin-top: 34px; }
+#wish-more { margin-top: 18px; font-weight: 700; }
 .acts { display: flex; gap: 8px; margin-top: 14px; }
 .acts .btn { min-height: 52px; font-size: 17px; font-weight: 700; padding: 0 22px; }
 .wish.reached .poster .kick::after { content: ' ✓'; }
@@ -65,21 +79,21 @@
 
 .alerts { margin-top: 0; border-top: 1.5px solid var(--fg); }
 .al-t { font-size: 16px; }
-.lead-l { margin-top: 18px; }
-.lead-l:empty { display: none; }
+.wish .lead { margin-top: 16px; }
 .lead .al { padding: 14px 0; }
 .lead .al-t { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .lead .chev { display: none; }
 
 /* sections under the poster: a heavy rule, a condensed heading, then the content */
-.pace, .log, .also, .notes { margin-top: 26px; }
+.wish .pace { margin-top: 10px; }
+.log, .notes { margin-top: 26px; }
 .wl .sec-h { border-top: 1.5px solid var(--fg); padding-top: 10px; margin-bottom: 4px; }
 .wl .sec-h .sub { font-size: 14px; color: var(--mute); }
 .notes .alerts { border-top: 0; }
 
 /* pace: ink and grey only, no money labels (the poster already says them) */
-.pace-c { margin: 6px 0 0; min-height: 150px; }
-.pace-c svg { display: block; width: 100%; height: 150px; overflow: visible; }
+.pace-c { margin: 4px 0 0; min-height: 120px; }
+.pace-c svg { display: block; width: 100%; height: 120px; overflow: visible; }
 .pace-c .axis { stroke: var(--rule); stroke-width: 1; }
 .pace-c .tgt { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 1 3; opacity: .55; }
 .pace-c .area { fill: var(--fg); opacity: .08; }
@@ -90,29 +104,23 @@
 .pace-c text { fill: var(--mute); font-size: 12px; font-family: var(--font); }
 .pace-c text.now { fill: var(--fg); font-weight: 700; }
 .pace-c text.g { font-size: 11.5px; }
-.pace-s { margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.pace-s { margin-top: 8px; font-size: 15.5px; font-weight: 600; line-height: 1.35; }
 .pace-k { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--mute); }
 .pace-k span { display: inline-flex; align-items: center; gap: 6px; }
 .pace-k span::before { content: ''; width: 20px; height: 0; border-top: 2.5px solid var(--fg); }
 .pace-k .k-p::before { border-top-style: dotted; }
 .pace-k .k-n::before { border-top: 2px dashed var(--mute); }
 
-/* saved so far / also saving for: plain rows, each one tap target */
-.deps li + li, .others li + li { border-top: 1px solid var(--rule); }
-.dep, .oth { width: 100%; border: 0; background: none; color: inherit; text-align: left; padding: 11px 0; min-height: 48px; }
-.dep { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
+/* saved so far: plain rows, each one tap target */
+.deps li + li { border-top: 1px solid var(--rule); }
+.dep { width: 100%; border: 0; background: none; color: inherit; text-align: left; padding: 11px 0; min-height: 48px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
 .dp-d { min-width: 4.2em; font-size: 14px; color: var(--mute); white-space: nowrap; }
 .dp-n { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dp-a { font-family: var(--display); font-weight: 800; font-size: 21px; letter-spacing: .01em; }
 .deps .empty { padding: 12px 0; color: var(--mute); }
 .deps .tl { min-height: 44px; font-size: 15px; font-weight: 600; }
-.oth { display: block; }
-.o-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.o-n { font-size: 17px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
-.o-p { flex: none; font-size: 14px; color: var(--mute); }
-.oth .meter { height: 5px; margin-top: 8px; }
-.dep:active, .oth:active { background: var(--bg2); }
-@media (hover: hover) and (pointer: fine) { .dep:hover .dp-n, .oth:hover .o-n { text-decoration: underline; text-underline-offset: 3px; } }
+.dep:active { background: var(--bg2); }
+@media (hover: hover) and (pointer: fine) { .dep:hover .dp-n { text-decoration: underline; text-underline-offset: 3px; } }
 
 @media (min-width: 960px) {
   .brand { margin-right: 0; }
@@ -121,4 +129,4 @@
   .topline { padding-top: 0; }
   .wl-b { padding-top: 34px; }
 }
-@media (max-width: 359px) { .tabs a, .tabs .add { font-size: 10.5px; } .bal { font-size: 32px; } }
+@media (max-width: 359px) { .tabs a, .tabs .add { font-size: 10.5px; } .bal { font-size: 32px; } .spec dd { font-size: 19px; } .sum b { font-size: 21px; } }
