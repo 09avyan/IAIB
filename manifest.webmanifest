@@ -1,12 +1,12 @@
 {
   "name": "MoneyWise",
   "short_name": "MoneyWise",
-  "description": "Pocket money and savings, kept like a notebook: every line written down, the working shown, remarks in red.",
+  "description": "Pocket money and savings: the month as a scoreboard, every number in its own cell, and every thing you want as a poster that fills as you save.",
   "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbfaf4",
-  "theme_color": "#fbfaf4",
+  "background_color": "#e4e2da",
+  "theme_color": "#e4e2da",
   "lang": "en-IN",
   "icons": [
     {

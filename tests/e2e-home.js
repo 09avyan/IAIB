@@ -1,36 +1,75 @@
-/* End-to-end checks for the main app ("Notebook", at the root). Run: node tests/e2e-home.js [baseUrl]   (serve the repo first: python3 -m http.server 8123) */
+/* End-to-end checks for the main view (the Scoreboard and the Wishlist in one, at the root).
+   Run: node tests/e2e-home.js [baseUrl]   (serve the repo first: python3 -m http.server 8123) */
 const assert = require('node:assert/strict');
 require('./e2e-app.js')({
-  name: 'home', path: '', balance: '#bal', feed: 'history', goals: 'goals', stats: 'stats', totals: '#totals',
+  name: 'home', path: '', home: 'home', balance: '#bal', feed: 'history', goals: 'home', stats: 'stats', totals: '#totals',
   async extra(p, tab, tag) {
     // spending today breaks the no-spend streak
-    await tab('goals');
+    await tab('stats');
     assert.equal((await p.textContent('#streak-n')).trim(), '0', `${tag} streak`);
     await tab('home');
-    // the working under the balance adds up: got − spent − saved
-    const work = (await p.textContent('#work')).replace(/\s+/g, ' ').trim();
-    assert.match(work, /^₹[\d,]+ got − ₹[\d,]+ spent − ₹[\d,]+ saved$/, `${tag} working: ${work}`);
-    // the page box shows the day of the month
-    assert.match((await p.textContent('#pb-page')).trim(), /^\d+ of \d+$/, `${tag} page number`);
-    // this month's ledger: newest line first, folded after 8
-    const lines = await p.$$eval('#lines .ln', (n) => n.length);
-    assert.ok(lines >= 1 && lines <= 8, `${tag} ledger lines: ${lines}`);
-    assert.match(await p.textContent('#led-sum'), /^Spent ₹[\d,]+ of your ₹[\d,]+ budget\. ₹[\d,]+ (left|over)\.$/, `${tag} ledger sum`);
-    // remarks hold the brief's alerts
-    assert.ok((await p.$$eval('#rem .al', (n) => n.length)) >= 2, `${tag} remarks`);
-    // today's bar in the doodle opens today's entries
-    await p.click('#doodle .bar.now');
-    await p.waitForFunction(() => !document.getElementById('s-history').hidden);
-    assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 2, `${tag} doodle opens today's entries`);
-    // a ledger line opens that entry for editing
-    await tab('home');
-    await p.click('#lines .ln');
-    await p.waitForFunction(() => document.getElementById('sheet-entry').open);
-    assert.match(await p.textContent('#e-title'), /edit/i, `${tag} ledger line opens the entry`);
-    await p.click('#sheet-entry [data-close]');
-    // the balance leads to the breakdown
-    await tab('home');
+    // by now: ₹1,000 in, ₹50 spent and ₹200 saved today; ₹750 in hand; budget ₹1,800
+    const { dom, left } = await p.evaluate(() => { const t = MW.core.todayISO(), dim = +MW.core.monthRange(t, 0).to.slice(8); return { dom: +t.slice(8), left: dim - +t.slice(8) + 1 }; });
+    const inr = (n) => '₹' + n.toLocaleString('en-IN');
+    const cell = (k) => p.textContent(`#cells [data-k=${k}] .c-v`).then((s) => s.trim());
+    assert.equal(await cell('budget'), '₹1,800', `${tag} budget cell`);
+    assert.equal(await cell('spent'), '₹50', `${tag} spent cell`);
+    assert.equal(await cell('left'), '₹1,750', `${tag} left cell`);
+    assert.equal(await cell('days'), String(left), `${tag} days left`);
+    // only ₹750 is in hand, so that (not the ₹1,750 left of the budget) is shared over the days left
+    assert.equal(await cell('can'), inr(Math.floor(750 / left)), `${tag} can spend a day`);
+    assert.equal(await cell('rate'), inr(Math.round(50 / dom)), `${tag} spending a day`);
+    // tapping a number shows how it is worked out; tapping again puts the hint back
+    await p.click('#cells [data-k=can]');
+    assert.match(await p.textContent('#how'), /^Only ₹750 is in hand, less than the ₹1,750 left of the budget/);
+    assert.equal(await p.getAttribute('#cells [data-k=can]', 'aria-pressed'), 'true');
     await p.click('#hero');
-    await p.waitForFunction(() => !document.getElementById('s-stats').hidden);
+    assert.match(await p.textContent('#how'), /^In hand = got ₹1,000 − spent ₹50 − saved for goals ₹200/);
+    await p.click('#hero');
+    assert.match(await p.textContent('#how'), /^Tap any number/);
+    // the poster carries the board's verdict: ₹200 over 30 days is far below what the wish needs a day
+    assert.equal((await p.textContent('[data-goal] .poster .st')).trim(), 'Behind', `${tag} poster status`);
+    // the poster fills to the goal's progress and "Save today" offers the daily amount
+    await tab('home');
+    assert.equal(await p.getAttribute('#wishes .pt[role=progressbar]', 'aria-valuenow'), '3', `${tag} poster progress`);
+    assert.deepEqual(await p.$$eval('[data-goal] .spec dt', (n) => n.map((x) => x.textContent)), ['Target', 'Saved', 'To go', 'By'], `${tag} spec row`);
+    assert.deepEqual((await p.$$eval('[data-goal] .spec dd', (n) => n.map((x) => x.textContent))).slice(0, 3), ['₹6,000', '₹200', '₹5,800'], `${tag} spec values`);
+    assert.ok(await p.isHidden('#sum'), `${tag} no summary for one wish`);
+    assert.match(await p.textContent('[data-goal] .lead'), /Save ₹116 a day to reach your goal in 50 days\./, `${tag} the wish's own line`);
+    await p.click('[data-goal] button[aria-label^="Add savings to"]');
+    assert.equal(await p.inputValue('#f-amount'), '116', `${tag} daily amount offered`);
+    assert.equal(await p.inputValue('#f-goal'), await p.getAttribute('[data-goal]', 'data-goal'));
+    await p.click('#sheet-entry [data-close]');
+    // the pace chart compares the last 30 days with what the goal needs; the log lists each deposit
+    assert.ok(await p.isVisible('[data-goal] .pace-c svg'), `${tag} pace chart`);
+    assert.match(await p.textContent('[data-goal] .pace-s'), /^Lately you save about ₹7 a day for it\. At that rate it is done by .+ days late\.$/, `${tag} pace sentence`);
+    assert.equal(await p.locator('#deps .dep').count(), 1, `${tag} one deposit`);
+    assert.match(await p.textContent('#deps .dep'), /₹200/, `${tag} deposit amount`);
+    // the poster text stays inside the screen
+    assert.ok(await p.evaluate(() => { const b = document.querySelector('#wishes .pt').getBoundingClientRect(); return [...document.querySelectorAll('#wishes .pl')].every((l) => l.getBoundingClientRect().right <= b.right + 1); }), `${tag} poster lines fit`);
+    // more wishes: each gets a poster, the summary appears, and after three the rest fold away
+    for (const [name, target] of [['Football boots', '2500'], ['Concert ticket', '1200'], ['Novel', '400']]) {
+      await p.click('#btn-goal');
+      await p.fill('#g-name', name); await p.fill('#g-target', target);
+      await p.fill('#g-deadline', await p.evaluate(() => MW.core.addDays(MW.core.todayISO(), 90))); await p.click('#g-submit');
+    }
+    assert.equal(await p.locator('#wishes .wish').count(), 4, `${tag} four posters`);
+    assert.equal(await p.locator('#wishes .wish:visible').count(), 3, `${tag} three show`);
+    assert.equal((await p.textContent('#wish-more')).trim(), 'Show 1 more wish');
+    await p.click('#wish-more');
+    assert.equal(await p.locator('#wishes .wish:visible').count(), 4, `${tag} all show`);
+    assert.match(await p.textContent('#sum'), /Wishes\s*4/);
+    assert.match(await p.textContent('#sum'), /Saved\s*₹200\s*of ₹10,100/);
+    // the extra wishes go again, so the rest of the run sees one wish
+    for (const name of ['Football boots', 'Concert ticket', 'Novel']) {
+      await p.click(`[aria-label="Edit goal ${name}"]`);
+      await p.click('#g-delete');
+    }
+    assert.equal(await p.locator('#wishes .wish').count(), 1, `${tag} back to one`);
+    // each day of the month: today's column opens today's entries
+    await p.click('#days .col.now');
+    await p.waitForFunction(() => !document.getElementById('s-history').hidden);
+    assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 2, `${tag} day column opens today's entries`);
+    await tab('home');
   }
 });
