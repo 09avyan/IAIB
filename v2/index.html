@@ -4,37 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f7f7f3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101310" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e4e2da" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070908" media="(prefers-color-scheme: dark)">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="MoneyWise Today: how much you can spend today and what to put aside for your goals, worked out from your own pocket money. Private, free, no sign-up.">
+  <meta name="description" content="MoneyWise Scoreboard: your pocket money as a live scoreboard. Budget, spent, left, your daily rate and every savings goal, each number in its own cell. Private, free, no sign-up.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="MoneyWise Today">
-  <title>Today · MoneyWise</title>
+  <meta name="apple-mobile-web-app-title" content="MoneyWise Scoreboard">
+  <title>Scoreboard · MoneyWise</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/doto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/barlow-500-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/panels.css">
-  <link rel="stylesheet" href="today.css">
+  <link rel="stylesheet" href="board.css">
   <script src="../js/theme.js"></script>
   <script defer src="../js/core.js"></script>
   <script defer src="../js/sample.js"></script>
   <script defer src="../js/storage.js"></script>
   <script defer src="../js/appkit.js"></script>
   <script defer src="../js/panels.js"></script>
-  <script defer src="today.js"></script>
+  <script defer src="board.js"></script>
 </head>
-<body data-tab="today">
+<body data-tab="board">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="bar">
-    <a class="brand" href="#today" aria-label="MoneyWise, today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="2"/><path d="M6 12h7"/></svg><span>moneywise</span></a>
+    <a class="brand" href="#board" aria-label="MoneyWise, scoreboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z"/><circle cx="8" cy="10" r=".9"/><circle cx="8" cy="14" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="16" cy="9" r=".9"/><circle cx="16" cy="12" r=".9"/><circle cx="16" cy="15" r=".9"/></svg><span>MoneyWise</span></a>
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4M10.5 14h3v3h-3z"/></svg><span>Today</span></a>
+      <a href="#board" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v13h-17zM12 5.5v13M3.5 12h17"/></svg><span>Board</span></a>
       <a href="#history" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg><span>History</span></a>
       <button type="button" class="add" id="btn-add" aria-label="Add entry"><span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add-l">Add</span></button>
       <a href="#goals" data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-2.5 4 2.5 4H6"/></svg><span>Goals</span></a>
@@ -47,37 +48,36 @@
   <main id="main" class="main">
     <p class="note" id="note-storage" role="alert" hidden>This browser is blocking storage, so entries vanish when the tab closes. Export a backup in Settings.</p>
 
-    <!-- Today: what can be spent today, what to put aside, what happened so far -->
-    <section class="screen" id="s-today" aria-labelledby="h-today" hidden>
-      <div class="top"><p class="date" id="date"></p><p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p></div>
-      <div class="first" id="first" hidden><h1 class="first-h">Start with your pocket money</h1><p>Add what you have, and MoneyWise works out how much you can spend each day.</p><button type="button" class="btn solid" id="btn-first">Add your first entry</button></div>
-      <div class="day" id="alerts">
+    <!-- Board: every number in a fixed cell, the month and each goal read like a live score -->
+    <section class="screen" id="s-board" aria-labelledby="h-board" hidden>
+      <h1 class="sr" id="h-board" tabindex="-1">Scoreboard</h1>
+      <p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p>
+      <div class="first" id="first" hidden><p class="first-h">0 entries</p><p>Add your pocket money and what you spend, and the board keeps score for the month.</p><button type="button" class="btn solid" id="btn-first">Add the first entry</button></div>
+      <div class="boards" id="alerts">
         <div class="col-a">
-          <section class="limit" id="limit" aria-labelledby="h-today">
-            <h1 class="lim-k" id="h-today" tabindex="-1">Left to spend today</h1>
-            <p class="lim-v" id="left">₹0</p>
-            <div class="gauge" id="gauge" aria-hidden="true"><span></span></div>
-            <p class="lim-s" id="spent-line" hidden></p>
-            <p class="lim-how" id="how"></p>
+          <section class="board top" id="month" aria-labelledby="h-month">
+            <div class="b-h"><h2 id="h-month">This month</h2><p class="b-r" id="m-day"></p></div>
+            <button type="button" class="cell hero" id="hero" data-k="bal"><span class="c-k" id="bal-k">In hand</span><span class="c-v big" id="bal">₹0</span></button>
+            <div class="cells" id="cells"></div>
+            <p class="how" id="how" aria-live="polite"></p>
           </section>
-          <a class="hand" href="#stats" id="hero" aria-label="In hand. Open the breakdown"><span id="bal-k">In hand</span><b class="bal" id="bal">₹0</b><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg></a>
-          <div class="plan" id="plan" aria-live="polite"></div>
+          <section class="board" id="days-box" aria-labelledby="h-days">
+            <div class="b-h"><h2 id="h-days">Spent each day</h2><p class="b-r" id="days-unit"></p></div>
+            <div class="days" id="days"></div>
+            <ul class="key" id="days-key" aria-hidden="true"><li class="k-even">Even pace</li><li class="k-can">Can spend from now</li><li class="k-hot">Past the even pace</li></ul>
+            <p class="cap" id="days-cap"></p>
+          </section>
         </div>
         <div class="col-b">
-          <section class="log" aria-labelledby="h-log">
-            <div class="sec-h"><h2 id="h-log">Today’s entries</h2><p class="sub" id="log-sum"></p></div>
-            <ul class="ents" id="log"></ul>
-            <div class="quick" id="quick" role="group" aria-label="Quick add"></div>
+          <section class="board" id="chase-box" aria-labelledby="h-chase">
+            <div class="b-h"><h2 id="h-chase">Goals</h2><p class="b-r" id="chase-n"></p></div>
+            <div class="chases" id="chases"></div>
+            <button type="button" class="tl more" id="chase-more" hidden></button>
           </section>
-          <section class="wk7" id="wk7-box" aria-labelledby="h-wk7">
-            <div class="sec-h"><h2 id="h-wk7">Last 7 days</h2></div>
-            <div class="days7" id="days7"></div>
-            <p class="cap" id="wk7-cap"></p>
-          </section>
-          <section class="notes" id="notes-box" aria-labelledby="h-notes">
-            <div class="sec-h"><h2 id="h-notes">Worth knowing</h2></div>
-            <ul class="alerts" id="notes" aria-live="polite"></ul>
-            <button type="button" class="tl more" id="al-more" hidden></button>
+          <section class="board msgs" id="msg-box" aria-labelledby="h-msg">
+            <div class="b-h"><h2 id="h-msg">Messages</h2></div>
+            <ul class="alerts" id="msgs" aria-live="polite"></ul>
+            <button type="button" class="tl more" id="msg-more" hidden></button>
           </section>
         </div>
       </div>
@@ -175,18 +175,18 @@
         <div>
           <section class="group" aria-labelledby="st-about">
             <h2 id="st-about">About</h2>
-            <p class="about">One day at a time: how much you can spend today, and what to put aside for your goals. The numbers are worked out from your own entries.</p>
+            <p class="about">Your month as a scoreboard: every number has its own cell, and tapping one shows how it is worked out. Goals show what they need a day against what you actually put aside.</p>
             <a class="row link" href="../legal/?from=v2#terms">Terms of use</a>
             <a class="row link" href="../legal/?from=v2#privacy">Privacy policy</a>
             <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code</a>
           </section>
           <section class="group" aria-labelledby="st-views">
             <h2 id="st-views">Other views</h2>
-            <a class="row link" href="../">MoneyWise</a>
+            <a class="row link" href="../">Notebook (main)</a>
             <a class="row link" href="../v3/">Pocket Times</a>
             <a class="row link" href="../v4/">Wishlist</a>
             <a class="row link" href="../classic/">Classic</a>
-            <p class="hint">MoneyWise 5.1 · IAIB 2026</p>
+            <p class="hint">MoneyWise 6.0 · IAIB 2026</p>
           </section>
         </div>
       </div>

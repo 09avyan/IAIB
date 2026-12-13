@@ -1,12 +1,12 @@
 {
-  "name": "MoneyWise Today",
-  "short_name": "MW Today",
-  "description": "How much you can spend today, and what to put aside for your goals.",
-  "start_url": "./#today",
+  "name": "MoneyWise Scoreboard",
+  "short_name": "Scoreboard",
+  "description": "Your pocket money as a live scoreboard: budget, spent, left, your daily rate and every savings goal, each number in its own cell.",
+  "start_url": "./#board",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f7f3",
-  "theme_color": "#f7f7f3",
+  "background_color": "#e4e2da",
+  "theme_color": "#e4e2da",
   "lang": "en-IN",
   "icons": [
     {

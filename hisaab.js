@@ -144,6 +144,7 @@
       document.querySelectorAll('#cat-p button').forEach(function (b) { b.addEventListener('click', function () { catPeriod = b.getAttribute('data-p'); P.stats(K.state(), K.today(), catPeriod); }); });
       $('rem-more').addEventListener('click', function () { remOpen = !remOpen; render(K); });
       $('btn-line').addEventListener('click', function () { K.openEntry(null); });
+      $('btn-first').addEventListener('click', function () { K.openEntry(null); });
       $('led-all').addEventListener('click', function () { K.nav('history'); });
       var lastW = window.innerWidth, rz = null;
       window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(function () { var st = K.state(), t = K.today(); P.fit($('bal'), 34); underline(); renderDoodle(st, t); }, 120); });
