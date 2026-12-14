@@ -152,12 +152,23 @@
     w.forEach(function (x) { if (cur && (cur + ' ' + x).length > target * 1.15 && out.length < n - 1) { out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; });
     out.push(cur); return out;
   }
+  // the name as poster lines; in the swipe row every name is one line, so the cards match
+  function setName(pt, one) {
+    var name = pt.getAttribute('data-name') || ''; pt.querySelectorAll('.pl').forEach(function (l) { l.remove(); });
+    (one ? [name.toUpperCase().split(/\s+/).filter(Boolean).join(' ')] : lines(name)).forEach(function (l) { pt.appendChild(E('span', 'pl', l)); });
+  }
+  function size(l, W, cap) { l.style.fontSize = '100px'; l.style.display = 'inline-block'; var w = l.getBoundingClientRect().width || 1; l.style.display = ''; return Math.min(cap, 100 * W / w); }
   // set each line so it spans the poster's width (poster type: every line justified)
   function fit() {
     document.querySelectorAll('#wishes .pt').forEach(function (box) {
       if (!box.clientWidth) return;
-      var W = box.clientWidth, cap = W > 560 ? 200 : 170;
-      box.querySelectorAll('.pl').forEach(function (l) { l.style.fontSize = '100px'; l.style.display = 'inline-block'; var w = l.getBoundingClientRect().width || 1; l.style.display = ''; l.style.fontSize = Math.max(28, Math.min(cap, 100 * W / w)).toFixed(1) + 'px'; });
+      var W = box.clientWidth, cap = W > 560 ? 200 : 170, row = ROW.matches && box.closest('.row');
+      if (box.hasAttribute('data-name')) {
+        setName(box, !!row);
+        // a name too long for one line at a readable size goes back to poster lines
+        if (row && size(box.querySelector('.pl'), W, cap) < 30) setName(box, false);
+      }
+      box.querySelectorAll('.pl').forEach(function (l) { l.style.fontSize = Math.max(28, size(l, W, cap)).toFixed(1) + 'px'; });
     });
   }
   // a date short enough for a spec cell; the year only when it is more than ten months off (the full date is in the cell's label)
@@ -185,7 +196,7 @@
     pe.appendChild(kick);
     var pt = E('div', 'pt' + (seen[g.id] || REDUCED.matches ? '' : ' fill')); pt.style.setProperty('--p', pct.toFixed(2) + '%');
     pt.setAttribute('role', 'progressbar'); pt.setAttribute('aria-valuemin', '0'); pt.setAttribute('aria-valuemax', '100'); pt.setAttribute('aria-valuenow', String(Math.round(pct))); pt.setAttribute('aria-label', g.name + ' progress');
-    lines(g.name).forEach(function (l) { pt.appendChild(E('span', 'pl', l)); });
+    pt.setAttribute('data-name', g.name); setName(pt, ROW.matches);
     pe.appendChild(pt); seen[g.id] = true;
     // its numbers, side by side
     var spec = E('dl', 'spec');
@@ -203,13 +214,14 @@
     acts.appendChild(K.btn('Edit', 'bb', function () { K.openGoal(g.id); }, 'Edit goal ' + g.name));
     art.appendChild(acts);
     // enough in hand already? say so, without repeating the balance
-    var hand = C.totals(st.entries).balancePaise;
+    var hand = C.totals(st.entries).balancePaise, tail = E('div', 'tail');
     if (s.state !== 'reached' && s.neededPaise > 0 && hand >= s.neededPaise) {
       var fin = E('p', 'fin'); fin.appendChild(document.createTextNode('There is enough in hand to finish this. '));
       fin.appendChild(K.btn('Save the rest', 'tl', function () { saveFor(g, s.neededPaise / 100); }));
-      art.appendChild(fin);
+      tail.appendChild(fin);
     }
-    if (s.state === 'active') art.appendChild(pace(st, t, s));
+    if (s.state === 'active') tail.appendChild(pace(st, t, s));
+    if (tail.firstChild) art.appendChild(tail);
     return art;
   }
 

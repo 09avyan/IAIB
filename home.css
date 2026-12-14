@@ -153,6 +153,15 @@ button.cell:active { transform: scale(.98); }
   .wishes.row::-webkit-scrollbar { display: none; }
   .wishes.row .wish { scroll-snap-align: start; min-width: 0; }
   .wishes.row .wish + .wish { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* every card shares the row's tracks: posters one height, messages and buttons on one line */
+  .wishes.row { grid-template-rows: repeat(4, auto); row-gap: 0; }
+  .wishes.row .wish { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+  .wishes.row .poster { grid-row: 1; display: flex; flex-direction: column; }
+  .wishes.row .kick { margin-bottom: 8px; }
+  .wishes.row .pt { margin-top: auto; }
+  .wishes.row .alerts { grid-row: 2; }
+  .wishes.row .acts { grid-row: 3; align-self: start; }
+  .wishes.row .tail { grid-row: 4; }
 }
 @media (min-width: 560px) and (max-width: 959px) { .wishes.row { grid-auto-columns: 62%; } }
 .acts { display: flex; gap: 8px; margin-top: 8px; }
