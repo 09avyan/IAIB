@@ -1,37 +1,33 @@
-/* End-to-end checks for v2 "Scoreboard". Run: node tests/e2e-v2.js [baseUrl]   (serve the repo first: python3 -m http.server 8123) */
+/* End-to-end checks for Quota (v2): pocket money as a pack that has to last until the next one.
+   Run: node tests/e2e-v2.js [baseUrl]   (serve the repo first: python3 -m http.server 8123) */
 const assert = require('node:assert/strict');
 require('./e2e-app.js')({
-  name: 'v2', path: 'v2/', home: 'board', balance: '#bal', feed: 'history', goals: 'goals', stats: 'stats', totals: '#totals',
+  name: 'v2', path: 'v2/', home: 'today', balance: '#bal', feed: 'history', goals: 'saving', stats: 'spend', totals: '#totals',
   async extra(p, tab, tag) {
-    await tab('board');
-    // by now: ₹1,000 in, ₹50 spent and ₹200 saved today; ₹750 in hand; budget ₹1,800
-    const { dom, left } = await p.evaluate(() => { const t = MW.core.todayISO(), dim = +MW.core.monthRange(t, 0).to.slice(8); return { dom: +t.slice(8), left: dim - +t.slice(8) + 1 }; });
-    const inr = (n) => '₹' + n.toLocaleString('en-IN');
-    const cell = (k) => p.textContent(`#cells [data-k=${k}] .c-v`).then((s) => s.trim());
-    assert.equal(await cell('budget'), '₹1,800', `${tag} budget cell`);
-    assert.equal(await cell('spent'), '₹50', `${tag} spent cell`);
-    assert.equal(await cell('left'), '₹1,750', `${tag} left cell`);
-    assert.equal(await cell('days'), String(left), `${tag} days left`);
-    // only ₹750 is in hand, so that (not the ₹1,750 left of the budget) is shared over the days left
-    assert.equal(await cell('can'), inr(Math.floor(750 / left)), `${tag} can spend a day`);
-    assert.equal(await cell('rate'), inr(Math.round(50 / dom)), `${tag} spending a day`);
-    // tapping a number shows how it is worked out; tapping again puts the hint back
-    await p.click('#cells [data-k=can]');
-    assert.match(await p.textContent('#how'), /^Only ₹750 is in hand, less than the ₹1,750 left of the budget/);
-    assert.equal(await p.getAttribute('#cells [data-k=can]', 'aria-pressed'), 'true');
-    await p.click('#hero');
-    assert.match(await p.textContent('#how'), /^In hand = got ₹1,000 − spent ₹50 − saved for goals ₹200/);
-    await p.click('#hero');
-    assert.match(await p.textContent('#how'), /^Tap any number/);
-    // the goal's own board: behind, because ₹200 over 30 days is far below what it needs a day
-    assert.equal(await p.$$eval('#chases .chase', (n) => n.length), 1);
-    assert.equal((await p.textContent('#chases .st')).trim(), 'Behind', `${tag} goal status`);
-    assert.match(await p.textContent('#chases .al'), /Save ₹116 a day to reach your goal in 50 days\./);
-    assert.equal(await p.getAttribute('#chases [role=progressbar]', 'aria-valuenow'), '3');
-    // each day of the month: today's column opens today's entries
-    await p.click('#days .col.now');
+    await tab('today');
+    // by now: ₹1,000 pocket money yesterday (the only one, so the pack is taken as 30 days),
+    // ₹50 food and ₹200 saved today; the pack's rest is ₹750 over the 29 days before it is due
+    const txt = async (s) => (await p.textContent(s)).replace(/\s+/g, ' ').trim();
+    assert.equal(await txt('#q-pack'), 'Day 2 of 30. Next pocket money in about a month.', `${tag} pack line`);
+    // today's share = (₹750 + ₹50 spent today) ÷ 29 = ₹27, rounded down; ₹50 spent is ₹23 over it
+    assert.equal(await txt('#q-k'), 'Over today’s share by', `${tag} over label`);
+    assert.equal(await txt('#q-left'), '−₹23', `${tag} over amount`);
+    assert.match(await txt('#q-of'), /^Today’s share was ₹27\./, `${tag} share`);
+    assert.equal(await txt('#pack .sub'), '29 days to go');
+    // everything in hand belongs to this pack, so nothing has rolled over
+    assert.equal(await txt('#t-main .eq'), 'In hand ₹750, all of it from this pack.', `${tag} equation`);
+    // the strip: one tap target per day so far; today's opens today's entries
+    assert.equal(await p.locator('#strip .hit').count(), 2, `${tag} two days so far`);
+    await p.dispatchEvent('#strip .hit.now', 'click');
     await p.waitForFunction(() => !document.getElementById('s-history').hidden);
-    assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 2, `${tag} day column opens today's entries`);
-    await tab('board');
+    assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 2, `${tag} today's entries`);
+    await tab('today');
+    // today so far lists today's two entries, newest first, each opening its edit sheet
+    assert.deepEqual(await p.$$eval('#sofar .sf-a', (n) => n.map((x) => x.textContent)), ['−₹200', '−₹50'], `${tag} today so far`);
+    // milestones are drawn on the Saving screen
+    await tab('saving');
+    assert.equal((await p.textContent('#streak-n')).trim(), '0', `${tag} streak`);
+    assert.ok(await p.locator('#miles li').count() > 0, `${tag} badges`);
+    await tab('today');
   }
 });

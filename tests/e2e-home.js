@@ -1,4 +1,4 @@
-/* End-to-end checks for the main view (the Scoreboard and the Wishlist in one, at the root).
+/* End-to-end checks for the main view (a board for the month, a poster for each wish, at the root).
    Run: node tests/e2e-home.js [baseUrl]   (serve the repo first: python3 -m http.server 8123) */
 const assert = require('node:assert/strict');
 require('./e2e-app.js')({
@@ -57,10 +57,17 @@ require('./e2e-app.js')({
       await p.fill('#g-deadline', await p.evaluate(() => MW.core.addDays(MW.core.todayISO(), 90))); await p.click('#g-submit');
     }
     assert.equal(await p.locator('#wishes .wish').count(), 4, `${tag} four posters`);
-    assert.equal(await p.locator('#wishes .wish:visible').count(), 3, `${tag} three show`);
-    assert.equal((await p.textContent('#wish-more')).trim(), 'Show 1 more wish');
-    await p.click('#wish-more');
-    assert.equal(await p.locator('#wishes .wish:visible').count(), 4, `${tag} all show`);
+    if (await p.evaluate(() => matchMedia('(max-width: 959px)').matches)) {
+      // narrower screens: one swipeable row, nothing folded, and the row scrolls sideways inside itself only
+      assert.equal(await p.locator('#wishes .wish:visible').count(), 4, `${tag} all in the row`);
+      assert.ok(await p.isHidden('#wish-more'), `${tag} no fold in the row`);
+      assert.ok(await p.evaluate(() => { const w = document.getElementById('wishes'); return w.scrollWidth > w.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), `${tag} row scrolls, page does not`);
+    } else {
+      assert.equal(await p.locator('#wishes .wish:visible').count(), 3, `${tag} three show`);
+      assert.equal((await p.textContent('#wish-more')).trim(), 'Show 1 more wish');
+      await p.click('#wish-more');
+      assert.equal(await p.locator('#wishes .wish:visible').count(), 4, `${tag} all show`);
+    }
     assert.match(await p.textContent('#sum'), /^₹200 of ₹10,100 saved · ₹\d[\d,]* a day keeps every wish on time$/);
     // the extra wishes go again, so the rest of the run sees one wish
     for (const name of ['Football boots', 'Concert ticket', 'Novel']) {

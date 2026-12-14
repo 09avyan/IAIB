@@ -36,7 +36,11 @@
         acts.appendChild(K.btn('Edit', 'btn', function () { K.openGoal(g.id); }, 'Edit goal ' + g.name));
         body.appendChild(acts); box.appendChild(el);
       });
-      var n = C.noSpendStreak(st.entries, t), ul = $('miles'); K.clear(ul);
+      miles(st, t);
+    }
+    // milestones: the no-spend streak and the badges, wherever a view shows them
+    function miles(st, t) {
+      var n = C.noSpendStreak(st.entries, t), ul = $('miles'); if (!ul) return; K.clear(ul);
       $('streak-n').textContent = String(n); $('streak-l').textContent = 'no-spend ' + K.plural(n, 'day', 'days') + ' in a row';
       C.badges(st, t).forEach(function (x) {
         var li = E('li', x.earned ? 'on' : '');
@@ -118,6 +122,6 @@
       var cw = el.clientWidth, w = el.scrollWidth; if (!cw || w <= cw) return;
       el.style.fontSize = Math.max(min || 24, Math.floor(parseFloat(getComputedStyle(el).fontSize) * cw / w)) + 'px';
     }
-    return { goals: goals, stats: stats, alerts: alerts, alertList: alertList, meter: meter, inPeriod: inPeriod, fit: fit };
+    return { goals: goals, miles: miles, stats: stats, alerts: alerts, alertList: alertList, meter: meter, inPeriod: inPeriod, fit: fit };
   };
 })();

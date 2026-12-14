@@ -1,4 +1,4 @@
-/* MoneyWise (main view): the Scoreboard and the Wishlist in one.
+/* MoneyWise (main view): a board for the month, a poster for each wish.
    The month keeps score on a board: every number in its own fixed cell (in hand, budget, spent, left, days left,
    what can be spent a day from now, what is being spent a day, where the month is heading); tap one to see how it is
    worked out. Every thing you are saving for is a poster: its name set huge, ink rising through the letters as the
@@ -10,6 +10,8 @@
   'use strict';
   var K, C, $, E, S, inr, P, catPeriod = 'month', howKey = null, msgOpen = false, board = null, seen = {}, moreOpen = false, paceOpen = {}, SHOW = 3;
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // below 960px the wishes sit side by side in one swipeable row, so none is folded away
+  var ROW = window.matchMedia('(max-width: 959px)');
 
   function mon(t) { return K.MONTH[C.parseISO(t).getMonth()]; }
   function rupees(p) { return Math.round(p / 100) * 100; }
@@ -174,7 +176,7 @@
   function poster(st, t, s, i, n, alerts) {
     var g = s.goal, pct = s.pctExact, art = E('article', 'wish ' + s.state);
     art.setAttribute('data-goal', g.id);
-    if (i >= SHOW && !moreOpen) art.hidden = true;
+    if (!ROW.matches && i >= SHOW && !moreOpen) art.hidden = true;
     var pe = E('div', 'poster ' + s.state);
     var kick = E('p', 'kick'), kl = E('span', '', s.state === 'reached' ? 'Got it' : s.state === 'due' ? 'Due today' : s.state === 'overdue' ? 'Date passed' : 'Saving for');
     if (n > 1) kl.appendChild(E('span', 'k-n', ' · ' + (i + 1) + ' of ' + n)); kick.appendChild(kl);
@@ -272,7 +274,8 @@
       box.appendChild(art);
     } else sts.forEach(function (s, i) { box.appendChild(poster(st, t, s, i, sts.length, alerts)); });
     $('wish-hist').hidden = !deposits(st).length;
-    var m = $('wish-more'), extra = sts.length - SHOW; m.hidden = extra <= 0;
+    box.classList.toggle('row', sts.length > 1); box.scrollLeft = 0;
+    var m = $('wish-more'), extra = sts.length - SHOW; m.hidden = extra <= 0 || ROW.matches;
     m.textContent = moreOpen ? 'Show fewer wishes' : 'Show ' + extra + ' more ' + K.plural(extra, 'wish', 'wishes');
     requestAnimationFrame(function () { fit(); drawAll(); });
   }
@@ -284,7 +287,7 @@
   function render(k) {
     var st = k.state(), t = k.today(); board = count(st, t);
     renderMain(st, t); renderDays(st, t); renderMsgs(st, t); renderWishes(st, t); fitCells();
-    P.stats(st, t, catPeriod);
+    P.stats(st, t, catPeriod); P.miles(st, t);
   }
 
   MW.kit.start({
@@ -298,6 +301,7 @@
       $('wish-more').addEventListener('click', function () { moreOpen = !moreOpen; render(K); });
       $('wish-hist').addEventListener('click', function () { K.showHistory({ category: 'savings', type: 'out' }); });
       $('btn-first').addEventListener('click', function () { K.openEntry(null); });
+      ROW.addEventListener('change', function () { render(K); });
       var lastW = window.innerWidth, rz = null;
       window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(relayout, 110); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); fitCells(); });

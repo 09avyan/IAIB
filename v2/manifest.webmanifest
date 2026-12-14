@@ -1,12 +1,12 @@
 {
-  "name": "MoneyWise Scoreboard",
-  "short_name": "Scoreboard",
-  "description": "Your pocket money as a live scoreboard: budget, spent, left, your daily rate and every savings goal, each number in its own cell.",
-  "start_url": "./#board",
+  "name": "Quota by MoneyWise",
+  "short_name": "Quota",
+  "description": "Your pocket money as a pack that has to last until the next one: every day gets its share, and what you do not spend makes the days after it bigger.",
+  "start_url": "./#today",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#e4e2da",
-  "theme_color": "#e4e2da",
+  "background_color": "#f4f5f7",
+  "theme_color": "#f4f5f7",
   "lang": "en-IN",
   "icons": [
     {

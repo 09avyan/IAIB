@@ -209,6 +209,15 @@ module.exports = function main(view) {
     const browser = await chromium.launch();
     try {
       for (const vp of VIEWPORTS) for (const tz of TZS) await run(browser, view, base, vp, tz);
+      // storage blocked (private mode, cookies off): the app still runs and says entries won't be kept
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+      await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
+      const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+      await p.goto(base.replace(/\/?$/, '/') + view.path);
+      assert.ok(await p.isVisible('#note-storage'), `${view.name} storage-blocked note`);
+      assert.deepEqual(errs, [], `${view.name} storage-blocked errors`);
+      await ctx.close();
+      console.log('ok', view.name, 'storage blocked');
     } finally { await browser.close(); }
   })().catch((e) => { console.error(e); process.exit(1); });
 };

@@ -1,4 +1,4 @@
-/* MoneyWise (main view): the Scoreboard and the Wishlist in one.
+/* MoneyWise (main view): a board for the month, a poster for each wish.
    Two kinds of panel and nothing else loud. Boards (scoreboard green; deeper green by night) hold the month's numbers in
    dot-matrix figures (Doto), one number per cell. Posters (vermilion) hold the things you want, each name set huge in a
    condensed display face (Big Shoulders) with ink rising through it as you save. Everything around them is plain text
@@ -41,7 +41,7 @@
 /* ---------- home: the board first, then the wishes; on a wide screen, side by side ---------- */
 .home { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
 .col-a, .col-b { display: contents; }
-#month { order: 1; } #wish-box { order: 2; } #days-box { order: 3; } #msg-box { order: 4; }
+#month { order: 1; } #msg-box { order: 2; } #wish-box { order: 3; } #days-box { order: 4; }
 .b-h h2 { font-size: 19px; font-weight: 800; letter-spacing: .06em; }
 
 /* ---------- the boards ---------- */
@@ -147,6 +147,14 @@ button.cell:active { transform: scale(.98); }
 .wish.reached .poster .kick::after { content: ' ✓'; }
 
 .wish + .wish { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bd-line); }
+/* below 960px: two or more wishes sit in one row you swipe, the next one peeking in */
+@media (max-width: 959px) {
+  .wishes.row { display: grid; align-items: start; grid-auto-flow: column; grid-auto-columns: 86%; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 4px; margin: 0 -4px; padding: 0 4px 6px; scrollbar-width: none; }
+  .wishes.row::-webkit-scrollbar { display: none; }
+  .wishes.row .wish { scroll-snap-align: start; min-width: 0; }
+  .wishes.row .wish + .wish { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+@media (min-width: 560px) and (max-width: 959px) { .wishes.row { grid-auto-columns: 62%; } }
 .acts { display: flex; gap: 8px; margin-top: 8px; }
 .fin { margin: 10px 4px 0; font-size: 15px; line-height: 1.4; color: var(--bd-fg); }
 .board .fin .tl { margin: 0; min-height: 0; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

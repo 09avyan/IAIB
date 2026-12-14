@@ -1,4 +1,4 @@
-/* MoneyWise app kit: the behaviour the app-style views share (Ruler at the root, v2 Today, v3 Pocket Times, v4 Wishlist).
+/* MoneyWise app kit: the behaviour the app-style views share (the main view at the root and Quota at v2).
    State + undo, the entry and goal sheets, history with filters, settings, toasts and the hash router.
    A view supplies its markup (same ids) and a render(K) for its own screens. */
 (function () {

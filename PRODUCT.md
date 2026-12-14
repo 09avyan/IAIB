@@ -22,7 +22,7 @@ Goal-first and private: it turns a goal date into a daily number, keeps goal sav
 Operate mode. Data in localStorage (`moneywise:v1`), amounts as integer paise, INR formatting. First load shows fictional sample data with dates relative to today.
 
 ## Capabilities and Constraints
-F1 add entry with validation, F2 history list, F3 edit/delete with undo, F4 filter and search, F5 goals with per-day target, F6 dashboard (balance, donut, 7-day bars) and smart alerts. Bonus: monthly budget, no-spend streak, badges, rule-based coach, JSON export/import. Constraints: CSP `default-src 'none'` (self-hosted fonts only), no external requests, works at 360px, light and dark, WCAG AA. Existing element IDs and classes are relied on by tests/e2e.js and must stay stable.
+F1 add entry with validation, F2 history list, F3 edit/delete with undo, F4 filter and search, F5 goals with per-day target, F6 dashboard (balance, donut, 7-day bars) and smart alerts. Bonus: monthly budget, no-spend streak, badges, rule-based coach, JSON export/import. Constraints: CSP `default-src 'none'` (self-hosted fonts only), no external requests, works at 360px, light and dark, WCAG AA. Existing element IDs and classes are relied on by tests/e2e-home.js and tests/e2e-v2.js and must stay stable.
 
 ## Brand Commitments
 Name "MoneyWise". Voice: plain, friendly, never preachy; says "Money in/out", rupees with Indian digit grouping. Visual identity is open and was replaced in this redesign.

@@ -1,7 +1,7 @@
-/* Points the back link at the view that opened this page (?from=v2|v3|v4|classic). */
+/* Points the back link at the view that opened this page (?from=home|v2). */
 (function () {
   var from = (location.search.match(/[?&]from=(\w+)/) || [])[1];
-  var map = { home: ['../#settings', 'Back to MoneyWise'], v2: ['../v2/#settings', 'Back to Scoreboard'], v3: ['../v3/#settings', 'Back to Pocket Times'], v4: ['../v4/#settings', 'Back to Wishlist'], classic: ['../classic/', 'Back to Classic'] };
+  var map = { home: ['../#settings', 'Back to MoneyWise'], v2: ['../v2/#settings', 'Back to Quota'] };
   if (!map[from]) return;
   document.getElementById('back').setAttribute('href', map[from][0]);
   document.getElementById('back-label').textContent = map[from][1];

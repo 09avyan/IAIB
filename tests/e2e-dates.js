@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 const BASE = process.env.BASE || 'http://localhost:8123/';
-const VIEWS = (process.env.VIEWS || ',v2/,v3/,v4/,classic/').split(',');
+const VIEWS = (process.env.VIEWS || ',v2/').split(',');
 const GOAL = 'Save ₹55 a day to reach your goal in 20 days.';
 const SHARE = /Food & snacks (are|is) 45% of your spending\./i;
 const DAYS = ['2026-12-27T21:00:00', '2027-01-01T00:30:00', '2027-03-01T09:00:00', '2028-02-29T12:00:00', '2026-11-20T08:00:00'];
@@ -41,7 +41,7 @@ const DAYS = ['2026-12-27T21:00:00', '2027-01-01T00:30:00', '2027-03-01T09:00:00
         const s = await stored();
         const day = d.slice(0, 10);
         assert.ok(t.includes(GOAL), `${name} ${day}: goal alert still 20 days`);
-        assert.ok(SHARE.test(t) || v === 'v3/', `${name} ${day}: category share alert`);
+        assert.ok(SHARE.test(t), `${name} ${day}: category share alert`);
         assert.equal(s.sampleAnchor, day, `${name} ${day}: anchor moved`);
         assert.ok(s.entries.filter((e) => e.sample).every((e) => e.date < day), `${name} ${day}: no future sample entries`);
         assert.equal(s.entries.find((e) => e.id === 'mine').date, '2026-12-11', `${name} ${day}: user entry kept its date`);
