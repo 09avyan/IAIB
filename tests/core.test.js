@@ -25,6 +25,11 @@ test('amount parsing', () => {
   });
   assert.equal(C.parseAmount('49.5', 1e9).paise, 4950);
   assert.equal(C.parseAmount('0.01', 1e9).paise, 1);
+  // thousands separators: Indian or international grouping, nothing malformed
+  assert.equal(C.parseAmount('1,00,000', 1e9).paise, 10000000);
+  assert.equal(C.parseAmount('100,000', 1e9).paise, 10000000);
+  assert.equal(C.parseAmount('1,000,00', 1e9).ok, false);
+  assert.equal(C.parseAmount('1,0000', 1e9).ok, false);
   assert.equal(C.parseAmount(' 120 ', 1e9).paise, 12000);
   assert.equal(C.parseAmount('1,200', 1e9).paise, 120000);
   assert.equal(C.parseAmount('100000', C.MAX_ENTRY_PAISE).ok, true);

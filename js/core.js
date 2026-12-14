@@ -84,7 +84,8 @@
     let s = String(raw == null ? '' : raw).trim();
     if (s === '') return { ok: false, error: 'Enter an amount.' };
     if (/^-/.test(s)) return { ok: false, error: "Amount can't be negative." };
-    if (/^\d{1,3}(,\d{2,3})+(\.\d{1,2})?$/.test(s)) s = s.replace(/,/g, '');
+    // thousands separators: Indian (1,00,000) or international (100,000) grouping only
+    if (/^(\d{1,2}(,\d{2})*,\d{3}|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(s)) s = s.replace(/,/g, '');
     if (!/^\d+(\.\d{1,2})?$/.test(s)) return { ok: false, error: 'Use a number like 120 or 49.50.' };
     const parts = s.split('.');
     const paise = parseInt(parts[0], 10) * 100 + (parts[1] ? parseInt((parts[1] + '0').slice(0, 2), 10) : 0);
@@ -325,7 +326,8 @@
     let pool, basis;
     if (state.budget) {
       const left = state.budget.monthlyPaise - (monthSpend(entries, today) - spentToday);
-      basis = cash < left ? 'cash' : 'budget'; pool = Math.min(left, cash);
+      const free = cash - savedToday; // money put into goals today is not spendable
+      basis = free < left ? 'cash' : 'budget'; pool = Math.min(left, free);
     } else { basis = 'cash'; pool = cash - reserve; }
     const perDay = Math.max(0, Math.floor(pool / daysLeft / 100) * 100);
     return { daysLeft: daysLeft, basis: basis, poolPaise: pool, reservePaise: state.budget ? 0 : reserve, cashPaise: cash, perDayPaise: perDay,
@@ -428,7 +430,7 @@
 
     // 5. Negative balance
     const tot = totals(entries);
-    if (tot.balancePaise < 0) alerts.push({ id: 'negative', level: 'warn', text: "You've spent " + formatINR(-tot.balancePaise) + ' more than you have received.' });
+    if (tot.balancePaise < 0) alerts.push({ id: 'negative', level: 'warn', text: 'You are ' + formatINR(-tot.balancePaise) + ' short: more has gone out (spent, saved or lent) than has come in.' });
 
     // 6. Budget
     if (state.budget) {

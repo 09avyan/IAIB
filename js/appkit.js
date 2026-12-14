@@ -349,6 +349,11 @@
     if (cfg.boot) cfg.boot(K);
     show(location.hash.slice(1), false);
     render();
+    // the app can stay open past midnight: when the date changes, every date-based figure is worked out again
+    var day = today();
+    function newDay() { var t = today(); if (t === day) return; day = t; if (C.reanchorSample(state, t)) ST.save(state); render(); }
+    setInterval(newDay, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) newDay(); });
   }
 
   var K = {

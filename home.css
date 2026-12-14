@@ -28,8 +28,7 @@
 .brand span, .sh h1, .sec-h h2, .miles h2, .tot dd, .cb-p, .w-n, .b-h h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; text-decoration: none; }
 .brand span { font-size: 25px; font-weight: 800; letter-spacing: .04em; }
-.brand svg { width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
-.brand svg circle { fill: var(--accent); stroke: none; }
+.brand svg { flex: none; width: 30px; height: 30px; display: block; } /* the app icon itself: a ₹ in lit dots */
 .sh h1 { font-size: 44px; font-weight: 800; line-height: 1; padding-top: 4px; }
 .sec-h h2, .miles h2 { font-size: 24px; font-weight: 800; }
 .tot dd { font-size: 34px; font-weight: 800; letter-spacing: .01em; }

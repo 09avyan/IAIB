@@ -16,12 +16,13 @@ require('./e2e-app.js')({
     assert.equal(await cell('spent'), '₹50', `${tag} spent cell`);
     assert.equal(await cell('left'), '₹1,750', `${tag} left cell`);
     assert.equal(await p.locator('#cells [data-k=days]').count(), 0, `${tag} no days cell (the header says the day)`);
-    // only ₹750 is in hand, so that (not the ₹1,750 left of the budget) is shared over the days left
-    assert.equal(await cell('can'), inr(Math.floor(750 / left)), `${tag} can spend a day`);
+    // the allowance is set at the start of the day (today's ₹50 spend added back; the ₹200 put aside stays aside):
+    // only ₹800 was in hand then, so that (not the ₹1,800 left of the budget) is shared over the days left
+    assert.equal(await cell('can'), inr(Math.floor(800 / left)), `${tag} can spend a day`);
     assert.equal(await cell('rate'), inr(Math.round(50 / dom)), `${tag} spending a day`);
     // tapping a number shows how it is worked out; tapping again puts the hint back
     await p.click('#cells [data-k=can]');
-    assert.match(await p.textContent('#how'), /^Only ₹750 is in hand, less than the ₹1,750 left of the budget/);
+    assert.match(await p.textContent('#how'), /^Only ₹800 was in hand at the start of today, less than the ₹1,800 left of the budget/);
     assert.equal(await p.getAttribute('#cells [data-k=can]', 'aria-pressed'), 'true');
     await p.click('#hero');
     assert.match(await p.textContent('#how'), /^In hand = got ₹1,000 − spent ₹50 − saved for goals ₹200/);

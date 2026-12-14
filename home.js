@@ -32,8 +32,12 @@
     var tot = C.totals(st.entries), spent = C.monthSpend(st.entries, t), B = st.budget ? st.budget.monthlyPaise : 0;
     var gotM = 0, savedM = 0;
     st.entries.forEach(function (e) { if (!C.inRange(e.date, r.from, t)) return; if (C.isIncome(e)) gotM += e.amountPaise; else if (C.isSaving(e)) savedM += e.amountPaise; });
-    var rate = rupees(spent / dom), proj = Math.round(rate / 100 * dim / 10) * 1000;
-    var left = B - spent, cash = tot.balancePaise, pool = Math.max(0, Math.min(left, cash)), can = Math.floor(pool / daysLeft / 100) * 100;
+    // the month's pace from the exact figures; rounding happens once, on what is shown
+    var rate = rupees(spent / dom), proj = Math.round(spent * dim / dom / 1000) * 1000;
+    // a day's allowance is fixed at the start of the day: today's own spending is added back, so it does not
+    // shrink the allowance it is being spent from (money put into goals today stays put aside)
+    var spentToday = C.spendBetween(st.entries, t, t), left = B - spent, cash = tot.balancePaise;
+    var leftAM = left + spentToday, cashAM = cash + spentToday, pool = Math.max(0, Math.min(leftAM, cashAM)), can = Math.floor(pool / daysLeft / 100) * 100;
     var b = { M: M, dim: dim, dom: dom, daysLeft: daysLeft, tot: tot, spent: spent, B: B, left: left, cash: cash, can: can, rate: rate, proj: proj, gotM: gotM, savedM: savedM, cells: {} };
     var range = (dom === 1 ? '1 ' + M : '1 to ' + dom + ' ' + M);
     var c = b.cells;
@@ -44,16 +48,17 @@
     c.rate = { k: 'Spending a day', v: inr(rate), how: inr(spent) + ' spent ÷ ' + plural(dom, 'day', 'days') + ' so far = ' + inr(rate) + ' a day, rounded to the rupee.' };
     var gap = proj - B;
     c.proj = { k: 'Heading for', flag: B && gap > 0 ? 'Over' : '', v: inr(proj), tone: B ? (gap > 0 ? 'bad' : 'good') : '',
-      how: 'At ' + inr(rate) + ' a day, ' + M + '’s ' + dim + ' days come to about ' + inr(proj) + ' (rounded to ₹10)' +
+      how: inr(spent) + ' over ' + plural(dom, 'day', 'days') + ' (about ' + inr(rate) + ' a day), kept up for all ' + dim + ' days of ' + M + ', comes to about ' + inr(proj) + ' (rounded to ₹10)' +
         (B ? (gap > 0 ? ': ' + inr(gap) + ' over the budget unless the daily spending comes down.' : ': ' + inr(-gap) + ' under the budget.') : '.') };
     if (B) {
       c.budget = { k: 'Budget', v: inr(B), how: 'The monthly limit you set in Settings. Change it there any time.' };
       c.left = { k: left < 0 ? 'Over budget' : 'Left', v: inr(Math.abs(left)), tone: left < 0 ? 'bad' : '', how: left < 0 ? 'Spent ' + inr(spent) + ' − budget ' + inr(B) + ' = ' + inr(-left) + ' over.' : 'Budget ' + inr(B) + ' − spent ' + inr(spent) + ' = ' + inr(left) + '.' };
       c.can = { k: 'Can spend a day', v: inr(can), tone: can === 0 ? 'bad' : '',
-        how: left <= 0 ? 'The budget is used up, so nothing more can be spent this month without going over.'
-          : cash <= 0 ? 'Nothing is in hand, so nothing can be spent until money comes in.'
-          : cash < left ? 'Only ' + inr(cash) + ' is in hand, less than the ' + inr(left) + ' left of the budget: ' + inr(cash) + ' ÷ ' + plural(daysLeft, 'day', 'days') + ' = ' + inr(can) + ' a day.'
-          : inr(left) + ' left ÷ ' + plural(daysLeft, 'day', 'days') + ' = ' + inr(can) + ' a day, rounded down so the month ends within budget.' };
+        how: (leftAM <= 0 ? 'The budget was used up before today, so nothing more can be spent this month without going over.'
+          : cashAM <= 0 ? 'Nothing was in hand at the start of today, so nothing can be spent until money comes in.'
+          : cashAM < leftAM ? 'Only ' + inr(cashAM) + ' was in hand at the start of today, less than the ' + inr(leftAM) + ' left of the budget: ' + inr(cashAM) + ' ÷ ' + plural(daysLeft, 'day', 'days') + ' (today included) = ' + inr(can) + ' a day, rounded down.'
+          : inr(leftAM) + ' of the budget was left at the start of today ÷ ' + plural(daysLeft, 'day', 'days') + ' (today included) = ' + inr(can) + ' a day, rounded down so the month ends within budget.') +
+          (spentToday && leftAM > 0 && cashAM > 0 ? ' Spent today: ' + inr(spentToday) + (spentToday > can ? ', ' + inr(spentToday - can) + ' over.' : ', ' + inr(can - spentToday) + ' still free today.') : '') };
       b.order = ['budget', 'spent', 'left', 'can', 'rate', 'proj', 'vs', 'next'];
     } else {
       c.got = { k: 'Got', v: inr(gotM), how: 'Money that came in from ' + range + ': pocket money, gifts, anything earned.' };
@@ -223,8 +228,8 @@
     pe.appendChild(kick);
     var nm = E('h3', 'w-n', g.name); nm.title = g.name; pe.appendChild(nm);
     // how much is saved: a row of lit dots, like the days board
-    var led = E('div', 'led' + (seen[g.id] || REDUCED.matches ? '' : ' go')), N = 24, lit = pct > 0 ? Math.max(1, Math.round(pct / 100 * N)) : 0;
-    led.setAttribute('role', 'progressbar'); led.setAttribute('aria-valuemin', '0'); led.setAttribute('aria-valuemax', '100'); led.setAttribute('aria-valuenow', String(Math.round(pct))); led.setAttribute('aria-label', g.name + ' progress');
+    var led = E('div', 'led' + (seen[g.id] || REDUCED.matches ? '' : ' go')), N = 24, lit = s.state === 'reached' ? N : pct > 0 ? Math.min(N - 1, Math.max(1, Math.round(pct / 100 * N))) : 0;
+    led.setAttribute('role', 'progressbar'); led.setAttribute('aria-valuemin', '0'); led.setAttribute('aria-valuemax', '100'); led.setAttribute('aria-valuenow', String(Math.floor(pct))); led.setAttribute('aria-label', g.name + ' progress');
     for (var d = 0; d < N; d++) { var dot = E('i', d < lit ? 'on' : ''); if (d < lit) dot.style.setProperty('--i', String(d)); led.appendChild(dot); }
     var lr = E('div', 'led-r'); lr.appendChild(led); lr.appendChild(E('span', 'led-p', Math.floor(pct) + '%')); pe.appendChild(lr); seen[g.id] = true;
     // its numbers, side by side, in board cells
