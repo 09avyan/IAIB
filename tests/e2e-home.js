@@ -1,4 +1,4 @@
-/* End-to-end checks for the main view (a board for the month, a poster for each wish, at the root).
+/* End-to-end checks for the main view (everything on boards: the month, wishes, friends, where it goes; at the root).
    Run: node tests/e2e-home.js [baseUrl]   (serve the repo first: python3 -m http.server 8123) */
 const assert = require('node:assert/strict');
 require('./e2e-app.js')({
@@ -27,11 +27,20 @@ require('./e2e-app.js')({
     assert.match(await p.textContent('#how'), /^In hand = got ₹1,000 − spent ₹50 − saved for goals ₹200/);
     await p.click('#hero');
     assert.match(await p.textContent('#how'), /^Tap any number/);
+    // against last month (nothing spent then) and when pocket money is next due (one so far: a month after it)
+    assert.equal(await cell('vs'), 'No data', `${tag} vs last month`);
+    const due = await p.evaluate(() => { const C = MW.core, t = C.todayISO(), d = C.parseISO(C.addDays(C.addDays(t, -1), 30)); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + (d.getFullYear() !== C.parseISO(t).getFullYear() ? ' ' + d.getFullYear() : ''); });
+    assert.equal(await cell('next'), due, `${tag} next pocket money`);
+    assert.equal((await p.textContent('#d-streak')).trim(), '0 days', `${tag} streak on Home`);
+    // where it goes: the category message heads the board, one bar per category
+    assert.equal((await p.textContent('#cat-al .al')).trim(), 'Food & snacks are 100% of your spending.', `${tag} share on its board`);
+    assert.equal(await p.locator('#msgs .al', { hasText: 'of your spending' }).count(), 0, `${tag} share not repeated in Messages`);
+    assert.equal(await p.locator('#cat-top .ct').count(), 1, `${tag} one category bar`);
     // the poster carries the board's verdict: ₹200 over 30 days is far below what the wish needs a day
-    assert.equal((await p.textContent('[data-goal] .poster .st')).trim(), 'Behind', `${tag} poster status`);
+    assert.equal((await p.textContent('[data-goal] .poster .flag')).trim(), 'Behind', `${tag} wish status`);
     // the poster fills to the goal's progress and "Save today" offers the daily amount
     await tab('home');
-    assert.equal(await p.getAttribute('#wishes .pt[role=progressbar]', 'aria-valuenow'), '3', `${tag} poster progress`);
+    assert.equal(await p.getAttribute('#wishes .led[role=progressbar]', 'aria-valuenow'), '3', `${tag} wish progress`);
     assert.deepEqual(await p.$$eval('[data-goal] .spec dt', (n) => n.map((x) => x.textContent)), ['Target', 'Saved', 'By'], `${tag} spec row`);
     assert.deepEqual((await p.$$eval('[data-goal] .spec dd', (n) => n.map((x) => x.textContent))).slice(0, 2), ['₹6,000', '₹200'], `${tag} spec values`);
     assert.ok(await p.isHidden('#sum'), `${tag} no summary for one wish`);
@@ -48,8 +57,8 @@ require('./e2e-app.js')({
     assert.equal(await p.getAttribute('[data-goal] .pace-t', 'aria-expanded'), 'true');
     await p.click('[data-goal] .pace-t');
     assert.equal(await p.locator('[data-goal] .pace-c').count(), 0, `${tag} chart folds again`);
-    // the poster text stays inside the screen
-    assert.ok(await p.evaluate(() => { const b = document.querySelector('#wishes .pt').getBoundingClientRect(); return [...document.querySelectorAll('#wishes .pl')].every((l) => l.getBoundingClientRect().right <= b.right + 1); }), `${tag} poster lines fit`);
+    // the name stays inside its card
+    assert.ok(await p.evaluate(() => { const n = document.querySelector('#wishes .w-n'), c = n.closest('.wish').getBoundingClientRect(); return n.getBoundingClientRect().right <= c.right + 1; }), `${tag} name fits`);
     // more wishes: each gets a poster, the summary appears, and after three the rest fold away
     for (const [name, target] of [['Football boots', '2500'], ['Concert ticket', '1200'], ['Novel', '400']]) {
       await p.click('#btn-goal');
@@ -84,6 +93,36 @@ require('./e2e-app.js')({
     await p.click('#wish-hist');
     await p.waitForFunction(() => !document.getElementById('s-history').hidden);
     assert.equal(await p.$$eval('#hist .ent', (n) => n.length), 1, `${tag} savings in History`);
+    await tab('home');
+    // friends: lending moves what is in hand but is not spending; "Settled" prefills the payback
+    assert.match(await p.textContent('#fr-cap'), /^Lend or borrow money\?/, `${tag} friends empty`);
+    await p.click('#btn-friend');
+    assert.equal(await p.inputValue('#f-friend'), 'friend'); assert.ok(await p.isChecked('#f-friend'));
+    await p.click('#f-submit');
+    assert.match(await p.textContent('#err-person'), /Type a name/, `${tag} name required`);
+    await p.fill('#f-amount', '100'); await p.fill('#f-person', 'Ravi'); await p.click('#f-submit');
+    assert.equal(await p.textContent('#bal'), '₹650', `${tag} lending leaves less in hand`);
+    assert.equal(await cell('spent'), '₹50', `${tag} lending is not spending`);
+    assert.equal(await p.textContent('#frs .fr-m'), 'Ravi₹100', `${tag} friend row`);
+    assert.equal(await p.textContent('#frs .fr-s'), 'Owes you · since today', `${tag} friend status`);
+    // the row opens that friend's history
+    await p.click('#frs .fr-m');
+    await p.waitForFunction(() => !document.getElementById('s-history').hidden);
+    assert.equal(await p.inputValue('#q'), 'Ravi');
+    assert.deepEqual(await p.$$eval('#hist .e-n', (n) => n.map((x) => x.textContent)), ['Lent to Ravi'], `${tag} friend's history`);
+    await tab('home');
+    await p.click('#frs .fr-x');
+    assert.equal(await p.inputValue('#f-amount'), '100'); assert.equal(await p.inputValue('#f-person'), 'Ravi');
+    assert.ok(await p.isChecked('#f-cat-got_back'), `${tag} settle prefills paid back`);
+    await p.click('#f-submit');
+    assert.equal(await p.locator('#frs .fr').count(), 0, `${tag} settled`);
+    assert.match(await p.textContent('#fr-cap'), /^All settled/);
+    assert.equal(await p.textContent('#bal'), '₹750');
+    // both show in History under the friend's name; delete them so the rest of the run sees three entries
+    await tab('history');
+    assert.deepEqual(await p.$$eval('#hist .e-n', (n) => n.map((x) => x.textContent)), ['Ravi paid back', 'Lent to Ravi'], `${tag} friends in History`);
+    for (let i = 0; i < 2; i++) { await p.click('#hist .ent >> nth=0'); await p.click('#f-delete'); }
+    await p.fill('#q', ''); await p.dispatchEvent('#q', 'input');
     await tab('home');
   }
 });

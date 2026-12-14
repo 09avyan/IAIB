@@ -16,6 +16,11 @@ module.exports = function worstCase(today, rows) {
   add(1, 'out', 'travel', 4950, '🍕🍕🍕 पिज़्ज़ा पार्टी 🎉 with Aleksandra Wiśniewska-Kowalczyk');
   add(1, 'out', 'savings', 10000000, 'Saved', 'g1');
   add(2, 'in', 'gift', 12345, 'ありがとう 😊');
+  // friends: a 30-character unbroken name, a max loan, a Hindi name, one owed for over a year
+  const friend = (daysAgo, category, paise, person) => { add(daysAgo, category === 'lent' || category === 'paid_back' ? 'out' : 'in', category, paise, longNote); entries[entries.length - 1].person = person; };
+  friend(3, 'lent', 10000000, 'Bartholomewfitzgeraldnorthwind');
+  friend(5, 'borrowed', 1, 'अनन्या श्रीवास्तव-चतुर्वेदी');
+  friend(420, 'borrowed', 9999999, 'Wiśniewska-Kowalczyk Aleksandr');
   for (let i = 0; i < rows; i++) add(3 + (i % 80), 'out', cats[i % cats.length], 10000000, 'x'.repeat(i % 100));
   return {
     entries,

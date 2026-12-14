@@ -1,10 +1,10 @@
-/* MoneyWise (main view): a board for the month, a poster for each wish.
-   The month keeps score on a board: every number in its own fixed cell (in hand, budget, spent, left, days left,
-   what can be spent a day from now, what is being spent a day, where the month is heading); tap one to see how it is
-   worked out. Every thing you are saving for is a poster: its name set huge, ink rising through the letters as the
-   savings grow, its numbers in a row underneath, a badge saying whether what you put aside keeps up, one tap to save
-   today's amount, and the pace chart. Three posters show; the rest fold away. Each day of the month is a column of
-   lit dots, and everything else worth knowing is a numbered message.
+/* MoneyWise (main view): everything on boards.
+   The month keeps score on a board: every number in its own cell (in hand, budget, spent, left, what can be spent a
+   day, what is being spent a day, where the month is heading, how it compares with last month, when pocket money is
+   next due); tap one to see how it is worked out. Each wish is a small board of its own: its name, a row of lit dots
+   for how much is saved, its numbers in cells, a flag saying whether what you put aside keeps up, one tap to save
+   today's amount, and the pace chart. Each day of the month is a column of lit dots; where the money goes, money lent
+   and borrowed between friends, and everything else worth knowing is a numbered message.
    History, Stats, Settings and the sheets come from js/appkit.js and js/panels.js. */
 (function () {
   'use strict';
@@ -31,13 +31,15 @@
     var r = C.monthRange(t, 0), dim = +r.to.slice(8), dom = +t.slice(8), daysLeft = dim - dom + 1, M = mon(t);
     var tot = C.totals(st.entries), spent = C.monthSpend(st.entries, t), B = st.budget ? st.budget.monthlyPaise : 0;
     var gotM = 0, savedM = 0;
-    st.entries.forEach(function (e) { if (!C.inRange(e.date, r.from, t)) return; if (e.type === 'in') gotM += e.amountPaise; else if (C.isSaving(e)) savedM += e.amountPaise; });
+    st.entries.forEach(function (e) { if (!C.inRange(e.date, r.from, t)) return; if (C.isIncome(e)) gotM += e.amountPaise; else if (C.isSaving(e)) savedM += e.amountPaise; });
     var rate = rupees(spent / dom), proj = Math.round(rate / 100 * dim / 10) * 1000;
     var left = B - spent, cash = tot.balancePaise, pool = Math.max(0, Math.min(left, cash)), can = Math.floor(pool / daysLeft / 100) * 100;
     var b = { M: M, dim: dim, dom: dom, daysLeft: daysLeft, tot: tot, spent: spent, B: B, left: left, cash: cash, can: can, rate: rate, proj: proj, gotM: gotM, savedM: savedM, cells: {} };
     var range = (dom === 1 ? '1 ' + M : '1 to ' + dom + ' ' + M);
     var c = b.cells;
-    c.bal = { how: (cash < 0 ? 'Overspent: ' : 'In hand = ') + 'got ' + inr(tot.inPaise) + ' − spent ' + inr(tot.spentPaise) + ' − saved for goals ' + inr(tot.savedPaise) + ', counting every entry.' };
+    c.bal = { how: (cash < 0 ? 'Overspent: ' : 'In hand = ') + 'got ' + inr(tot.inPaise) + ' − spent ' + inr(tot.spentPaise) + ' − saved for goals ' + inr(tot.savedPaise) +
+      (tot.lentPaise ? (tot.lentPaise > 0 ? ' − lent to friends ' : ' + paid back beyond what you lent ') + inr(Math.abs(tot.lentPaise)) : '') +
+      (tot.owePaise ? (tot.owePaise > 0 ? ' + borrowed ' : ' − paid back beyond what you borrowed ') + inr(Math.abs(tot.owePaise)) : '') + ', counting every entry.' };
     c.spent = { k: 'Spent', v: inr(spent), how: 'Everything that went out from ' + range + '. Money put aside for goals is not spending, so it is not counted.' };
     c.rate = { k: 'Spending a day', v: inr(rate), how: inr(spent) + ' spent ÷ ' + plural(dom, 'day', 'days') + ' so far = ' + inr(rate) + ' a day, rounded to the rupee.' };
     var gap = proj - B;
@@ -52,13 +54,24 @@
           : cash <= 0 ? 'Nothing is in hand, so nothing can be spent until money comes in.'
           : cash < left ? 'Only ' + inr(cash) + ' is in hand, less than the ' + inr(left) + ' left of the budget: ' + inr(cash) + ' ÷ ' + plural(daysLeft, 'day', 'days') + ' = ' + inr(can) + ' a day.'
           : inr(left) + ' left ÷ ' + plural(daysLeft, 'day', 'days') + ' = ' + inr(can) + ' a day, rounded down so the month ends within budget.' };
-      b.order = ['budget', 'spent', 'left', 'can', 'rate', 'proj'];
+      b.order = ['budget', 'spent', 'left', 'can', 'rate', 'proj', 'vs', 'next'];
     } else {
       c.got = { k: 'Got', v: inr(gotM), how: 'Money that came in from ' + range + ': pocket money, gifts, anything earned.' };
       c.saved = { k: 'Put aside', v: inr(savedM), how: 'Money moved into goals from ' + range + '.' };
       c.setb = { k: 'Budget', v: 'Not set', tone: 'mute', how: 'Set a monthly budget in Settings to see what is left and what you can spend a day.' };
-      b.order = ['got', 'spent', 'saved', 'setb', 'rate', 'proj'];
+      b.order = ['got', 'spent', 'saved', 'setb', 'rate', 'proj', 'vs', 'next'];
     }
+    // against the same days of last month (1 to today's date, or to its last day if it was shorter)
+    var lr = C.monthRange(t, -1), lastM = mon(lr.from), upTo = Math.min(dom, +lr.to.slice(8)), lastTo = lr.from.slice(0, 8) + ('0' + upTo).slice(-2);
+    var before = C.spendBetween(st.entries, lr.from, lastTo), diff = spent - before, pct = before ? Math.round(Math.abs(diff) * 100 / before) : 0;
+    c.vs = !before ? { k: 'Vs ' + lastM.slice(0, 3), v: 'No data', tone: 'mute', how: 'Nothing was spent from 1 to ' + upTo + ' ' + lastM + ', so there is nothing to compare with yet.' }
+      : { k: 'Vs ' + lastM.slice(0, 3), v: (diff > 0 ? '+' : diff < 0 ? '−' : '') + pct + '%', tone: diff > 0 ? 'bad' : diff < 0 ? 'good' : '',
+        how: inr(spent) + ' spent from ' + range + ', against ' + inr(before) + ' from 1 to ' + upTo + ' ' + lastM + ': ' + (diff ? inr(Math.abs(diff)) + (diff > 0 ? ' more.' : ' less.') : 'the same.') };
+    var np = C.nextPocket(st.entries, t);
+    c.next = !np ? { k: 'Pocket money', v: 'Not yet', tone: 'mute', how: 'Add pocket money (Got, then Pocket money) and its next date is worked out from how often it comes.' }
+      : { k: np.inDays < 0 ? 'Pocket money late' : 'Pocket money', v: np.inDays === 0 ? 'Today' : np.inDays < 0 ? plural(-np.inDays, 'day', 'days') : K.dayMonth(np.due), tone: np.inDays < 0 ? 'warn' : '',
+        how: 'It last came on ' + K.dayMonth(np.last) + (np.guessed ? '; with only one to go on, a month is assumed' : ' and usually comes every ' + np.gap + ' days') + ', so the next is due about ' + K.shortDay(np.due) +
+          (np.inDays > 0 ? ', in ' + plural(np.inDays, 'day', 'days') + '.' : np.inDays === 0 ? ', today.' : ', ' + plural(-np.inDays, 'day', 'days') + ' ago.') };
     return b;
   }
 
@@ -131,11 +144,12 @@
     $('days-unit').textContent = '1 dot = ' + inr(unit);
     $('days-key').hidden = !even;
     $('days-cap').textContent = 'Tap a day to see what was spent.';
+    var n = C.noSpendStreak(st.entries, t); fig($('d-streak'), plural(n, 'day', 'days')); $('d-streak').className = 'c-v' + (n ? ' good' : '');
   }
 
   // ---------- messages: everything else worth knowing ----------
   function renderMsgs(st, t) {
-    var has = st.entries.length > 0, list = C.buildAlerts(st, t).filter(function (x) { return x.id.indexOf('goal-') !== 0 && x.id !== 'negative' && x.id !== 'budget' && (has || x.id !== 'inactive'); });
+    var has = st.entries.length > 0, list = C.buildAlerts(st, t).filter(function (x) { return x.id.indexOf('goal-') !== 0 && x.id.indexOf('loan-') !== 0 && x.id !== 'share' && x.id !== 'negative' && x.id !== 'budget' && (has || x.id !== 'inactive'); });
     list = list.filter(function (x) { return x.level === 'warn'; }).concat(list.filter(function (x) { return x.level !== 'warn'; }));
     $('msg-box').hidden = !list.length;
     var folded = P.alertList($('msgs'), list, st, t, { plain: true, max: 3, open: msgOpen });
@@ -143,36 +157,49 @@
     m.textContent = msgOpen ? 'Fewer messages' : folded + ' more ' + K.plural(folded, 'message', 'messages');
   }
 
-  // ---------- wishes: one poster each ----------
-  // split a name into 1-4 lines of roughly equal length, never breaking a word
-  function lines(name) {
-    var w = name.toUpperCase().split(/\s+/).filter(Boolean), total = w.join(' ').length, n = Math.max(1, Math.min(4, Math.ceil(total / 11)));
-    if (w.length <= 1 || n === 1) return [w.join(' ')];
-    var out = [], cur = '', target = total / n;
-    w.forEach(function (x) { if (cur && (cur + ' ' + x).length > target * 1.15 && out.length < n - 1) { out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; });
-    out.push(cur); return out;
-  }
-  // the name as poster lines; in the swipe row every name is one line, so the cards match
-  function setName(pt, one) {
-    var name = pt.getAttribute('data-name') || ''; pt.querySelectorAll('.pl').forEach(function (l) { l.remove(); });
-    (one ? [name.toUpperCase().split(/\s+/).filter(Boolean).join(' ')] : lines(name)).forEach(function (l) { pt.appendChild(E('span', 'pl', l)); });
-  }
-  function size(l, W, cap) { l.style.fontSize = '100px'; l.style.display = 'inline-block'; var w = l.getBoundingClientRect().width || 1; l.style.display = ''; return Math.min(cap, 100 * W / w); }
-  // set each line so it spans the poster's width (poster type: every line justified)
-  function fit() {
-    document.querySelectorAll('#wishes .pt').forEach(function (box) {
-      if (!box.clientWidth) return;
-      var W = box.clientWidth, cap = W > 560 ? 200 : 170, row = ROW.matches && box.closest('.row');
-      if (box.hasAttribute('data-name')) {
-        setName(box, !!row);
-        // a name too long for one line at a readable size goes back to poster lines
-        if (row && size(box.querySelector('.pl'), W, cap) < 30) setName(box, false);
-      }
-      box.querySelectorAll('.pl').forEach(function (l) { l.style.fontSize = Math.max(28, size(l, W, cap)).toFixed(1) + 'px'; });
+  // ---------- where the money goes: the category message, then the top three as bars ----------
+  function renderCats(st) {
+    var sp = C.spendByCategory(st.entries), box = $('cat-box'); box.hidden = !sp.list.length; if (box.hidden) return;
+    var sh = C.buildAlerts(st, K.today()).filter(function (x) { return x.id === 'share'; }).map(function (x) { return { id: x.id, level: x.level, text: x.text }; });
+    P.alertList($('cat-al'), sh, st, K.today(), { plain: true });
+    var first = st.entries.filter(C.isSpend).reduce(function (m, e) { return e.date < m ? e.date : m; }, '9999');
+    $('cat-r').textContent = 'Since ' + K.dayMonth(first);
+    var ul = $('cat-top'); K.clear(ul);
+    sp.list.slice(0, 3).forEach(function (x, i) {
+      var li = E('li'), b = E('button', 'ct' + (i === 0 && sh[0] && sh[0].level === 'warn' ? ' hot' : '')); b.type = 'button';
+      b.setAttribute('aria-label', x.label + ', ' + inr(x.paise) + '. Show these entries');
+      b.appendChild(K.catIcon(x.category)); b.appendChild(E('span', 'ct-l', x.label)); var v = E('span', 'ct-v'); fig(v, inr(x.paise)); b.appendChild(v);
+      var tr = E('span', 'ct-t'), bar = E('span'); bar.style.width = Math.max(2, x.exact) + '%'; tr.appendChild(bar); b.appendChild(tr);
+      b.addEventListener('click', function () { K.showHistory({ category: x.category, type: 'out' }); });
+      li.appendChild(b); ul.appendChild(li);
     });
+    $('cat-all').hidden = sp.list.length <= 3;
   }
+
+  // ---------- friends: money lent and borrowed that is still open ----------
+  function renderFriends(st, t) {
+    var open = C.loans(st.entries, t), ul = $('frs'), any = st.entries.some(C.isLoan), warn = {};
+    C.buildAlerts(st, t).forEach(function (x) { if (x.id.indexOf('loan-') === 0) warn[x.id.slice(5)] = x.level; });
+    K.clear(ul);
+    open.forEach(function (p) {
+      var li = E('li', 'fr'), mine = p.net > 0, lv = warn[p.person.toLowerCase()], b = E('button', 'fr-m'); b.type = 'button';
+      var when = p.days === 0 ? 'since today' : plural(p.days, 'day', 'days');
+      b.setAttribute('aria-label', (mine ? p.person + ' owes you ' : 'You owe ' + p.person + ' ') + inr(Math.abs(p.net)) + (p.days ? ', for ' : ', ') + when + '. Show history');
+      b.appendChild(E('span', 'fr-n', p.person));
+      var v = E('span', 'c-v fr-v' + (mine ? '' : ' warn')); fig(v, inr(Math.abs(p.net))); b.appendChild(v);
+      b.addEventListener('click', function () { K.showHistory({ q: p.person }); });
+      li.appendChild(b);
+      li.appendChild(E('span', 'fr-s' + (lv ? ' ' + lv : ''), (mine ? 'Owes you · ' : 'You owe · ') + when));
+      li.appendChild(K.btn('Settled', 'tl fr-x', function () { K.openEntry(null, { type: 'friend', category: mine ? 'got_back' : 'paid_back', person: p.person, amount: Math.abs(p.net) / 100 }); }, (mine ? p.person + ' paid you back' : 'You paid ' + p.person + ' back')));
+      ul.appendChild(li);
+    });
+    $('fr-cap').textContent = open.length ? '' : any ? 'All settled. Nobody owes you and you owe nobody.' : 'Lend or borrow money? Note it here and see who still owes what.';
+    $('fr-cap').hidden = !!open.length;
+  }
+
+  // ---------- wishes: one small board each ----------
   // a date short enough for a spec cell; the year only when it is more than ten months off (the full date is in the cell's label)
-  function short(iso, t) { var d = C.parseISO(iso), far = Math.abs(C.daysBetween(t, iso)) > 300; return far ? K.MON[d.getMonth()] + ' ' + d.getFullYear() : d.getDate() + ' ' + K.MON[d.getMonth()]; }
+  function short(iso, t) { var d = C.parseISO(iso), far = Math.abs(C.daysBetween(t, iso)) > 300; return far ? K.MON[d.getMonth()] + ' ’' + String(d.getFullYear()).slice(2) : d.getDate() + ' ' + K.MON[d.getMonth()]; }
   function saveFor(g, amount) { K.openEntry(null, { type: 'out', category: 'savings', goalId: g.id }); if (amount) $('f-amount').value = String(amount); }
 
   // with two or more wishes, one line for all of them (each poster has its own figures)
@@ -191,17 +218,19 @@
     var pe = E('div', 'poster ' + s.state);
     var kick = E('p', 'kick'), kl = E('span', '', s.state === 'reached' ? 'Got it' : s.state === 'due' ? 'Due today' : s.state === 'overdue' ? 'Date passed' : 'Saving for');
     if (n > 1) kl.appendChild(E('span', 'k-n', ' · ' + (i + 1) + ' of ' + n)); kick.appendChild(kl);
-    // from the scoreboard: is what you actually put aside (last 30 days) keeping up with what the wish needs a day?
-    if (s.state === 'active') { var on = rate30(st, t, g.id) >= s.perDayRupees * 100; kick.appendChild(E('span', 'st ' + (on ? 'good' : 'warn'), on ? 'On pace' : 'Behind')); }
+    // is what you actually put aside (last 30 days) keeping up with what the wish needs a day?
+    if (s.state === 'active') { var on = rate30(st, t, g.id) >= s.perDayRupees * 100; kick.appendChild(E('span', 'flag ' + (on ? 'good' : 'warn'), on ? 'On pace' : 'Behind')); }
     pe.appendChild(kick);
-    var pt = E('div', 'pt' + (seen[g.id] || REDUCED.matches ? '' : ' fill')); pt.style.setProperty('--p', pct.toFixed(2) + '%');
-    pt.setAttribute('role', 'progressbar'); pt.setAttribute('aria-valuemin', '0'); pt.setAttribute('aria-valuemax', '100'); pt.setAttribute('aria-valuenow', String(Math.round(pct))); pt.setAttribute('aria-label', g.name + ' progress');
-    pt.setAttribute('data-name', g.name); setName(pt, ROW.matches);
-    pe.appendChild(pt); seen[g.id] = true;
-    // its numbers, side by side
+    var nm = E('h3', 'w-n', g.name); nm.title = g.name; pe.appendChild(nm);
+    // how much is saved: a row of lit dots, like the days board
+    var led = E('div', 'led' + (seen[g.id] || REDUCED.matches ? '' : ' go')), N = 24, lit = pct > 0 ? Math.max(1, Math.round(pct / 100 * N)) : 0;
+    led.setAttribute('role', 'progressbar'); led.setAttribute('aria-valuemin', '0'); led.setAttribute('aria-valuemax', '100'); led.setAttribute('aria-valuenow', String(Math.round(pct))); led.setAttribute('aria-label', g.name + ' progress');
+    for (var d = 0; d < N; d++) { var dot = E('i', d < lit ? 'on' : ''); if (d < lit) dot.style.setProperty('--i', String(d)); led.appendChild(dot); }
+    var lr = E('div', 'led-r'); lr.appendChild(led); lr.appendChild(E('span', 'led-p', Math.floor(pct) + '%')); pe.appendChild(lr); seen[g.id] = true;
+    // its numbers, side by side, in board cells
     var spec = E('dl', 'spec');
     [['Target', inr(g.targetPaise)], ['Saved', inr(s.savedPaise)], ['By', short(g.deadline, t)]].forEach(function (x) {
-      var d = E('div'); d.appendChild(E('dt', '', x[0])); var dd = E('dd', '', x[1]); if (x[0] === 'By') dd.title = K.shortDay(g.deadline); d.appendChild(dd); spec.appendChild(d);
+      var c = E('div', 'cell'); c.appendChild(E('dt', 'c-k', x[0])); var dd = E('dd', 'c-v'); fig(dd, x[1]); if (x[0] === 'By') dd.title = K.shortDay(g.deadline); c.appendChild(dd); spec.appendChild(c);
     });
     pe.appendChild(spec);
     art.appendChild(pe);
@@ -286,19 +315,19 @@
       box.appendChild(art);
     } else sts.forEach(function (s, i) { box.appendChild(poster(st, t, s, i, sts.length, alerts)); });
     $('wish-hist').hidden = !deposits(st).length;
-    box.classList.toggle('row', sts.length > 1); box.scrollLeft = 0;
+    box.classList.toggle('swipe', sts.length > 1); box.scrollLeft = 0;
     var m = $('wish-more'), extra = sts.length - SHOW; m.hidden = extra <= 0 || ROW.matches;
     m.textContent = moreOpen ? 'Show fewer wishes' : 'Show ' + extra + ' more ' + K.plural(extra, 'wish', 'wishes');
-    requestAnimationFrame(function () { fit(); drawAll(); });
+    requestAnimationFrame(drawAll);
   }
 
   // a figure never wraps or spills: long amounts shrink to fit their cell
   function fitCells() { document.querySelectorAll('#s-home .c-v').forEach(function (el) { P.fit(el, el.classList.contains('big') ? 24 : 14); }); }
-  function relayout() { fitCells(); fit(); drawAll(); renderDays(K.state(), K.today()); }
+  function relayout() { fitCells(); drawAll(); renderDays(K.state(), K.today()); }
 
   function render(k) {
     var st = k.state(), t = k.today(); board = count(st, t);
-    renderMain(st, t); renderDays(st, t); renderMsgs(st, t); renderWishes(st, t); fitCells();
+    renderMain(st, t); renderDays(st, t); renderMsgs(st, t); renderWishes(st, t); renderCats(st); renderFriends(st, t); fitCells();
     P.stats(st, t, catPeriod); P.miles(st, t);
   }
 
@@ -313,10 +342,12 @@
       $('wish-more').addEventListener('click', function () { moreOpen = !moreOpen; render(K); });
       $('wish-hist').addEventListener('click', function () { K.showHistory({ category: 'savings', type: 'out' }); });
       $('btn-first').addEventListener('click', function () { K.openEntry(null); });
+      $('btn-friend').addEventListener('click', function () { K.openEntry(null, { type: 'friend', category: 'lent' }); });
+      $('cat-all').addEventListener('click', function () { K.nav('stats'); });
       ROW.addEventListener('change', function () { render(K); });
       var lastW = window.innerWidth, rz = null;
       window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(relayout, 110); });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); fitCells(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCells);
     },
     onShow: function (tab) { if (tab === 'home' && K) setTimeout(relayout, 0); },
     render: render

@@ -53,18 +53,30 @@
       <p class="sample" id="note-sample" hidden><span>Sample data</span><button type="button" class="tl" id="btn-clear-sample">Start fresh</button></p>
       <div class="first" id="first" hidden><p class="first-h">0 entries</p><p>Add your pocket money and what you spend; the board keeps score for the month and every wish fills as you save.</p><button type="button" class="btn solid" id="btn-first">Add the first entry</button></div>
       <div class="home" id="alerts">
+        <section class="board top" id="month" aria-labelledby="h-month">
+          <div class="b-h"><h2 id="h-month">This month</h2><p class="b-r" id="m-day"></p></div>
+          <button type="button" class="cell hero" id="hero" data-k="bal"><span class="c-k" id="bal-k">In hand</span><span class="c-v big" id="bal">₹0</span></button>
+          <div class="cells" id="cells"></div>
+          <p class="how" id="how" aria-live="polite"></p>
+        </section>
         <div class="col-a">
-          <section class="board top" id="month" aria-labelledby="h-month">
-            <div class="b-h"><h2 id="h-month">This month</h2><p class="b-r" id="m-day"></p></div>
-            <button type="button" class="cell hero" id="hero" data-k="bal"><span class="c-k" id="bal-k">In hand</span><span class="c-v big" id="bal">₹0</span></button>
-            <div class="cells" id="cells"></div>
-            <p class="how" id="how" aria-live="polite"></p>
-          </section>
           <section class="board" id="days-box" aria-labelledby="h-days">
             <div class="b-h"><h2 id="h-days">Spent each day</h2><p class="b-r" id="days-unit"></p></div>
             <div class="days" id="days"></div>
             <ul class="key" id="days-key" aria-hidden="true"><li class="k-even">Even pace (budget ÷ days)</li><li class="k-hot">Over the even pace</li></ul>
             <p class="cap" id="days-cap"></p>
+            <div class="cell line"><span class="c-k">No-spend streak</span><span class="c-v" id="d-streak">0 days</span></div>
+          </section>
+          <section class="board" id="cat-box" aria-labelledby="h-cat" hidden>
+            <div class="b-h"><h2 id="h-cat">Where it goes</h2><p class="b-r" id="cat-r"></p></div>
+            <ul class="alerts lead" id="cat-al" aria-live="polite"></ul>
+            <ul class="cts" id="cat-top"></ul>
+            <button type="button" class="tl" id="cat-all" hidden>Every category, in Stats</button>
+          </section>
+          <section class="board" id="fr-box" aria-labelledby="h-fr">
+            <div class="b-h"><h2 id="h-fr">Friends</h2><button type="button" class="bb" id="btn-friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Lent or borrowed</button></div>
+            <ul class="frs" id="frs"></ul>
+            <p class="cap" id="fr-cap"></p>
           </section>
         </div>
         <div class="col-b">
@@ -169,15 +181,11 @@
         <div>
           <section class="group" aria-labelledby="st-about">
             <h2 id="st-about">About</h2>
-            <p class="about">The month keeps score on the board, every number in its own cell (tap one to see how it is worked out). Every thing you want is a poster that fills as you save, with its target, what is saved, what is left and the date.</p>
+            <p class="about">The month keeps score on a board, every number in its own cell (tap one to see how it is worked out). Each wish is a board too: lit dots fill as you save. Money lent to or borrowed from friends is kept apart from spending, with who owes what.</p>
             <a class="row link" href="legal/?from=home#terms">Terms of use</a>
             <a class="row link" href="legal/?from=home#privacy">Privacy policy</a>
             <a class="row link" href="https://github.com/09avyan/IAIB" rel="noopener">Source code</a>
-          </section>
-          <section class="group" aria-labelledby="st-views">
-            <h2 id="st-views">Other views</h2>
-            <a class="row link" href="v2/">Quota</a>
-            <p class="hint">MoneyWise 8.0 · IAIB 2026</p>
+            <p class="hint">MoneyWise 9.0 · IAIB 2026</p>
           </section>
         </div>
       </div>
@@ -193,6 +201,7 @@
         <input type="radio" name="type" id="f-out" value="out" checked><label for="f-out">Spent</label>
         <input type="radio" name="type" id="f-in" value="in"><label for="f-in">Got</label>
         <input type="radio" name="type" id="f-save" value="save"><label for="f-save">Saved</label>
+        <input type="radio" name="type" id="f-friend" value="friend"><label for="f-friend">Friends</label>
       </fieldset>
       <div class="fld amt">
         <label for="f-amount" class="sr">Amount in rupees</label>
@@ -204,6 +213,12 @@
         <div class="cats" id="f-cats"></div>
         <p class="err" id="err-category" role="alert"></p>
       </fieldset>
+      <div class="fld" id="f-person-wrap" hidden>
+        <label for="f-person">Friend's name</label>
+        <input type="text" id="f-person" maxlength="40" list="f-people" autocapitalize="words" placeholder="e.g. Ravi" aria-describedby="err-person" enterkeyhint="next">
+        <datalist id="f-people"></datalist>
+        <p class="err" id="err-person" role="alert"></p>
+      </div>
       <div class="fld" id="f-goal-wrap" hidden>
         <label for="f-goal">Saving for</label>
         <select id="f-goal" aria-describedby="err-goalId"></select>

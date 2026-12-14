@@ -1,4 +1,4 @@
-/* End-to-end checks for the main app (Ruler design, at the root), driven by tests/e2e-home.js.
+/* End-to-end checks for the main app (at the root), driven by tests/e2e-home.js.
    `view` says where each screen lives and how to read the balance.
    Every brief feature is exercised: F1 validation, F2 newest-first + persistence, F3 edit/delete/undo,
    F4 search and filters, F5 goal + totals + charts + progress, F6 alerts (incl. date-based). */
@@ -46,7 +46,7 @@ async function run(browser, view, base, [w, h], tz) {
   const sheetOpen = () => p.evaluate(() => document.getElementById('sheet-entry').open);
 
   // first visit: sample data and the brief's two example alerts
-  assert.equal(await balance(), '₹2,200', `${tag} sample balance`);
+  assert.equal(await balance(), '₹2,100', `${tag} sample balance`);
   const a0 = await alerts();
   assert.ok(a0.some((a) => a.includes('Save ₹55 a day to reach your goal in 20 days.')), `${tag} goal alert: ${a0}`);
   assert.ok(a0.some((a) => a.includes('Food & snacks are 45% of your spending.')), `${tag} share alert`);

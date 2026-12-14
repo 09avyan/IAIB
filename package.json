@@ -7,7 +7,6 @@
     "start": "python3 -m http.server 8123",
     "test": "node --test tests/core.test.js",
     "test:home": "node tests/e2e-home.js",
-    "test:v2": "node tests/e2e-v2.js",
     "test:worst": "node tests/worst-case.js",
     "test:dates": "node tests/e2e-dates.js"
   },

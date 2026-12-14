@@ -1,4 +1,4 @@
-/* Break-UI check: loads worst-case data at 320px in every view and reports anything that overflows. Run: node tests/worst-case.js */
+/* Break-UI check: loads worst-case data at 320px on every screen and reports anything that overflows. Run: node tests/worst-case.js */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const worst = require('./fixtures/worst-case.js');
@@ -6,7 +6,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
 
 (async () => {
   const b = await chromium.launch();
-  for (const view of (process.env.VIEWS || ',v2/').split(','))
+  for (const view of (process.env.VIEWS || '').split(','))
   for (const [label0, rows, w] of [['worst-case', 60, 320], ['one-entry', 0, 320], ['1000 rows', 1000, 360]]) {
     const label = (view || 'home/') + label0;
     const ctx = await b.newContext({ viewport: { width: w, height: 700 }, timezoneId: 'Asia/Kolkata' });
@@ -29,7 +29,7 @@ const BASE = process.argv[2] || 'http://localhost:8123/';
       return { scroll: document.documentElement.scrollWidth, vw, out: out.slice(0, 8) };
     });
     // every app view is tabbed: check every screen, not only the one showing
-    const TABS = { '': ['home', 'history', 'stats', 'settings'], 'v2/': ['today', 'history', 'saving', 'spend', 'settings'] };
+    const TABS = { '': ['home', 'history', 'stats', 'settings'] };
     for (const hash of TABS[view] || ['']) {
       if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForFunction((h) => !document.getElementById('s-' + h).hidden, hash); }
       const over = await check(), where = label + (hash ? '#' + hash : '');

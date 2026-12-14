@@ -123,7 +123,7 @@ test('totals exclude goal savings from "spent" and subtract them from balance', 
     mk({ type: 'out', category: 'food', date: TODAY, amountPaise: 20000 }),
     mk({ type: 'out', category: 'savings', goalId: 'g', date: TODAY, amountPaise: 30000 })
   ]);
-  assert.deepEqual(t, { inPaise: 100000, spentPaise: 20000, savedPaise: 30000, balancePaise: 50000 });
+  assert.deepEqual(t, { inPaise: 100000, spentPaise: 20000, savedPaise: 30000, lentPaise: 0, owePaise: 0, balancePaise: 50000 });
 });
 
 test('sorting newest first, ties by creation order; filters combine with AND', () => {
@@ -279,4 +279,37 @@ test('day plan: never more than you have; without a budget, money after goal sav
   assert.equal(due.goals[0].todayPaise, 200000);
   const done = C.dayPlan({ entries: [mk({ date: '2026-12-02', type: 'out', category: 'savings', amountPaise: 200000, goalId: 'g' })], goals: [g], budget: null }, TODAY);
   assert.equal(done.goals.length, 0);
+});
+
+test('friends: lent and borrowed money moves what is in hand, never income or spending', () => {
+  const entries = [mk({ date: '2026-12-01', type: 'in', category: 'pocket', amountPaise: 100000 }),
+    mk({ date: '2026-12-02', type: 'out', category: 'food', amountPaise: 10000 }),
+    mk({ date: '2026-11-25', type: 'out', category: 'lent', amountPaise: 20000, person: 'Ravi' }),
+    mk({ date: '2026-12-05', type: 'in', category: 'borrowed', amountPaise: 5000, person: 'Meera' }),
+    mk({ date: '2026-12-03', type: 'out', category: 'lent', amountPaise: 6000, person: 'Kabir' }),
+    mk({ date: '2026-12-06', type: 'in', category: 'got_back', amountPaise: 6000, person: 'kabir' })];
+  const t = C.totals(entries);
+  assert.deepEqual([t.inPaise, t.spentPaise, t.lentPaise, t.owePaise, t.balancePaise], [100000, 10000, 20000, 5000, 75000]);
+  assert.equal(C.spendByCategory(entries).totalPaise, 10000, 'lending is not spending');
+  const l = C.loans(entries, TODAY);
+  assert.deepEqual(l.map((p) => [p.person, p.net, p.days]), [['Ravi', 20000, 14], ['Meera', -5000, 4]], 'Kabir is settled (names match in any case)');
+  const al = C.buildAlerts({ entries, goals: [], budget: null }, TODAY).filter((a) => a.id.startsWith('loan-'));
+  assert.deepEqual(al.map((a) => [a.text, a.level]), [['Ravi has owed you ₹200 for 14 days.', 'warn']], 'only debts a week old or more');
+  // a name is required, and kept tidy
+  const v = C.validateEntry({ type: 'out', category: 'lent', amount: '50', date: TODAY, person: '  ' }, TODAY, []);
+  assert.equal(v.errors.person, 'Whose money is it? Type a name.');
+  const ok = C.validateEntry({ type: 'in', category: 'borrowed', amount: '50', date: TODAY, person: ' Meera   K ' }, TODAY, []);
+  assert.equal(ok.value.person, 'Meera K');
+  // a loan category cannot pose as the wrong direction
+  assert.ok(C.validateEntry({ type: 'in', category: 'lent', amount: '50', date: TODAY, person: 'A' }, TODAY, []).errors.category);
+});
+
+test('next pocket money: the usual gap after the last one, a month when there is only one', () => {
+  const pm = (d) => mk({ date: d, type: 'in', category: 'pocket', amountPaise: 250000 });
+  assert.equal(C.nextPocket([], TODAY), null);
+  assert.deepEqual(C.nextPocket([pm('2026-11-20')], TODAY), { last: '2026-11-20', gap: 30, guessed: true, due: '2026-12-20', inDays: 11 });
+  const n = C.nextPocket([pm('2026-09-01'), pm('2026-10-01'), pm('2026-10-03'), pm('2026-11-01')], TODAY);
+  assert.equal(n.gap, 29, 'gaps under 5 days are ignored; the lower middle of 29 and 30');
+  assert.equal(n.due, C.addDays('2026-11-01', 29));
+  assert.ok(n.inDays < 0, 'overdue shows as negative days');
 });

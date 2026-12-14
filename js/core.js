@@ -19,9 +19,18 @@
     { id: 'other_out', label: 'Other', color: 'var(--c-other_out)' },
     { id: 'savings', label: 'Savings (for a goal)', color: 'var(--c-savings)' }
   ];
+  // money that moves between you and a friend: it changes what is in hand, but it is neither income nor spending
+  const LOAN_CATS = [
+    { id: 'lent', label: 'I lent', type: 'out', dir: 1 },
+    { id: 'got_back', label: 'Paid back to me', type: 'in', dir: -1 },
+    { id: 'borrowed', label: 'I borrowed', type: 'in', dir: -1 },
+    { id: 'paid_back', label: 'I paid back', type: 'out', dir: 1 }
+  ];
   const CAT = {};
   IN_CATS.forEach(function (c) { c.type = 'in'; CAT[c.id] = c; });
   OUT_CATS.forEach(function (c) { c.type = 'out'; CAT[c.id] = c; });
+  LOAN_CATS.forEach(function (c) { c.loan = true; CAT[c.id] = c; });
+  const MAX_PERSON = 30;
 
   const MAX_ENTRY_PAISE = 100000 * 100;     // ₹1,00,000
   const MAX_GOAL_PAISE = 1000000 * 100;     // ₹10,00,000
@@ -99,13 +108,20 @@
     const e = checkDate(input.date, today);
     if (e) errors.date = e; else v.date = input.date;
 
-    if (input.type !== 'in' && input.type !== 'out') errors.type = 'Choose Spent, Got or Saved.';
+    if (input.type !== 'in' && input.type !== 'out') errors.type = 'Choose Spent, Got, Saved or Friends.';
     else v.type = input.type;
 
     const cat = CAT[input.category];
     if (!input.category) errors.category = 'Pick a category.';
     else if (!cat || cat.type !== input.type) errors.category = 'Pick a category that matches Spent or Got.';
     else v.category = input.category;
+
+    if (cat && cat.loan) {
+      const who = String(input.person == null ? '' : input.person).trim().replace(/\s+/g, ' ');
+      if (!who) errors.person = 'Whose money is it? Type a name.';
+      else if (who.length > MAX_PERSON) errors.person = 'Name is too long (max ' + MAX_PERSON + ' characters).';
+      else v.person = who;
+    }
 
     if (v.category === 'savings') {
       const list = goals || [];
@@ -169,22 +185,58 @@
       if (f.from && e.date < f.from) return false;
       if (f.to && e.date > f.to) return false;
       if (q) {
-        const hay = [e.note || '', CAT[e.category] ? CAT[e.category].label : '', String(e.amountPaise / 100), e.date].join(' ').toLowerCase();
+        const hay = [e.note || '', e.person || '', CAT[e.category] ? CAT[e.category].label : '', String(e.amountPaise / 100), e.date].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
   }
-  function isSpend(e) { return e.type === 'out' && e.category !== 'savings'; }
+  function isLoan(e) { return !!(CAT[e.category] && CAT[e.category].loan); }
+  function isIncome(e) { return e.type === 'in' && !isLoan(e); }
+  function isSpend(e) { return e.type === 'out' && e.category !== 'savings' && !isLoan(e); }
   function isSaving(e) { return e.type === 'out' && e.category === 'savings'; }
+  // in hand = got − spent − saved − (lent − paid back to me) + (borrowed − I paid back)
   function totals(entries) {
-    let inP = 0, spent = 0, saved = 0;
+    let inP = 0, spent = 0, saved = 0, lent = 0, owe = 0;
     entries.forEach(function (e) {
-      if (e.type === 'in') inP += e.amountPaise;
+      const c = e.category;
+      if (c === 'lent') lent += e.amountPaise;
+      else if (c === 'got_back') lent -= e.amountPaise;
+      else if (c === 'borrowed') owe += e.amountPaise;
+      else if (c === 'paid_back') owe -= e.amountPaise;
+      else if (e.type === 'in') inP += e.amountPaise;
       else if (isSaving(e)) saved += e.amountPaise;
       else spent += e.amountPaise;
     });
-    return { inPaise: inP, spentPaise: spent, savedPaise: saved, balancePaise: inP - spent - saved };
+    return { inPaise: inP, spentPaise: spent, savedPaise: saved, lentPaise: lent, owePaise: owe, balancePaise: inP - spent - saved - lent + owe };
+  }
+  // what is still open with each friend: net > 0 means they owe you, < 0 means you owe them.
+  // since = the day the balance last moved off zero, so "for N days" counts from when the debt began.
+  function loans(entries, today) {
+    const by = {};
+    entries.filter(isLoan).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0); }).forEach(function (e) {
+      const name = String(e.person || 'A friend'), key = name.toLowerCase();
+      const p = by[key] || (by[key] = { person: name, net: 0, since: null, last: null });
+      p.person = name;
+      const before = p.net;
+      p.net += CAT[e.category].dir * e.amountPaise;
+      if (p.net === 0) p.since = null; else if (before === 0 || Math.sign(before) !== Math.sign(p.net)) p.since = e.date;
+      p.last = e.date;
+    });
+    return Object.keys(by).map(function (k) { const p = by[k]; p.days = p.since ? daysBetween(p.since, today) : 0; return p; })
+      .filter(function (p) { return p.net !== 0; })
+      .sort(function (a, b) { return b.days - a.days || Math.abs(b.net) - Math.abs(a.net); });
+  }
+  // when the next pocket money is due: the last one plus the usual gap between them (the median of gaps of 5+ days),
+  // or a month when there is only one to go on
+  function nextPocket(entries, today) {
+    const days = entries.filter(function (e) { return isIncome(e) && e.category === 'pocket' && e.date <= today; }).map(function (e) { return e.date; }).sort();
+    if (!days.length) return null;
+    const gaps = [];
+    for (let i = 1; i < days.length; i++) { const g = daysBetween(days[i - 1], days[i]); if (g >= 5) gaps.push(g); }
+    gaps.sort(function (a, b) { return a - b; });
+    const gap = gaps.length ? gaps[Math.floor((gaps.length - 1) / 2)] : 30, last = days[days.length - 1], due = addDays(last, gap);
+    return { last: last, gap: gap, guessed: !gaps.length, due: due, inDays: daysBetween(today, due) };
   }
   function spendByCategory(entries) {
     const map = {};
@@ -353,6 +405,13 @@
       if (gap >= 3) alerts.push({ id: 'inactive', level: 'warn', text: 'No entries for ' + gap + ' days - log recent spending to keep your totals right.' });
     }
 
+    // 3b. Money lent or borrowed that has stayed open a week or more (date-based)
+    loans(entries, today).filter(function (p) { return p.days >= 7; }).slice(0, 2).forEach(function (p) {
+      const amt = formatINR(Math.abs(p.net)), d = p.days + ' ' + plural(p.days, 'day', 'days');
+      alerts.push({ id: 'loan-' + p.person.toLowerCase(), level: p.days >= 14 ? 'warn' : 'info', person: p.person,
+        text: p.net > 0 ? p.person + ' has owed you ' + amt + ' for ' + d + '.' : 'You have owed ' + p.person + ' ' + amt + ' for ' + d + '.' });
+    });
+
     // 4. This week (last 7 days incl. today) vs the 7 days before
     const wk = lastNDays(7, today);
     const prev = { from: addDays(wk.from, -7), to: addDays(wk.from, -1) };
@@ -451,6 +510,7 @@
     }).map(function (e) {
       const out = { id: e.id, date: e.date, type: e.type, category: e.category, amountPaise: e.amountPaise, note: String(e.note || '').slice(0, 100), createdAt: +e.createdAt || 0, updatedAt: +e.updatedAt || 0 };
       if (e.category === 'savings') out.goalId = e.goalId;
+      if (CAT[e.category].loan) out.person = String(e.person || '').trim().slice(0, MAX_PERSON) || 'A friend';
       if (e.sample) out.sample = true;
       return out;
     });
@@ -488,12 +548,12 @@
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   const MW = {
-    IN_CATS: IN_CATS, OUT_CATS: OUT_CATS, CAT: CAT, MAX_ENTRY_PAISE: MAX_ENTRY_PAISE, MAX_GOAL_PAISE: MAX_GOAL_PAISE,
+    IN_CATS: IN_CATS, OUT_CATS: OUT_CATS, LOAN_CATS: LOAN_CATS, CAT: CAT, MAX_PERSON: MAX_PERSON, MAX_ENTRY_PAISE: MAX_ENTRY_PAISE, MAX_GOAL_PAISE: MAX_GOAL_PAISE,
     todayISO: todayISO, parseISO: parseISO, fmtISO: fmtISO, daysBetween: daysBetween, addDays: addDays, lastNDays: lastNDays,
     inRange: inRange, formatDate: formatDate, monthLabel: monthLabel, monthRange: monthRange,
     formatINR: formatINR, parseAmount: parseAmount,
     validateEntry: validateEntry, validateGoal: validateGoal, validateBudget: validateBudget, validateFilter: validateFilter,
-    sortEntries: sortEntries, filterEntries: filterEntries, isSpend: isSpend, isSaving: isSaving, totals: totals,
+    sortEntries: sortEntries, filterEntries: filterEntries, isSpend: isSpend, isSaving: isSaving, isLoan: isLoan, isIncome: isIncome, totals: totals, loans: loans, nextPocket: nextPocket,
     spendByCategory: spendByCategory, dailySpend: dailySpend, spendBetween: spendBetween, monthSpend: monthSpend,
     goalStatus: goalStatus, goalStatuses: goalStatuses, noSpendStreak: noSpendStreak, badges: badges,
     dayPlan: dayPlan, buildAlerts: buildAlerts, coachTips: coachTips, normalizeState: normalizeState, hasSampleData: hasSampleData, reanchorSample: reanchorSample, newId: newId

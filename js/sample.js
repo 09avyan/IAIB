@@ -6,10 +6,11 @@
   function build(today) {
     var entries = [];
     var n = 0;
-    function add(daysAgo, type, category, rupees, note, goalId) {
+    function add(daysAgo, type, category, rupees, note, goalId, person) {
       n++;
       var e = { id: 's' + n, date: core.addDays(today, -daysAgo), type: type, category: category, amountPaise: rupees * 100, note: note || '', createdAt: 1000 + n, updatedAt: 1000 + n, sample: true };
       if (goalId) e.goalId = goalId;
+      if (person) e.person = person;
       entries.push(e);
     }
     // Money in (fictional): 3 x monthly pocket money, a gift, a small earning
@@ -44,6 +45,13 @@
     add(20, 'out', 'savings', 300, 'Saved for headphones', 'g1');
     add(70, 'out', 'savings', 400, 'Shoe fund', 'g2');
     add(30, 'out', 'savings', 400, 'Shoe fund', 'g2');
+
+    // Friends (fictional): Kabir paid back, Ravi still owes Rs 200 after 12 days, Rs 100 owed to Meera.
+    // In hand: 8,300 got - 4,400 spent - 1,700 saved - 200 lent + 100 borrowed = Rs 2,100
+    add(25, 'out', 'lent', 60, 'Canteen', null, 'Kabir');
+    add(18, 'in', 'got_back', 60, '', null, 'Kabir');
+    add(12, 'out', 'lent', 200, 'Bus pass top-up', null, 'Ravi');
+    add(4, 'in', 'borrowed', 100, 'Printouts', null, 'Meera');
 
     return {
       entries: entries,

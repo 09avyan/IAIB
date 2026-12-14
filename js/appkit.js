@@ -1,4 +1,4 @@
-/* MoneyWise app kit: the behaviour the app-style views share (the main view at the root and Quota at v2).
+/* MoneyWise app kit: the app shell (tabs, sheets, history, settings) under the main view.
    State + undo, the entry and goal sheets, history with filters, settings, toasts and the hash router.
    A view supplies its markup (same ids) and a render(K) for its own screens. */
 (function () {
@@ -24,7 +24,11 @@
     pocket: 'M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 19 20H5.5A1.5 1.5 0 0 1 4 18.5zM4 7.5V6.5A2 2 0 0 1 6 4.5h10M16.5 14h.01',
     gift: 'M4 10h16v4H4zM5.5 14v6h13v-6M12 10v10M12 10c-1.5-3-5.5-3.6-5.5-1.3 0 1.3 2.3 1.3 5.5 1.3zM12 10c1.5-3 5.5-3.6 5.5-1.3 0 1.3-2.3 1.3-5.5 1.3z',
     earned: 'M4 8.5h16V19H4zM9 8.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2.5M4 13h16',
-    other_in: 'M12 6v12M6 12h12'
+    other_in: 'M12 6v12M6 12h12',
+    lent: 'M5 12h12M13 7.5l4.5 4.5-4.5 4.5M5 5v14',
+    got_back: 'M19 12H7M11 7.5L6.5 12l4.5 4.5M19 5v14',
+    borrowed: 'M19 12H7M11 7.5L6.5 12l4.5 4.5M5 5v14',
+    paid_back: 'M5 12h12M13 7.5l4.5 4.5-4.5 4.5M19 5v14'
   };
   var LV = { info: 'M12 11v5.5M12 7.8h.01', warn: 'M12 7.5v6M12 16.8h.01', good: 'M7.5 12.5l3 3 6-6.5' };
 
@@ -48,7 +52,7 @@
   function btn(label, cls, fn, aria) { var b = E('button', cls, label); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); return b; }
   function chev() { return svgPath('M6 3.5l4.5 4.5L6 12.5', 'chev', '0 0 16 16'); }
   function catIcon(id, cls) {
-    var c = cat(id), el = E('span', 'ci k-' + id + ' t-' + (c.type === 'in' ? 'in' : id === 'savings' ? 'sv' : 'out') + (cls ? ' ' + cls : ''));
+    var c = cat(id), el = E('span', 'ci k-' + id + ' t-' + (c.loan ? 'fr' : c.type === 'in' ? 'in' : id === 'savings' ? 'sv' : 'out') + (cls ? ' ' + cls : ''));
     el.appendChild(svgPath(GLYPH[id] || GLYPH.other_out)); el.setAttribute('aria-hidden', 'true'); return el;
   }
   function range(p) { var t = today(); if (p === 'week') return C.lastNDays(7, t); if (p === 'month') return { from: C.monthRange(t, 0).from, to: t }; return null; }
@@ -78,6 +82,7 @@
     if (x.id === 'goal-none') return function () { openGoal(null); };
     if (x.id === 'share' || x.id === 'week' || x.id === 'budget') return function () { nav(cfg.statsTab); };
     if (x.id === 'inactive') return function () { openEntry(null); };
+    if (x.id.indexOf('loan-') === 0) return function () { showHistory({ q: x.person || '' }); };
     return function () { nav(cfg.feedTab); };
   }
   function alertGoal(x) { return x.id.indexOf('goal-') === 0 && x.id !== 'goal-none' ? goalOf(x.id.slice(5)) : null; }
@@ -85,7 +90,7 @@
   // ---------- history ----------
   function fillCatFilter() {
     var sel = $('q-cat'); clear(sel); var a = E('option', '', 'All categories'); a.value = 'all'; sel.appendChild(a);
-    [['Money in', C.IN_CATS], ['Money out', C.OUT_CATS]].forEach(function (g) { var og = E('optgroup'); og.label = g[0]; g[1].forEach(function (c) { var o = E('option', '', c.label); o.value = c.id; og.appendChild(o); }); sel.appendChild(og); });
+    [['Money in', C.IN_CATS], ['Money out', C.OUT_CATS], ['Friends', C.LOAN_CATS]].forEach(function (g) { var og = E('optgroup'); og.label = g[0]; g[1].forEach(function (c) { var o = E('option', '', c.label); o.value = c.id; og.appendChild(o); }); sel.appendChild(og); });
   }
   function syncFilters() {
     $('q').value = filt.q; $('q-cat').value = filt.category; $('q-from').value = filt.from; $('q-to').value = filt.to;
@@ -94,15 +99,21 @@
   function showHistory(f) { filt = { q: f.q || '', type: f.type || 'all', category: f.category || 'all', from: f.from || '', to: f.to || '' }; histLimit = 50; customOpen = false; syncFilters(); renderHistory(); nav(cfg.feedTab); }
   function clearFilters() { filt = { q: '', type: 'all', category: 'all', from: '', to: '' }; customOpen = false; syncFilters(); renderHistory(); }
   function entRow(e) {
-    var c = cat(e.category), g = e.goalId ? goalOf(e.goalId) : null, kind = e.type === 'in' ? 'in' : e.category === 'savings' ? 'sv' : 'out';
+    var c = cat(e.category), g = e.goalId ? goalOf(e.goalId) : null, kind = c.loan ? 'fr' : e.type === 'in' ? 'in' : e.category === 'savings' ? 'sv' : 'out';
     var li = E('li'), b = E('button', 'ent'); b.type = 'button'; b.setAttribute('data-id', e.id);
-    b.setAttribute('aria-label', (kind === 'in' ? 'Received ' : kind === 'sv' ? 'Saved ' : 'Spent ') + inr(e.amountPaise) + ', ' + c.label + (e.note ? ', ' + e.note : '') + ', ' + shortDay(e.date) + '. Edit');
+    var who = c.loan ? loanLine(e) : '';
+    b.setAttribute('aria-label', (c.loan ? who + ' ' : kind === 'in' ? 'Received ' : kind === 'sv' ? 'Saved ' : 'Spent ') + inr(e.amountPaise) + ', ' + (c.loan ? '' : c.label) + (e.note ? ', ' + e.note : '') + ', ' + shortDay(e.date) + '. Edit');
     b.appendChild(catIcon(e.category));
-    var tx = E('span', 'e-t'); tx.appendChild(E('span', 'e-n', e.note || (kind === 'sv' ? (g ? g.name : 'Savings') : c.label)));
-    tx.appendChild(E('span', 'e-c', kind === 'sv' ? 'Saved' + (g && e.note ? ' · ' + g.name : '') : c.label)); b.appendChild(tx);
-    b.appendChild(E('span', 'e-a ' + kind, (kind === 'in' ? '+' : '−') + inr(e.amountPaise)));
+    var tx = E('span', 'e-t'); tx.appendChild(E('span', 'e-n', c.loan ? who : e.note || (kind === 'sv' ? (g ? g.name : 'Savings') : c.label)));
+    tx.appendChild(E('span', 'e-c', c.loan ? 'Friends' + (e.note ? ' · ' + e.note : '') : kind === 'sv' ? 'Saved' + (g && e.note ? ' · ' + g.name : '') : c.label)); b.appendChild(tx);
+    b.appendChild(E('span', 'e-a ' + kind, (e.type === 'in' ? '+' : '−') + inr(e.amountPaise)));
     b.addEventListener('click', function () { openEntry(e.id); });
     li.appendChild(b); return li;
+  }
+  // "Lent to Ravi", "Ravi paid back", "Borrowed from Meera", "Paid back Meera"
+  function loanLine(e) {
+    var p = e.person || 'a friend';
+    return e.category === 'lent' ? 'Lent to ' + p : e.category === 'got_back' ? p + ' paid back' : e.category === 'borrowed' ? 'Borrowed from ' + p : 'Paid back ' + p;
   }
   function renderHistory() {
     var t = today(), v = C.validateFilter(filt), f = { q: filt.q, type: filt.type, category: filt.category, from: v.ok ? filt.from : '', to: v.ok ? filt.to : '' };
@@ -141,14 +152,16 @@
   }
 
   // ---------- entry sheet ----------
-  var FIELDS = [['amount', 'f-amount'], ['category', null], ['goalId', 'f-goal'], ['date', 'f-date'], ['note', 'f-note']];
+  var FIELDS = [['amount', 'f-amount'], ['category', null], ['person', 'f-person'], ['goalId', 'f-goal'], ['date', 'f-date'], ['note', 'f-note']];
   function setErr(id, msg, input) { $(id).textContent = msg || ''; if (input) { if (msg) $(input).setAttribute('aria-invalid', 'true'); else $(input).removeAttribute('aria-invalid'); } }
-  // three kinds of entry: Spent (a category), Got (a source) and Saved (a goal; stored as money out, category savings)
+  // four kinds of entry: Spent (a category), Got (a source), Saved (a goal; stored as money out, category savings)
+  // and Friends (lent, borrowed or paid back, with a name; stored as money in or out by its category)
   function setType(t, keep) {
-    var save = t === 'save' || (t === 'out' && keep === 'savings');
-    entryType = save ? 'save' : t; $(save ? 'f-save' : t === 'in' ? 'f-in' : 'f-out').checked = true;
-    var box = $('f-cats'); clear(box); $('f-cat-wrap').hidden = save;
-    if (!save) (t === 'in' ? C.IN_CATS : C.OUT_CATS.filter(function (c) { return c.id !== 'savings'; })).forEach(function (c) {
+    var save = t === 'save' || (t === 'out' && keep === 'savings'), fr = t === 'friend' || !!(cat(keep).loan && C.CAT[keep]);
+    entryType = save ? 'save' : fr ? 'friend' : t; $(save ? 'f-save' : fr ? 'f-friend' : t === 'in' ? 'f-in' : 'f-out').checked = true;
+    var box = $('f-cats'); clear(box); $('f-cat-wrap').hidden = save; box.classList.toggle('fr', fr);
+    $('f-person-wrap').hidden = !fr;
+    if (!save) (fr ? C.LOAN_CATS : t === 'in' ? C.IN_CATS : C.OUT_CATS.filter(function (c) { return c.id !== 'savings'; })).forEach(function (c) {
       var id = 'f-cat-' + c.id, inp = E('input'); inp.type = 'radio'; inp.name = 'cat'; inp.id = id; inp.value = c.id; if (keep === c.id) inp.checked = true;
       inp.addEventListener('change', function () { toggleGoal(); setErr('err-category', ''); });
       var lab = E('label'); lab.htmlFor = id; lab.appendChild(catIcon(c.id)); lab.appendChild(E('span', '', c.label));
@@ -157,6 +170,7 @@
     toggleGoal();
   }
   function curCat() { if (entryType === 'save') return 'savings'; var c = document.querySelector('#f-cats input:checked'); return c ? c.value : ''; }
+  function fillPeople() { var dl = $('f-people'), seen = {}; clear(dl); C.loans(state.entries, today()).concat(state.entries.filter(C.isLoan).map(function (e) { return { person: e.person }; })).forEach(function (p) { var k = String(p.person || '').toLowerCase(); if (!k || seen[k]) return; seen[k] = true; var o = E('option'); o.value = p.person; dl.appendChild(o); }); }
   function toggleGoal() { $('f-goal-wrap').hidden = entryType !== 'save'; }
   function fillGoalSel(val) { var sel = $('f-goal'); clear(sel); var o = E('option', '', state.goals.length ? 'Choose a goal' : 'Create a goal first'); o.value = ''; sel.appendChild(o); state.goals.forEach(function (g) { var x = E('option', '', g.name); x.value = g.id; if (g.id === val) x.selected = true; sel.appendChild(x); }); }
   function openEntry(id, pre) {
@@ -164,11 +178,12 @@
     var e = id ? state.entries.filter(function (x) { return x.id === id; })[0] : null;
     $('entry-form').reset(); FIELDS.forEach(function (f) { setErr('err-' + f[0], '', f[1]); });
     setType(e ? e.type : pre.type || 'out', e ? e.category : pre.category || '');
-    fillGoalSel(e ? e.goalId : pre.goalId);
-    $('f-amount').value = e ? String(e.amountPaise / 100) : '';
+    fillGoalSel(e ? e.goalId : pre.goalId); fillPeople();
+    $('f-person').value = e ? e.person || '' : pre.person || '';
+    $('f-amount').value = e ? String(e.amountPaise / 100) : pre.amount ? String(pre.amount) : '';
     $('f-date').max = today(); $('f-date').value = e ? e.date : today();
     $('f-note').value = e ? e.note || '' : '';
-    $('e-title').textContent = e ? 'Edit entry' : pre.category === 'savings' ? 'Add savings' : 'New entry';
+    $('e-title').textContent = e ? 'Edit entry' : pre.category === 'savings' ? 'Add savings' : pre.type === 'friend' || cat(pre.category).loan ? 'Friends' : 'New entry';
     $('f-submit').textContent = e ? 'Save changes' : pre.category === 'savings' ? 'Save it' : 'Add';
     $('f-delete').hidden = !e;
     toggleGoal();
@@ -177,27 +192,29 @@
   }
   function submitEntry(ev) {
     ev.preventDefault();
-    var t = today(), input = { type: entryType === 'save' ? 'out' : entryType, category: curCat(), amount: $('f-amount').value, date: $('f-date').value, note: $('f-note').value, goalId: $('f-goal').value };
+    var cc = curCat(), t = today(), input = { type: entryType === 'save' ? 'out' : entryType === 'friend' ? (C.CAT[cc] ? C.CAT[cc].type : 'friend') : entryType, category: cc, amount: $('f-amount').value, date: $('f-date').value, note: $('f-note').value, goalId: $('f-goal').value, person: $('f-person').value };
+    if (entryType === 'friend' && !cc) input.type = 'out';
     var v = C.validateEntry(input, t, state.goals), first = null;
     FIELDS.forEach(function (f) { var msg = v.errors[f[0]] || (f[0] === 'category' && v.errors.type) || ''; setErr('err-' + f[0], msg, f[1]); if (msg && !first) first = f[1] || 'f-cats'; });
     if (!v.ok) { var fe = first === 'f-cats' ? document.querySelector('#f-cats input') : $(first); if (fe) fe.focus(); return; }
     var now = Date.now(), id = editingId;
     if (id) {
-      mutate(function (s) { s.entries = s.entries.map(function (x) { if (x.id !== id) return x; var n = { id: x.id, date: v.value.date, type: v.value.type, category: v.value.category, amountPaise: v.value.amountPaise, note: v.value.note, createdAt: x.createdAt, updatedAt: now }; if (v.value.goalId) n.goalId = v.value.goalId; return n; }); });
+      mutate(function (s) { s.entries = s.entries.map(function (x) { if (x.id !== id) return x; var n = { id: x.id, date: v.value.date, type: v.value.type, category: v.value.category, amountPaise: v.value.amountPaise, note: v.value.note, createdAt: x.createdAt, updatedAt: now }; if (v.value.goalId) n.goalId = v.value.goalId; if (v.value.person) n.person = v.value.person; return n; }); });
       $('sheet-entry').close(); toast('Updated'); return;
     }
     var e = { id: C.newId(), date: v.value.date, type: v.value.type, category: v.value.category, amountPaise: v.value.amountPaise, note: v.value.note, createdAt: now, updatedAt: now };
     if (v.value.goalId) e.goalId = v.value.goalId;
+    if (v.value.person) e.person = v.value.person;
     var tok = 'add-' + e.id, g = e.goalId ? goalOf(e.goalId) : null;
     mutate(function (s) { s.entries.push(e); }, tok);
     $('sheet-entry').close();
-    toast((e.type === 'in' ? '+' : '−') + inr(e.amountPaise) + ' · ' + (g ? g.name : cat(e.category).label), 'Undo', function () { if (undo(tok)) toast('Removed'); });
+    toast((e.type === 'in' ? '+' : '−') + inr(e.amountPaise) + ' · ' + (g ? g.name : C.isLoan(e) ? loanLine(e) : cat(e.category).label), 'Undo', function () { if (undo(tok)) toast('Removed'); });
   }
   function delEntry(id) {
     var e = state.entries.filter(function (x) { return x.id === id; })[0]; if (!e) return;
     var tok = 'del-' + id;
     mutate(function (s) { s.entries = s.entries.filter(function (x) { return x.id !== id; }); }, tok);
-    toast('Deleted ' + inr(e.amountPaise) + ' · ' + cat(e.category).label, 'Undo', function () { if (undo(tok)) toast('Restored'); });
+    toast('Deleted ' + inr(e.amountPaise) + ' · ' + (C.isLoan(e) ? loanLine(e) : cat(e.category).label), 'Undo', function () { if (undo(tok)) toast('Restored'); });
   }
 
   // ---------- goal sheet ----------
@@ -277,7 +294,7 @@
     $('btn-theme').addEventListener('click', function () { TH.toggle(); renderSettings(); if (cfg.onTheme) cfg.onTheme(); });
     document.querySelectorAll('#set-theme button').forEach(function (b) { b.addEventListener('click', function () { TH.set(b.getAttribute('data-v')); renderSettings(); if (cfg.onTheme) cfg.onTheme(); }); });
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { renderSettings(); if (cfg.onTheme) cfg.onTheme(); });
-    ['f-out', 'f-in', 'f-save'].forEach(function (id) { $(id).addEventListener('change', function () { setType($(id).value, ''); setErr('err-category', ''); setErr('err-goalId', '', 'f-goal'); }); });
+    ['f-out', 'f-in', 'f-save', 'f-friend'].forEach(function (id) { $(id).addEventListener('change', function () { setType($(id).value, ''); setErr('err-category', ''); setErr('err-goalId', '', 'f-goal'); setErr('err-person', '', 'f-person'); }); });
     $('f-today').addEventListener('click', function () { $('f-date').value = today(); });
     $('f-yday').addEventListener('click', function () { $('f-date').value = C.addDays(today(), -1); });
     $('entry-form').addEventListener('submit', submitEntry);
@@ -336,7 +353,7 @@
 
   var K = {
     C: C, $: $, E: E, S: S, svgPath: svgPath, clear: clear, inr: inr, inrShort: inrShort, today: today, cat: cat, plural: plural, dash: dash,
-    shortDay: shortDay, dayMonth: dayMonth, dayLabel: dayLabel, btn: btn, chev: chev, catIcon: catIcon, range: range,
+    shortDay: shortDay, dayMonth: dayMonth, dayLabel: dayLabel, loanLine: loanLine, btn: btn, chev: chev, catIcon: catIcon, range: range,
     GLYPH: GLYPH, LV: LV, WD: WD, MON: MON, MONTH: MONTH, DAY: DAY,
     state: function () { return state; }, goalOf: goalOf, hasSample: hasSample, paceLine: paceLine, alertGo: alertGo, alertGoal: alertGoal,
     mutate: mutate, undo: undo, toast: toast, nav: nav, showHistory: showHistory, openEntry: openEntry, openGoal: openGoal,
