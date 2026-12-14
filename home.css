@@ -1,8 +1,8 @@
 /* MoneyWise (main view): everything on boards.
-   One kind of panel: the board (scoreboard green; deeper green by night). Every figure sits in its own cell in dot-matrix
+   One kind of panel: the board, a charcoal dot-matrix display. Every figure sits in its own cell in dot-matrix
    type (Doto); labels are small capitals; amber marks what needs a look, salmon what went wrong, mint what went well.
    Wishes are boards too: a name, a row of lit dots for what is saved, three cells. Around the boards is plain text
-   (Public Sans) on pale concrete, with the board's green as the one accent. */
+   (Public Sans) on pale concrete, with deep green as the one accent (buttons, links, bars). */
 @font-face { font-family: 'Doto'; src: url(fonts/doto-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+2190-2193, U+2212; }
 @font-face { font-family: 'Doto'; src: url(fonts/bigshoulders-rupee.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+20B9; }
 @font-face { font-family: 'Big Shoulders Display'; src: url(fonts/bigshoulders-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+2190-2193, U+2212; }
@@ -13,16 +13,16 @@
 :root {
   --bg: #e4e2da; --bg2: #d5d2c8; --fg: #141816; --fg2: #333a36; --mute: #535a55; --dim: #727873; --rule: rgba(20, 24, 22, .16); --line: #141816;
   --accent: #0e4a37; --on-accent: #ffffff; --bad: #a8231c; --bar: #0e4a37; --bar-soft: #9fb8ad;
-  --bd: #0e3b2e; --bd-cell: rgba(255, 255, 255, .055); --bd-line: rgba(255, 255, 255, .13); --bd-fg: #f6f3ea; --bd-mute: #b7c8be; --bd-off: rgba(255, 255, 255, .1); --bd-edge: rgba(255, 255, 255, .42);
+  --bd: #1a1b19; --bd-cell: rgba(255, 255, 255, .055); --bd-line: rgba(255, 255, 255, .13); --bd-fg: #f6f3ea; --bd-mute: #b9bbb4; --bd-off: rgba(255, 255, 255, .1); --bd-edge: rgba(255, 255, 255, .42);
   --amb: #ffc247; --bd-bad: #ff9a8c; --bd-good: #8fe3b3;
   --font: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif; --dot: 'Doto', ui-monospace, monospace; --r: 4px;
   --barh: calc(52px + env(safe-area-inset-top, 0px)); --tabh: calc(62px + env(safe-area-inset-bottom, 0px)); --tabn: 4;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #070908; --bg2: #161b18; --fg: #eceee9; --fg2: #c8cdc7; --mute: #9aa39c; --dim: #5f6762; --rule: rgba(236, 238, 233, .14); --line: #eceee9; --accent: #7ee2a8; --on-accent: #06130d; --bad: #ff7a6b; --bar: #7ee2a8; --bar-soft: #2c4a3b; --bd: #0f2219; --bd-cell: rgba(255, 255, 255, .04); --bd-line: rgba(255, 255, 255, .1); --bd-fg: #f4f1e8; --bd-mute: #a9b8ae; --bd-off: rgba(255, 255, 255, .075); --bd-edge: rgba(255, 255, 255, .4); --amb: #ffb020; --bd-bad: #ff7a6b; --bd-good: #7ee2a8; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #070908; --bg2: #161b18; --fg: #eceee9; --fg2: #c8cdc7; --mute: #9aa39c; --dim: #5f6762; --rule: rgba(236, 238, 233, .14); --line: #eceee9; --accent: #7ee2a8; --on-accent: #06130d; --bad: #ff7a6b; --bar: #7ee2a8; --bar-soft: #2c4a3b; --bd: #141614; --bd-cell: rgba(255, 255, 255, .04); --bd-line: rgba(255, 255, 255, .1); --bd-fg: #f4f1e8; --bd-mute: #a8aba5; --bd-off: rgba(255, 255, 255, .075); --bd-edge: rgba(255, 255, 255, .4); --amb: #ffb020; --bd-bad: #ff7a6b; --bd-good: #7ee2a8; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --bg: #070908; --bg2: #161b18; --fg: #eceee9; --fg2: #c8cdc7; --mute: #9aa39c; --dim: #5f6762; --rule: rgba(236, 238, 233, .14); --line: #eceee9; --accent: #7ee2a8; --on-accent: #06130d; --bad: #ff7a6b; --bar: #7ee2a8; --bar-soft: #2c4a3b; --bd: #0f2219; --bd-cell: rgba(255, 255, 255, .04); --bd-line: rgba(255, 255, 255, .1); --bd-fg: #f4f1e8; --bd-mute: #a9b8ae; --bd-off: rgba(255, 255, 255, .075); --bd-edge: rgba(255, 255, 255, .4); --amb: #ffb020; --bd-bad: #ff7a6b; --bd-good: #7ee2a8; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #070908; --bg2: #161b18; --fg: #eceee9; --fg2: #c8cdc7; --mute: #9aa39c; --dim: #5f6762; --rule: rgba(236, 238, 233, .14); --line: #eceee9; --accent: #7ee2a8; --on-accent: #06130d; --bad: #ff7a6b; --bar: #7ee2a8; --bar-soft: #2c4a3b; --bd: #141614; --bd-cell: rgba(255, 255, 255, .04); --bd-line: rgba(255, 255, 255, .1); --bd-fg: #f4f1e8; --bd-mute: #a8aba5; --bd-off: rgba(255, 255, 255, .075); --bd-edge: rgba(255, 255, 255, .4); --amb: #ffb020; --bd-bad: #ff7a6b; --bd-good: #7ee2a8; color-scheme: dark; }
 
 /* type: the display face for names, headings and big figures; plain text for everything you read */
 .brand span, .sh h1, .sec-h h2, .miles h2, .tot dd, .cb-p, .w-n, .b-h h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .02em; }

@@ -421,7 +421,7 @@
       let t = 'This week (last 7 days) you spent ' + formatINR(thisW);
       if (prevW) {
         const diff = thisW - prevW;
-        t += diff === 0 ? ' - same as the 7 days before.' : ' - ' + formatINR(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the 7 days before.';
+        t += diff === 0 ? ', the same as the 7 days before.' : ', ' + formatINR(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the 7 days before.';
       } else t += '.';
       alerts.push({ id: 'week', level: thisW > prevW && prevW ? 'warn' : 'info', text: t });
     }

@@ -11,7 +11,7 @@ A simple, browser-only money tracker for students (IAIB 2026). Log pocket money 
 
 ## One app, all on boards
 
-*Everything on boards.* The month keeps score on a board: every number in its own cell, tap one to see how it is worked out. Every wish is a small board of its own, and so are friends' money and where the spending goes. Doto (dot-matrix) for every figure, Big Shoulders Display for names and headings, Public Sans for text. Every Home section is the same green board in both themes (deeper at night); amber marks what needs a look, salmon what went wrong, mint what went well, and the page around the boards uses the board's green for buttons and links.
+*Everything on boards.* The month keeps score on a board: every number in its own cell, tap one to see how it is worked out. Every wish is a small board of its own, and so are friends' money and where the spending goes. Doto (dot-matrix) for every figure, Big Shoulders Display for names and headings, Public Sans for text. Every Home section is the same charcoal board in both themes; amber marks what needs a look, salmon what went wrong, mint what went well. Deep green is the one accent around the boards: buttons, links and bars.
 
 - **Home**
   - *The month*: in hand, then eight cells: budget, spent, left, *can spend a day*, *spending a day*, *heading for* (with an *Over* flag), *vs last month* (spent so far against the same days of last month) and *pocket money* (when the next is due). Tap any cell for its working.
@@ -64,7 +64,7 @@ No account, no backend, no analytics, no network calls. Data lives in your brows
 ## Tools, libraries and AI used
 - HTML, CSS and vanilla JavaScript (no framework, no runtime libraries, no CDN); charts are hand-written inline SVG.
 - Fonts, self-hosted (SIL Open Font License, licence files next to each font) and subset with fontTools, with the ₹ sign in a separate file loaded only when needed: **Doto**, **Big Shoulders Display** and **Public Sans** (`fonts/`).
-- Colours: every text colour was checked for at least 4.5:1 contrast in both themes. Red is only for trouble. One green for boards, buttons and links in both themes, with amber, salmon and mint only on boards. A wish that is behind also says *Behind*, and a month heading over budget says *Over*, in words. Categories always come with an icon and a label.
+- Colours: every text colour was checked for at least 4.5:1 contrast in both themes. Red is only for trouble. Charcoal boards in both themes; one green for buttons, links and bars; amber, salmon and mint only on boards. A wish that is behind also says *Behind*, and a month heading over budget says *Over*, in words. Categories always come with an icon and a label.
 - App icons drawn as SVG; PNG sizes rendered with Playwright.
 - Node.js built-in test runner (`node --test`) for logic tests; Playwright (Chromium) for end-to-end and mobile-viewport tests; GitHub Actions for CI.
 - Hosting: Vercel (static, auto-deployed from `main`; `vercel.json` adds trailing-slash redirects and basic security headers). Every page also carries a strict Content-Security-Policy: no external requests at all.
